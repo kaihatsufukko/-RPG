@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!--PAGE-->
+<title>ルーシ かたみの宝石</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
+<style>
+/* One visual world: a dark living-room TV around an 8:7 SNES screen. */
+:root {
+  --bg: #0b0a12;
+  --bezel: #1b1a26;
+  --pad: #2a2838;
+  --pad-hi: #3a374d;
+  --ink: #d8d4e8;
+  --ink-dim: #7d7896;
+  --btn-a: #d8384a;
+  --btn-b: #e8b830;
+  --btn-x: #3a68d8;
+  --font: "DotGothic16", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#app {
+  position: fixed;
+  inset: 0;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+#screenWrap {
+  position: relative;
+  flex: 0 0 auto;
+  background: #000;
+  box-shadow: 0 0 0 6px var(--bezel), 0 10px 40px rgba(0, 0, 0, .6);
+  border-radius: 2px;
+  line-height: 0;
+}
+#screen { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+#hint {
+  font-size: 12px;
+  color: var(--ink-dim);
+  letter-spacing: .04em;
+  text-align: center;
+  line-height: 1.6;
+  padding-inline: 16px;
+}
+#hint kbd {
+  font-family: var(--font);
+  background: var(--pad);
+  border-radius: 3px;
+  padding: 0 5px;
+  color: var(--ink);
+}
+#pad { display: none; width: 100%; max-width: 520px; padding-inline: 16px; box-sizing: border-box; justify-content: space-between; align-items: center; }
+body.touch #pad { display: flex; }
+body.touch #hint { display: none; }
+#dpad {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  flex: 0 0 auto;
+  touch-action: none;
+}
+#dpad .arm {
+  position: absolute;
+  background: var(--pad);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .35), inset 0 2px 0 var(--pad-hi);
+}
+#dpad .h { left: 6px; right: 6px; top: 52px; height: 44px; border-radius: 8px; }
+#dpad .v { top: 6px; bottom: 6px; left: 52px; width: 44px; border-radius: 8px; }
+#dpad .hub { position: absolute; left: 60px; top: 60px; width: 28px; height: 28px; border-radius: 50%; background: var(--bezel); }
+#dpad .tri { position: absolute; width: 0; height: 0; border: 7px solid transparent; opacity: .55; }
+#dpad .tri.u { left: 67px; top: 16px; border-bottom-color: var(--ink); }
+#dpad .tri.d { left: 67px; bottom: 16px; border-top-color: var(--ink); }
+#dpad .tri.l { top: 67px; left: 16px; border-right-color: var(--ink); }
+#dpad .tri.r { top: 67px; right: 16px; border-left-color: var(--ink); }
+#dpad.on-u .tri.u, #dpad.on-d .tri.d, #dpad.on-l .tri.l, #dpad.on-r .tri.r { opacity: 1; }
+#btns { position: relative; width: 168px; height: 148px; flex: 0 0 auto; }
+.btn {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 0;
+  color: #fff;
+  font-family: var(--font);
+  font-size: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .3), 0 2px 0 rgba(0, 0, 0, .4);
+  touch-action: none;
+  padding: 0;
+}
+.btn small { font-size: 9px; margin-top: 3px; opacity: .85; letter-spacing: 0; }
+.btn.down { transform: translateY(2px); filter: brightness(1.25); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .3); }
+#bA { background: var(--btn-a); right: 0; top: 46px; }
+#bB { background: var(--btn-b); color: #2a2000; right: 56px; top: 90px; }
+#bX { background: var(--btn-x); right: 56px; top: 0; }
+@media (orientation: portrait) {
+  body.touch #app { justify-content: flex-start; padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
+  body.touch #pad { margin-top: auto; margin-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (orientation: landscape) {
+  body.touch #app { flex-direction: row; gap: 0; }
+  body.touch #pad { position: absolute; inset: 0; max-width: none; pointer-events: none; padding: 0 calc(12px + env(safe-area-inset-right, 0px)) 0 calc(12px + env(safe-area-inset-left, 0px)); }
+  body.touch #pad > * { pointer-events: auto; }
+}
+#boot {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-dim);
+  font-size: 14px;
+  line-height: 1.4;
+}
+@media (prefers-reduced-motion: reduce) { .btn.down { transform: none; } }
+</style>
+<!--/PAGE-->
+</head>
+<body>
+<!--BODY-->
+<div id="app">
+  <div id="screenWrap"><canvas id="screen" width="256" height="224" aria-label="ゲーム画面"></canvas><div id="boot">よみこみちゅう…</div></div>
+  <div id="pad" aria-hidden="true">
+    <div id="dpad"><div class="arm h"></div><div class="arm v"></div><div class="hub"></div><div class="tri u"></div><div class="tri d"></div><div class="tri l"></div><div class="tri r"></div></div>
+    <div id="btns">
+      <button class="btn" id="bX" type="button">X<small>メニュー</small></button>
+      <button class="btn" id="bA" type="button">A<small>けってい</small></button>
+      <button class="btn" id="bB" type="button">B<small>もどる</small></button>
+    </div>
+  </div>
+  <div id="hint">いどう <kbd>↑↓←→</kbd>　けってい <kbd>Z</kbd>/<kbd>Enter</kbd>　キャンセル・ダッシュ <kbd>X</kbd>/<kbd>Shift</kbd>　メニュー <kbd>C</kbd>/<kbd>Esc</kbd></div>
+</div>
+<script src="js/charset.js"></script>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/tiles.js"></script>
+<script src="js/data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/field.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/main.js"></script>
+<!--/BODY-->
+</body>
+</html>
