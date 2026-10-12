@@ -58,6 +58,8 @@ const Input = {
     if (isTouch) document.body.classList.add('touch');
     window.addEventListener('pointerdown', () => Snd.unlock(), { passive: true });
     window.addEventListener('touchstart', () => Snd.unlock(), { passive: true });
+    window.addEventListener('touchend', () => Snd.unlock(), { passive: true });
+    window.addEventListener('click', () => Snd.unlock());
 
     const dpad = document.getElementById('dpad');
     const setDir = (dir) => {

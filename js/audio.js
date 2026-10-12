@@ -18,11 +18,14 @@ const Snd = {
       try { this.ctx = new AC(); } catch (e) { return; }
       this.setup();
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
-    if (this.pendingSong && !this.song) {
-      const n = this.pendingSong; this.pendingSong = null;
-      this.bgm(n);
-    }
+    const kick = () => {
+      if (this.ctx.state === 'running' && this.pendingSong && !this.song) {
+        const n = this.pendingSong; this.pendingSong = null;
+        this.bgm(n);
+      }
+    };
+    if (this.ctx.state !== 'running') this.ctx.resume().then(kick, () => { });
+    else kick();
   },
 
   setup() {
@@ -51,6 +54,9 @@ const Snd = {
     this.waves.p25 = this.pulseWave(0.25);
     this.waves.p12 = this.pulseWave(0.125);
     this.timer = setInterval(() => this.schedule(), 40);
+    c.onstatechange = () => {
+      if (c.state === 'running' && this.pendingSong && !this.song) { const n = this.pendingSong; this.pendingSong = null; this.bgm(n); }
+    };
   },
 
   pulseWave(duty) {
@@ -150,10 +156,10 @@ const Snd = {
     if (!name) { this.stopBgm(); return; }
     if (this.songName === name && this.song && !opts.restart) return;
     if (!this.ctx || this.ctx.state !== 'running') {
+      if (this.song) this.stopBgm(0.1);
       this.pendingSong = name;
       this.songName = null;
-      if (this.ctx) this.ctx.resume();
-      if (this.song) this.stopBgm(0.1);
+      if (this.ctx) this.ctx.resume().catch(() => { });
       return;
     }
     this.stopBgm(0.15);
