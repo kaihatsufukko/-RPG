@@ -1,0 +1,17 @@
+{
+  "name": "rpg-settings-mcp",
+  "version": "1.0.0",
+  "description": "ChatGPT から RPG 設定資料を読み、サブスク内の画像生成に使うための MCP サーバー",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  },
+  "private": true,
+  "type": "module"
+}
