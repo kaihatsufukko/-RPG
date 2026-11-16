@@ -257,6 +257,7 @@ let N = 1, shown = 1, packX = 0, packTX = 0, packR = 0, blacks = 0, inv = 0, fev
 let ents = [], hearts = [], parts = [], pops = [], petals = [];
 let love = 0, loveShown = 0, coinsRun = 0, emitAcc = 0, countPulse = 0, shake = 0, flash = 0, flashCol = '#fff';
 let boss = null, bossGateT = 0, bossCloudT = 0, finT = 0, clearT = 0, banner = null, stars = 0, hintT = 0;
+let combo = 0, lastMelt = -9, maxCombo = 0, barkT = 1;
 let save = { coins: 0, best: 0, bestN: 0 };
 try { const s = JSON.parse(localStorage.getItem('mameshiba_meromero') || 'null'); if (s) save = Object.assign(save, s); } catch (e) { }
 function persist() { try { localStorage.setItem('mameshiba_meromero', JSON.stringify(save)); } catch (e) { } }
@@ -290,7 +291,7 @@ function reset() {
   dist = 0; N = 1; shown = 1; packX = packTX = 0; blacks = 0; inv = 0; fever = 0; pupOut = 0;
   ents = []; hearts = []; parts = []; pops = []; love = 0; loveShown = 0; coinsRun = 0; emitAcc = 0;
   boss = null; bossGateT = 3; bossCloudT = 2; finT = 0; clearT = 0; banner = null; stars = 0; hintT = 4;
-  dogX[0] = 0; born[0] = -9;
+  dogX[0] = 0; born[0] = -9; combo = 0; lastMelt = -9; maxCombo = 0; barkT = 1;
   for (const l of LEVEL) {
     if (l.gate) ents.push({ k: 'gate', d: l.d, L: parseOp(l.gate[0]), R: parseOp(l.gate[1]), done: false, z: 9999 });
     if (l.en) for (const e of l.en) ents.push({ k: 'en', d: l.d + e.dz, x: e.x, type: e.type, hp: e.hp, love: 0, r: 44, melted: false, mt: 0, hit: 0, touched: false, z: 9999 });
@@ -332,7 +333,7 @@ function applyGate(g) {
   if (o.op === '+') n += o.v; else if (o.op === '×') n *= o.v; else if (o.op === '−') n -= o.v; else n = Math.ceil(n / o.v);
   setCount(n);
   if (o.good) {
-    SFX.good(); SFX.bark(); flash = 0.35; flashCol = o.op === '×' ? '#ffb3d1' : '#aee0ff';
+    SFX.good(); SFX.bark(); flash = 0.35; try { navigator.vibrate && navigator.vibrate(18); } catch (err) { } flashCol = o.op === '×' ? '#ffb3d1' : '#aee0ff';
     pop(o.s + '！', sx, sy, o.op === '×' ? '#ff3d8a' : '#2f8fea', 40, 1.1);
     burst(sx, sy + 60, 14, 'spark', 300);
     if (N >= 100) pop('わんわん大行進！', W / 2, 300, '#ff7a1a', 30, 1.6);
@@ -348,6 +349,10 @@ function melt(e) {
   burst(px, py - 80 * ps * (e.boss ? 2 : 1), e.boss ? 60 : 12, 'heart', e.boss ? 480 : 240);
   pop('メロメロ♡', px, py - 150 * ps * (e.boss ? 2 : 1), '#ff3d8a', e.boss ? 44 : 20 + 10 * ps, e.boss ? 2 : 0.9);
   SFX.melt();
+  if (!e.boss) {
+    combo = (T - lastMelt < 2.5) ? combo + 1 : 1; lastMelt = T; if (combo > maxCombo) maxCombo = combo;
+    if (combo >= 2) { coinsRun += combo * 2; pop(combo + 'コンボ！', W / 2, 250, '#ff7a1a', Math.min(40, 24 + combo * 2), 1); tone(600 + combo * 70, 0.12, 'square', 0.05, 0, 0.1); }
+  }
   if (e.boss) { state = 'finale'; finT = 0; shake = 0.6; flash = 0.8; flashCol = '#ffd0e4'; SFX.fanfare(); }
 }
 function contact(e) {
@@ -441,6 +446,13 @@ function update(dt) {
     if (z < -190 || (e.k === 'en' && e.melted && !e.boss && e.mt > 1.5) || (e.k === 'gate' && e.done && e.dt > 0.4) || ((e.k === 'item' || e.k === 'cloud') && e.done)) ents.splice(i, 1);
   }
 
+  // ワン！
+  barkT -= dt;
+  if (barkT <= 0 && state !== 'clear') {
+    barkT = rnd(0.7, 1.8) / Math.min(3, 1 + shown / 30);
+    const i = (Math.random() * shown) | 0; proj(dogX[i], slots[i].z);
+    pop(Math.random() < 0.8 ? 'ワン！' : 'キャン！', px, py - 60 * ps, '#f08a2a', 14, 0.55);
+  }
   // ハート発射
   if (state === 'play') {
     const rate = Math.min(3 + N * 0.7, 42) * (fever > 0 ? 1.5 : 1), dmg = N * DPS_PER_DOG * (fever > 0 ? 2 : 1) / rate;
@@ -841,7 +853,7 @@ function drawClear() {
   txt(c, 'なかま', -150, 0, 22, '#b06a8c', null, 0, 'left'); txt(c, N + ' 匹', 150, 0, 30, '#ff7a1a', null, 0, 'right');
   txt(c, 'LOVE', -150, 46, 22, '#b06a8c', null, 0, 'left'); txt(c, Math.round(love / LOVE_TOTAL * 100) + ' %', 150, 46, 30, '#ff4f93', null, 0, 'right');
   txt(c, 'コイン', -150, 92, 22, '#b06a8c', null, 0, 'left'); txt(c, '+' + coinsRun, 150, 92, 30, '#e09a12', null, 0, 'right');
-  txt(c, stars === 3 ? 'せかいじゅうメロメロ！' : stars === 2 ? 'あとすこしで ★3！' : 'みんなをメロメロにしよう', 0, 132, 16, '#b05ad6', null, 0);
+  txt(c, (maxCombo >= 2 ? 'さいだい ' + maxCombo + 'コンボ！  ' : '') + (stars === 3 ? 'せかいじゅうメロメロ！' : stars === 2 ? 'あとすこしで ★3！' : 'つぎは ★2 をめざそう'), 0, 132, 16, '#b05ad6', null, 0);
   const bs = 1 + Math.sin(T * 5) * 0.04;
   c.save(); c.translate(0, 180); c.scale(bs, bs);
   c.fillStyle = '#ff5f9c'; c.strokeStyle = '#ffd0e2'; c.lineWidth = 4; rr(c, -120, -28, 240, 56, 28); c.fill(); c.stroke();
