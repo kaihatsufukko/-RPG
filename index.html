@@ -213,6 +213,7 @@ function initAudio() {
     ac = new (window.AudioContext || window.webkitAudioContext)();
     master = ac.createGain(); master.gain.value = soundOn ? 1 : 0; master.connect(ac.destination);
   } catch (e) { ac = null; }
+  loadVoices();
 }
 function tone(f, dur, type, vol, slide, delay) {
   if (!ac || !soundOn) return;
@@ -227,11 +228,38 @@ const SFX = {
   good() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, 'triangle', 0.12, 0, i * 0.055)); },
   bad() { tone(260, 0.25, 'sawtooth', 0.07, 120); tone(200, 0.3, 'triangle', 0.08, 90, 0.05); },
   melt() { tone(880, 0.12, 'sine', 0.1, 1320); tone(1320, 0.2, 'sine', 0.09, 1760, 0.09); },
-  bark() { tone(620, 0.07, 'square', 0.06, 380); tone(700, 0.09, 'square', 0.06, 400, 0.11); },
+  bark() { if (voice('bark', 0.55, 0, rnd(0.9, 1.3))) return; tone(620, 0.07, 'square', 0.06, 380); tone(700, 0.09, 'square', 0.06, 400, 0.11); },
   item() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.14, 'square', 0.05, 0, i * 0.05)); },
   pop(i) { tone(500 + i * 60, 0.06, 'triangle', 0.06, 0, i * 0.03); },
   fanfare() { [523, 523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, i === 7 ? 0.6 : 0.16, 'triangle', 0.13, 0, i * 0.13)); },
 };
+// ボイス（ElevenLabs で生成した audio/*.mp3。無くてもゲームは動く）
+const VO_NAMES = ['title', 'melt1', 'melt2', 'melt3', 'march', 'clear', 'boss_in', 'boss_melt', 'bark'];
+const voBuf = {}, voEl = {}; let voLoaded = false, voNext = 0;
+function loadVoices() {
+  if (voLoaded) return; voLoaded = true;
+  for (const n of VO_NAMES) {
+    const url = 'audio/' + n + '.mp3';
+    if (ac && location.protocol !== 'file:') fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b, d => { voBuf[n] = d; }, () => { })).catch(() => { });
+  }
+}
+for (const n of VO_NAMES) { try { const a = new Audio('audio/' + n + '.mp3'); a.preload = 'auto'; voEl[n] = a; } catch (e) { } }
+// gap: 直前のボイスからこの秒数あける（0 なら必ず鳴らす）。鳴らせたら true
+function voice(n, vol, gap, rate) {
+  if (!soundOn) return false;
+  const now = performance.now() / 1000;
+  if (gap && now < voNext) return false;
+  if (gap) voNext = now + gap;
+  try {
+    if (ac && voBuf[n]) {
+      const src = ac.createBufferSource(), g = ac.createGain();
+      src.buffer = voBuf[n]; src.playbackRate.value = rate || 1; g.gain.value = vol || 1;
+      src.connect(g); g.connect(master); src.start(); return true;
+    }
+    const a = voEl[n]; if (!a || a.error || a.readyState < 2) return false;
+    const b = a.cloneNode(); b.volume = Math.min(1, vol || 1); b.playbackRate = rate || 1; b.play().catch(() => { }); return true;
+  } catch (e) { return false; }
+}
 const MEL = [72, 0, 76, 0, 79, 76, 72, 0, 74, 0, 77, 0, 81, 77, 74, 0, 72, 0, 76, 79, 84, 0, 79, 0, 77, 76, 74, 0, 72, 0, 67, 0];
 const BAS = [48, 55, 48, 55, 50, 57, 50, 57, 48, 55, 52, 55, 53, 55, 48, 43];
 const mf = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -298,7 +326,7 @@ function reset() {
     if (l.item) ents.push({ k: 'item', d: l.d, x: l.x, it: l.item, done: false, z: 9999 });
   }
 }
-function start() { reset(); state = 'play'; paused = false; SFX.bark(); }
+function start() { reset(); state = 'play'; paused = false; SFX.bark(); voice('title', 1, 0); voNext = performance.now() / 1000 + 2.6; }
 
 function setCount(n, sx, sy) {
   n = clamp(Math.round(n), 1, MAX_COUNT);
@@ -336,7 +364,7 @@ function applyGate(g) {
     SFX.good(); SFX.bark(); flash = 0.35; try { navigator.vibrate && navigator.vibrate(18); } catch (err) { } flashCol = o.op === '×' ? '#ffb3d1' : '#aee0ff';
     pop(o.s + '！', sx, sy, o.op === '×' ? '#ff3d8a' : '#2f8fea', 40, 1.1);
     burst(sx, sy + 60, 14, 'spark', 300);
-    if (N >= 100) pop('わんわん大行進！', W / 2, 300, '#ff7a1a', 30, 1.6);
+    if (N >= 100) { pop('わんわん大行進！', W / 2, 300, '#ff7a1a', 30, 1.6); voice('march', 1, 2); }
     else if (N >= 30) pop('いっぱい！', W / 2, 300, '#ff7a1a', 28, 1.3);
   } else { SFX.bad(); shake = 0.25; pop(o.s + '…', sx, sy, '#7c6a9c', 34); }
 }
@@ -349,6 +377,8 @@ function melt(e) {
   burst(px, py - 80 * ps * (e.boss ? 2 : 1), e.boss ? 60 : 12, 'heart', e.boss ? 480 : 240);
   pop('メロメロ♡', px, py - 150 * ps * (e.boss ? 2 : 1), '#ff3d8a', e.boss ? 44 : 20 + 10 * ps, e.boss ? 2 : 0.9);
   SFX.melt();
+  if (e.boss) { voice('boss_melt', 1, 0); voNext = performance.now() / 1000 + 4; }
+  else voice('melt' + (1 + (Math.random() * 3 | 0)), 0.9, 2.2);
   if (!e.boss) {
     combo = (T - lastMelt < 2.5) ? combo + 1 : 1; lastMelt = T; if (combo > maxCombo) maxCombo = combo;
     if (combo >= 2) { coinsRun += combo * 2; pop(combo + 'コンボ！', W / 2, 250, '#ff7a1a', Math.min(40, 24 + combo * 2), 1); tone(600 + combo * 70, 0.12, 'square', 0.05, 0, 0.1); }
@@ -406,7 +436,7 @@ function update(dt) {
   if (boss) {
     if (!boss.arrived && boss.d - dist <= BOSS_Z) {
       boss.arrived = true; boss.hp = 5000 + N * 60; boss.love = 0; boss.t0 = T;
-      banner = { t: 0, a: 'ボスとうじょう！', b: 'ツンツン姫' }; SFX.bad(); shake = 0.3;
+      banner = { t: 0, a: 'ボスとうじょう！', b: 'ツンツン姫' }; SFX.bad(); shake = 0.3; voice('boss_in', 1, 0); voNext = performance.now() / 1000 + 3.2;
     }
     if (boss.arrived) {
       boss.d = dist + BOSS_Z;
@@ -491,7 +521,7 @@ function update(dt) {
     finT += dt;
     if (Math.random() < dt * 14) burst(rnd(40, W - 40), rnd(160, 520), 8, Math.random() < .5 ? 'heart' : 'spark', 260);
     if (finT > 2.8) {
-      state = 'clear'; clearT = 0;
+      state = 'clear'; clearT = 0; voice('clear', 1, 0);
       const pct = love / LOVE_TOTAL; stars = pct >= 0.85 ? 3 : pct >= 0.55 ? 2 : 1;
       save.coins += coinsRun; if (stars > save.best) save.best = stars; if (N > save.bestN) save.bestN = N; persist();
     }
