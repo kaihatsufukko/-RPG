@@ -2062,6 +2062,7 @@ return BambooClient
 -- なかま・図鑑の画面。全キャラを並べ、持っていないキャラは「？？？」で出す。
 -- ここから、連れていくキャラの切り替えと、ごはん（竹材で経験値）ができる。
 
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -2257,12 +2258,19 @@ function CharacterPanel.start(gui: ScreenGui, equipRemote: RemoteEvent, feedRemo
 	title.Position = UDim2.fromOffset(18, 4)
 	title.Size = UDim2.new(1, -90, 0, 44)
 
+	-- 開いている間はスマホの移動スティックとジャンプボタンを隠す。
+	-- 小さい画面ではジャンプボタンが「ごはん」ボタンに重なり、押し間違えるため。
+	local function setOpen(open: boolean)
+		panel.Visible = open
+		GuiService.TouchControlsEnabled = not open
+	end
+
 	local close = Ui.button(panel, Strings.Close, 24, Ui.DISABLED_COLOR)
 	close.AnchorPoint = Vector2.new(1, 0)
 	close.Position = UDim2.new(1, -8, 0, 6)
 	close.Size = UDim2.fromOffset(48, 40)
 	close.Activated:Connect(function()
-		panel.Visible = false
+		setOpen(false)
 	end)
 
 	local list = Instance.new("ScrollingFrame")
@@ -2300,7 +2308,7 @@ function CharacterPanel.start(gui: ScreenGui, equipRemote: RemoteEvent, feedRemo
 	end)
 
 	return function()
-		panel.Visible = not panel.Visible
+		setOpen(not panel.Visible)
 	end
 end
 

@@ -194,10 +194,13 @@ do
 	end
 	check(count(rows) == 10, "なかま画面に10体ぶんの行がある")
 
+	local guiService = world.game:GetService("GuiService")
 	tap(world, gui.OpenPanel)
 	check(gui.CharacterPanel.Visible == true, "ボタンでなかま画面が開く")
+	check(guiService.TouchControlsEnabled == false, "開いている間はスマホの操作ボタンを隠す")
 	tap(world, gui.OpenPanel)
 	check(gui.CharacterPanel.Visible == false, "もう一度押すと閉じる")
+	check(guiService.TouchControlsEnabled == true, "閉じたらスマホの操作ボタンを戻す")
 
 	-------------------------------------------------------------------
 	-- 3. 光る竹を切る：キャラが生まれる
