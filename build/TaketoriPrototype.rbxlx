@@ -1,0 +1,2707 @@
+<roblox version="4">
+  <Item class="ReplicatedStorage" referent="0">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="Folder" referent="1">
+      <Properties>
+        <string name="Name">Shared</string>
+      </Properties>
+      <Item class="ModuleScript" referent="2">
+        <Properties>
+          <string name="Name">Areas</string>
+          <string name="Source"><![CDATA[--!strict
+-- エリアの定義。試作はエリア1（里の竹林）だけ。
+
+export type GlowWeight = { rarity: number, weight: number }
+
+export type AreaDef = {
+	id: number,
+	name: string,
+	glowWeights: { GlowWeight }, -- 光る竹のレア度ごとの出やすさ
+	starterRarity: number, -- スポーン地点のそばに必ず生える竹のレア度
+}
+
+local list: { AreaDef } = {
+	{
+		id = 1,
+		name = "里の竹林",
+		glowWeights = {
+			{ rarity = 1, weight = 60 },
+			{ rarity = 2, weight = 25 },
+			{ rarity = 3, weight = 10 },
+		},
+		starterRarity = 1,
+	},
+}
+
+local Areas = {
+	list = list,
+}
+
+function Areas.get(id: number): AreaDef?
+	return list[id]
+end
+
+return Areas
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="3">
+        <Properties>
+          <string name="Name">Characters</string>
+          <string name="Source"><![CDATA[--!strict
+-- キャラの定義（仮）。
+-- id は保存データの鍵なので変えない。名前、色、説明、能力はいつでも差し替えてよい。
+
+export type Ears = "none" | "round" | "long" | "pointy"
+
+export type CharacterDef = {
+	id: string,
+	name: string,
+	rarity: number,
+	area: number,
+	bodyColor: { number },
+	accentColor: { number },
+	ears: Ears,
+	basePower: number,
+	powerPerLevel: number,
+	description: string,
+}
+
+local list: { CharacterDef } = {
+	{
+		id = "c001",
+		name = "こたけ",
+		rarity = 1,
+		area = 1,
+		bodyColor = { 150, 200, 110 },
+		accentColor = { 240, 230, 180 },
+		ears = "none",
+		basePower = 10,
+		powerPerLevel = 2,
+		description = "竹の子から生まれた小さな精。",
+	},
+	{
+		id = "c002",
+		name = "すずめ丸",
+		rarity = 1,
+		area = 1,
+		bodyColor = { 170, 120, 80 },
+		accentColor = { 240, 220, 190 },
+		ears = "none",
+		basePower = 9,
+		powerPerLevel = 2,
+		description = "竹林をとびまわる、まるいすずめ。",
+	},
+	{
+		id = "c003",
+		name = "のうさぎ",
+		rarity = 1,
+		area = 1,
+		bodyColor = { 225, 215, 200 },
+		accentColor = { 255, 190, 190 },
+		ears = "long",
+		basePower = 10,
+		powerPerLevel = 2,
+		description = "足のはやい、こわがりなうさぎ。",
+	},
+	{
+		id = "c004",
+		name = "たぬ吉",
+		rarity = 1,
+		area = 1,
+		bodyColor = { 130, 100, 80 },
+		accentColor = { 60, 45, 40 },
+		ears = "round",
+		basePower = 11,
+		powerPerLevel = 2,
+		description = "食いしんぼうの子だぬき。",
+	},
+	{
+		id = "c005",
+		name = "かわず",
+		rarity = 1,
+		area = 1,
+		bodyColor = { 110, 190, 120 },
+		accentColor = { 230, 240, 200 },
+		ears = "round",
+		basePower = 9,
+		powerPerLevel = 2,
+		description = "雨の日によく鳴くかえる。",
+	},
+	{
+		id = "c006",
+		name = "きつね火",
+		rarity = 2,
+		area = 1,
+		bodyColor = { 250, 170, 70 },
+		accentColor = { 255, 250, 240 },
+		ears = "pointy",
+		basePower = 16,
+		powerPerLevel = 3,
+		description = "しっぽに小さな火をともす子ぎつね。",
+	},
+	{
+		id = "c007",
+		name = "つばめ",
+		rarity = 2,
+		area = 1,
+		bodyColor = { 50, 60, 110 },
+		accentColor = { 230, 80, 70 },
+		ears = "none",
+		basePower = 15,
+		powerPerLevel = 3,
+		description = "遠い国から宝をはこぶつばめ。",
+	},
+	{
+		id = "c008",
+		name = "ささ熊",
+		rarity = 2,
+		area = 1,
+		bodyColor = { 245, 245, 245 },
+		accentColor = { 40, 40, 40 },
+		ears = "round",
+		basePower = 17,
+		powerPerLevel = 3,
+		description = "笹の葉が大好きな、のんびり屋。",
+	},
+	{
+		id = "c009",
+		name = "月うさぎ",
+		rarity = 3,
+		area = 1,
+		bodyColor = { 255, 245, 200 },
+		accentColor = { 255, 215, 120 },
+		ears = "long",
+		basePower = 26,
+		powerPerLevel = 4,
+		description = "月からおりてきた、光るうさぎ。",
+	},
+	{
+		id = "c010",
+		name = "ちび竜",
+		rarity = 3,
+		area = 1,
+		bodyColor = { 90, 200, 190 },
+		accentColor = { 255, 230, 120 },
+		ears = "pointy",
+		basePower = 28,
+		powerPerLevel = 4,
+		description = "首に小さな珠をさげた竜の子。",
+	},
+}
+
+local byId: { [string]: CharacterDef } = {}
+for _, def in list do
+	byId[def.id] = def
+end
+
+local Characters = {
+	list = list,
+	byId = byId,
+}
+
+-- そのエリアで、そのレア度の竹から生まれるキャラの一覧
+function Characters.pool(area: number, rarity: number): { CharacterDef }
+	local pool = {}
+	for _, def in list do
+		if def.area == area and def.rarity == rarity then
+			table.insert(pool, def)
+		end
+	end
+	return pool
+end
+
+return Characters
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="4">
+        <Properties>
+          <string name="Name">Config</string>
+          <string name="Source"><![CDATA[--!strict
+-- 調整用の数値。すべて仮の値で、遊びながら変える前提。
+
+local Config = {
+	-- 保存
+	DataStoreName = "TaketoriProto_v1",
+	AutosaveSeconds = 120,
+
+	-- 育成
+	MaxLevel = 100,
+	ExpPerBamboo = 10, -- 竹材1つで得られる経験値
+	MaxFeedPerRequest = 100,
+	CompanionExpPerTick = 5, -- 連れ歩きで得られる経験値
+	CompanionTickSeconds = 10,
+
+	-- 竹林の広さと竹の数
+	Grove = {
+		Seed = 20261120,
+		Radius = 120,
+		ClearingRadius = 18, -- スポーン地点まわりの空き地
+		MinSpacing = 6,
+		NormalCount = 260,
+		GlowSlotCount = 24, -- 光る竹が生える候補地の数
+		HalfSize = 170, -- 見えない壁までの距離
+	},
+
+	-- 光る竹
+	Glow = {
+		ActiveCount = 8, -- 同時に生えている数
+		LifetimeSeconds = 180,
+		RegrowAfterAllCutSeconds = 25, -- その場の全員が切り終えたあと、生え直すまで
+		PromptDistance = 10,
+	},
+
+	-- 普通の竹
+	Normal = {
+		RegrowSeconds = 40,
+		HoldSeconds = 0.6,
+		YieldMin = 1,
+		YieldMax = 2,
+		PromptDistance = 7,
+	},
+
+	-- クライアントからの要求の最短間隔
+	RequestCooldownSeconds = 0.15,
+}
+
+return Config
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="5">
+        <Properties>
+          <string name="Name">Leveling</string>
+          <string name="Source"><![CDATA[--!strict
+-- レベルと経験値の計算。
+
+local Leveling = {}
+
+-- level から次のレベルに上がるのに必要な経験値
+function Leveling.expToNext(level: number): number
+	return 30 + 15 * (level - 1)
+end
+
+-- 経験値を足す。戻り値は 新しいレベル、新しい経験値、上がったレベル数。
+function Leveling.addExp(level: number, exp: number, amount: number, maxLevel: number): (number, number, number)
+	if level >= maxLevel then
+		return maxLevel, 0, 0
+	end
+
+	local gained = 0
+	exp += amount
+	while level < maxLevel do
+		local need = Leveling.expToNext(level)
+		if exp < need then
+			break
+		end
+		exp -= need
+		level += 1
+		gained += 1
+	end
+	if level >= maxLevel then
+		exp = 0
+	end
+	return level, exp, gained
+end
+
+-- 上限レベルまでに、あとどれだけ経験値が必要か
+function Leveling.expToMax(level: number, exp: number, maxLevel: number): number
+	local total = 0
+	for l = level, maxLevel - 1 do
+		total += Leveling.expToNext(l)
+	end
+	return math.max(0, total - exp)
+end
+
+function Leveling.power(basePower: number, powerPerLevel: number, level: number): number
+	return basePower + powerPerLevel * (level - 1)
+end
+
+return Leveling
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="6">
+        <Properties>
+          <string name="Name">PetModel</string>
+          <string name="Source"><![CDATA[--!strict
+-- キャラの仮モデル（丸い体と頭のデフォルメ）を組み立てる。
+-- 本番のモデルができたら、この build を差し替える。
+
+local Characters = require(script.Parent.Characters)
+
+type CharacterDef = Characters.CharacterDef
+
+local PetModel = {}
+
+local function toColor(c: { number }): Color3
+	return Color3.fromRGB(c[1], c[2], c[3])
+end
+
+local function makePart(name: string, size: Vector3, color: Color3, ball: boolean): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Shape = if ball then Enum.PartType.Ball else Enum.PartType.Block
+	part.Size = size
+	part.Color = color
+	part.Material = Enum.Material.SmoothPlastic
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	part.Massless = true
+	return part
+end
+
+local function attach(model: Model, body: Part, part: Part, offset: CFrame)
+	part.CFrame = body.CFrame * offset
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = body
+	weld.Part1 = part
+	weld.Parent = part
+	part.Parent = model
+end
+
+-- レベルに応じた大きさ（Lv1 で 0.85 倍、最大で 1.2 倍）
+function PetModel.scaleFor(level: number, maxLevel: number): number
+	local t = math.clamp((level - 1) / math.max(1, maxLevel - 1), 0, 1)
+	return 0.85 + 0.35 * t
+end
+
+function PetModel.build(def: CharacterDef): Model
+	local bodyColor = toColor(def.bodyColor)
+	local accentColor = toColor(def.accentColor)
+	local black = Color3.fromRGB(25, 25, 30)
+
+	local model = Instance.new("Model")
+	model.Name = def.id
+
+	local body = makePart("Body", Vector3.new(2, 2, 2), bodyColor, true)
+	body.Massless = false
+	body.CFrame = CFrame.new(0, 0, 0)
+	body.Parent = model
+	model.PrimaryPart = body
+
+	-- 顔は -Z の向き
+	local headOffset = CFrame.new(0, 1.65, -0.1)
+	attach(model, body, makePart("Head", Vector3.new(2.3, 2.3, 2.3), bodyColor, true), headOffset)
+	attach(model, body, makePart("Belly", Vector3.new(1.35, 1.35, 1.35), accentColor, true), CFrame.new(0, -0.1, -0.5))
+	attach(model, body, makePart("EyeL", Vector3.new(0.36, 0.36, 0.36), black, true), headOffset * CFrame.new(-0.48, 0.15, -1.02))
+	attach(model, body, makePart("EyeR", Vector3.new(0.36, 0.36, 0.36), black, true), headOffset * CFrame.new(0.48, 0.15, -1.02))
+
+	if def.ears == "round" then
+		attach(model, body, makePart("EarL", Vector3.new(0.85, 0.85, 0.85), accentColor, true), headOffset * CFrame.new(-0.85, 0.95, 0))
+		attach(model, body, makePart("EarR", Vector3.new(0.85, 0.85, 0.85), accentColor, true), headOffset * CFrame.new(0.85, 0.95, 0))
+	elseif def.ears == "long" then
+		attach(model, body, makePart("EarL", Vector3.new(0.45, 1.7, 0.3), bodyColor, false), headOffset * CFrame.new(-0.45, 1.7, 0) * CFrame.Angles(0, 0, math.rad(8)))
+		attach(model, body, makePart("EarR", Vector3.new(0.45, 1.7, 0.3), bodyColor, false), headOffset * CFrame.new(0.45, 1.7, 0) * CFrame.Angles(0, 0, math.rad(-8)))
+	elseif def.ears == "pointy" then
+		attach(model, body, makePart("EarL", Vector3.new(0.6, 0.95, 0.3), accentColor, false), headOffset * CFrame.new(-0.7, 1.15, 0) * CFrame.Angles(0, 0, math.rad(25)))
+		attach(model, body, makePart("EarR", Vector3.new(0.6, 0.95, 0.3), accentColor, false), headOffset * CFrame.new(0.7, 1.15, 0) * CFrame.Angles(0, 0, math.rad(-25)))
+	end
+
+	local billboard = Instance.new("BillboardGui")
+	billboard.Name = "NameTag"
+	billboard.Size = UDim2.fromOffset(160, 36)
+	billboard.StudsOffsetWorldSpace = Vector3.new(0, 4.4, 0)
+	billboard.MaxDistance = 70
+	billboard.Adornee = body
+	billboard.Parent = body
+
+	local label = Instance.new("TextLabel")
+	label.Name = "Label"
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamBold
+	label.TextSize = 18
+	label.TextColor3 = Color3.fromRGB(255, 255, 255)
+	label.TextStrokeTransparency = 0.3
+	label.Text = def.name
+	label.Parent = billboard
+
+	return model
+end
+
+function PetModel.setLabel(model: Model, text: string)
+	local body = model.PrimaryPart
+	if not body then
+		return
+	end
+	local billboard = body:FindFirstChild("NameTag")
+	local label = if billboard then billboard:FindFirstChild("Label") else nil
+	if label and label:IsA("TextLabel") then
+		label.Text = text
+	end
+end
+
+return PetModel
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="7">
+        <Properties>
+          <string name="Name">Rarities</string>
+          <string name="Source"><![CDATA[--!strict
+-- レア度の定義。色は 0〜255 の RGB。
+
+export type Rarity = {
+	id: number,
+	name: string,
+	stars: string,
+	color: { number },
+	holdSeconds: number, -- 切るのにかかる長押しの秒数
+	rainbow: boolean,
+}
+
+local list: { Rarity } = {
+	{ id = 1, name = "白", stars = "★", color = { 245, 245, 235 }, holdSeconds = 1.2, rainbow = false },
+	{ id = 2, name = "青", stars = "★★", color = { 70, 150, 255 }, holdSeconds = 1.8, rainbow = false },
+	{ id = 3, name = "緑", stars = "★★★", color = { 60, 255, 140 }, holdSeconds = 2.6, rainbow = false },
+	{ id = 4, name = "赤", stars = "★★★★", color = { 255, 70, 70 }, holdSeconds = 3.4, rainbow = false },
+	{ id = 5, name = "虹", stars = "★★★★★", color = { 255, 255, 255 }, holdSeconds = 4.2, rainbow = true },
+}
+
+local Rarities = {
+	list = list,
+}
+
+function Rarities.get(id: number): Rarity?
+	return list[id]
+end
+
+return Rarities
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="8">
+        <Properties>
+          <string name="Name">Roll</string>
+          <string name="Source"><![CDATA[--!strict
+-- 抽選の計算。乱数は引数でもらうので、同じ入力なら同じ結果になる。
+
+local Roll = {}
+
+-- weights の重みに比例して添字を1つ選ぶ。r は 0 以上 1 未満の乱数。
+function Roll.weightedIndex(weights: { number }, r: number): number
+	local total = 0
+	for _, w in weights do
+		total += w
+	end
+	assert(total > 0, "weights must sum to a positive number")
+
+	local target = r * total
+	local acc = 0
+	for i, w in weights do
+		acc += w
+		if target < acc then
+			return i
+		end
+	end
+	return #weights
+end
+
+-- 重みを百分率（合計100）に直す。
+function Roll.percentages(weights: { number }): { number }
+	local total = 0
+	for _, w in weights do
+		total += w
+	end
+	local result = {}
+	for i, w in weights do
+		result[i] = if total > 0 then w / total * 100 else 0
+	end
+	return result
+end
+
+return Roll
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="9">
+        <Properties>
+          <string name="Name">Strings</string>
+          <string name="Source"><![CDATA[--!strict
+-- 画面に出す文言。コードと分けて、あとで英語を足せるようにする。
+
+local Strings = {
+	Cut = "切る",
+	NormalBamboo = "竹",
+	GlowingBamboo = "光る竹（%s）",
+
+	HudBamboo = "竹材 %d",
+	HudDex = "図鑑 %d/%d",
+	Hint = "光る竹をさがして、長押しで切ろう！",
+	SaveOff = "※ テスト中のため保存されません",
+
+	OpenPanel = "なかま",
+	PanelTitle = "なかま・図鑑",
+	Close = "×",
+	Unknown = "？？？",
+	RowStats = "Lv %d　つよさ %d　かけら %d",
+	RowMax = "Lv %d（最大）　つよさ %d　かけら %d",
+	Equip = "つれていく",
+	Unequip = "はずす",
+	Feed1 = "ごはん\n×1",
+	Feed10 = "ごはん\n×10",
+	Odds = "光る竹の出やすさ：%s",
+	OddsEntry = "%s %d%%",
+
+	RevealNew = "あたらしいなかま！",
+	RevealDuplicate = "絆のかけら +1",
+
+	KickLoadFailed = "データの読み込みに失敗しました。もう一度参加してください。",
+}
+
+return Strings
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="10">
+        <Properties>
+          <string name="Name">Types</string>
+          <string name="Source"><![CDATA[--!strict
+-- サーバーとクライアントで共有する型。
+
+export type CharacterState = {
+	level: number,
+	exp: number,
+	shards: number, -- 絆のかけら（同じキャラが重なった回数）
+}
+
+export type Stats = {
+	glowingCut: number,
+	normalCut: number,
+}
+
+-- 保存されるデータ
+export type PlayerData = {
+	version: number,
+	bamboo: number, -- 竹材
+	characters: { [string]: CharacterState },
+	equipped: string?, -- 連れているキャラの id
+	stats: Stats,
+}
+
+-- クライアントに送る状態
+export type Snapshot = {
+	bamboo: number,
+	characters: { [string]: CharacterState },
+	equipped: string?,
+	stats: Stats,
+	saveEnabled: boolean,
+}
+
+export type ObtainedInfo = {
+	id: string,
+	isNew: boolean,
+	shards: number,
+}
+
+export type InitialState = {
+	state: Snapshot,
+	cutIds: { number }, -- すでに切った光る竹の id
+}
+
+return {}
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="11">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Script" referent="12">
+      <Properties>
+        <string name="Name">Server</string>
+        <token name="RunContext">0</token>
+        <string name="Source"><![CDATA[--!strict
+-- サーバーの入口。各サービスを順に立ち上げる。
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Strings = require(Shared.Strings)
+local Types = require(Shared.Types)
+
+local BambooService = require(script.BambooService)
+local CharacterService = require(script.CharacterService)
+local CompanionService = require(script.CompanionService)
+local DataService = require(script.DataService)
+local Remotes = require(script.Remotes)
+local StateSync = require(script.StateSync)
+local WorldBuilder = require(script.WorldBuilder)
+
+local LOAD_TIMEOUT = 20
+
+local world = WorldBuilder.build()
+CompanionService.start()
+CharacterService.start()
+BambooService.start(world)
+DataService.start()
+
+-- クライアントが起動時に、今の状態をまとめて受け取る
+Remotes.GetState.OnServerInvoke = function(player: Player): Types.InitialState?
+	local profile = DataService.waitFor(player, LOAD_TIMEOUT)
+	local snapshot = if profile then StateSync.snapshot(player) else nil
+	if not snapshot then
+		return nil
+	end
+	return { state = snapshot, cutIds = BambooService.cutIdsFor(player) }
+end
+
+local function onPlayerAdded(player: Player)
+	local profile = DataService.load(player)
+	if not profile then
+		if player:IsDescendantOf(Players) then
+			player:Kick(Strings.KickLoadFailed)
+		end
+		return
+	end
+	CompanionService.refresh(player)
+	StateSync.push(player)
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+Players.PlayerRemoving:Connect(function(player)
+	DataService.release(player)
+end)
+for _, player in Players:GetPlayers() do
+	task.spawn(onPlayerAdded, player)
+end
+]]></string>
+      </Properties>
+      <Item class="ModuleScript" referent="13">
+        <Properties>
+          <string name="Name">BambooModels</string>
+          <string name="Source"><![CDATA[--!strict
+-- 竹の見た目を組み立てる。
+-- 竹はすり抜けられる（当たり判定なし）。密な竹林でも歩きやすく、カメラも引っかからない。
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Rarities = require(Shared.Rarities)
+local Strings = require(Shared.Strings)
+
+type Rarity = Rarities.Rarity
+
+local BambooModels = {}
+
+BambooModels.GLOW_TAG = "GlowingBamboo"
+BambooModels.LEAVES_TRANSPARENCY = 0.1
+
+local STUMP_HEIGHT = 1.2
+local GLOW_HEIGHT = 4
+
+local function cylinder(name: string, height: number, diameter: number, color: Color3): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Shape = Enum.PartType.Cylinder
+	part.Size = Vector3.new(height, diameter, diameter) -- 円柱は X 軸が高さ
+	part.Color = color
+	part.Material = Enum.Material.SmoothPlastic
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CastShadow = false
+	return part
+end
+
+-- 根元 base から、高さ bottom〜bottom+height の位置に円柱を立てる
+local function standing(base: CFrame, bottom: number, height: number): CFrame
+	return base * CFrame.new(0, bottom + height / 2, 0) * CFrame.Angles(0, 0, math.rad(90))
+end
+
+local function leaves(base: CFrame, top: number, size: number, color: Color3): Part
+	local part = Instance.new("Part")
+	part.Name = "Leaves"
+	part.Shape = Enum.PartType.Ball
+	part.Size = Vector3.new(size, size, size)
+	part.Color = color
+	part.Material = Enum.Material.Grass
+	part.Transparency = BambooModels.LEAVES_TRANSPARENCY
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.CastShadow = false
+	part.CFrame = base * CFrame.new(0, top, 0)
+	return part
+end
+
+local function prompt(objectText: string, holdSeconds: number, distance: number): ProximityPrompt
+	local p = Instance.new("ProximityPrompt")
+	p.ActionText = Strings.Cut
+	p.ObjectText = objectText
+	p.HoldDuration = holdSeconds
+	p.MaxActivationDistance = distance
+	p.RequiresLineOfSight = false
+	return p
+end
+
+local function randomBase(position: Vector3, rng: Random): CFrame
+	return CFrame.new(position)
+		* CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0)
+		* CFrame.Angles(math.rad(rng:NextNumber(-3, 3)), 0, math.rad(rng:NextNumber(-3, 3)))
+end
+
+export type NormalBamboo = {
+	model: Model,
+	stalk: Part,
+	leaves: Part,
+	prompt: ProximityPrompt,
+}
+
+function BambooModels.normal(position: Vector3, rng: Random): NormalBamboo
+	local base = randomBase(position, rng)
+	local diameter = rng:NextNumber(0.8, 1.3)
+	local height = rng:NextNumber(18, 30)
+	local green = Color3.fromRGB(rng:NextInteger(84, 104), rng:NextInteger(138, 160), rng:NextInteger(60, 78))
+
+	local model = Instance.new("Model")
+	model.Name = "Bamboo"
+
+	local stump = cylinder("Stump", STUMP_HEIGHT, diameter, green)
+	stump.CFrame = standing(base, 0, STUMP_HEIGHT)
+	stump.Parent = model
+
+	local stalk = cylinder("Stalk", height - STUMP_HEIGHT, diameter, green)
+	stalk.CFrame = standing(base, STUMP_HEIGHT, height - STUMP_HEIGHT)
+	stalk.Parent = model
+
+	local top = leaves(base, height, rng:NextNumber(5, 8), Color3.fromRGB(66, 124, 58))
+	top.Parent = model
+
+	local p = prompt(Strings.NormalBamboo, Config.Normal.HoldSeconds, Config.Normal.PromptDistance)
+	p.Parent = stump
+
+	model.PrimaryPart = stump
+	return { model = model, stalk = stalk, leaves = top, prompt = p }
+end
+
+export type GlowingBamboo = {
+	model: Model,
+	prompt: ProximityPrompt,
+}
+
+function BambooModels.glowing(position: Vector3, rarity: Rarity, id: number, rng: Random): GlowingBamboo
+	local base = CFrame.new(position) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0)
+	local diameter = 1.4
+	local height = rng:NextNumber(24, 30)
+	local green = Color3.fromRGB(96, 150, 70)
+	local glowColor = Color3.fromRGB(rarity.color[1], rarity.color[2], rarity.color[3])
+
+	local model = Instance.new("Model")
+	model.Name = "GlowingBamboo"
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+
+	local stump = cylinder("Stump", STUMP_HEIGHT, diameter, green)
+	stump.CFrame = standing(base, 0, STUMP_HEIGHT)
+	stump.Parent = model
+
+	local glow = cylinder("Glow", GLOW_HEIGHT, diameter + 0.3, glowColor)
+	glow.Material = Enum.Material.Neon
+	glow.CFrame = standing(base, STUMP_HEIGHT, GLOW_HEIGHT)
+	glow.Parent = model
+
+	local stalkBottom = STUMP_HEIGHT + GLOW_HEIGHT
+	local stalk = cylinder("Stalk", height - stalkBottom, diameter, green)
+	stalk.CFrame = standing(base, stalkBottom, height - stalkBottom)
+	stalk.Parent = model
+
+	local top = leaves(base, height, 7, Color3.fromRGB(66, 124, 58))
+	top.Parent = model
+
+	local light = Instance.new("PointLight")
+	light.Color = glowColor
+	light.Range = 26
+	light.Brightness = 3
+	light.Shadows = false
+	light.Parent = glow
+
+	local sparkles = Instance.new("ParticleEmitter")
+	sparkles.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	sparkles.Color = ColorSequence.new(glowColor)
+	sparkles.LightEmission = 1
+	sparkles.Size = NumberSequence.new(0.6)
+	sparkles.Lifetime = NumberRange.new(1, 1.8)
+	sparkles.Speed = NumberRange.new(1.5, 3)
+	sparkles.SpreadAngle = Vector2.new(180, 180)
+	sparkles.Rate = 12
+	sparkles.Parent = glow
+
+	local p = prompt(string.format(Strings.GlowingBamboo, rarity.name), rarity.holdSeconds, Config.Glow.PromptDistance)
+	p.Parent = glow
+
+	model.PrimaryPart = glow
+	model:SetAttribute("BambooId", id)
+	model:SetAttribute("Rarity", rarity.id)
+	model:AddTag(BambooModels.GLOW_TAG)
+
+	return { model = model, prompt = p }
+end
+
+return BambooModels
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="14">
+        <Properties>
+          <string name="Name">BambooService</string>
+          <string name="Source"><![CDATA[--!strict
+-- 竹を生やす、切る、生え直す。
+-- 普通の竹：サーバー全体で共有。切ると竹材がもらえ、しばらくすると生え直す。
+-- 光る竹　：全員に見え、各プレイヤーが1回ずつ切れる。時間が来ると別の場所に生え直す。
+
+local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Areas = require(Shared.Areas)
+local Config = require(Shared.Config)
+local Rarities = require(Shared.Rarities)
+local Roll = require(Shared.Roll)
+
+local BambooModels = require(script.Parent.BambooModels)
+local CharacterService = require(script.Parent.CharacterService)
+local DataService = require(script.Parent.DataService)
+local Remotes = require(script.Parent.Remotes)
+local StateSync = require(script.Parent.StateSync)
+local WorldBuilder = require(script.Parent.WorldBuilder)
+
+type World = WorldBuilder.World
+
+type NormalState = {
+	bamboo: BambooModels.NormalBamboo,
+	cut: boolean,
+}
+
+type GlowState = {
+	id: number,
+	model: Model,
+	prompt: ProximityPrompt,
+	rarity: number,
+	slotIndex: number, -- 0 はスポーン地点そばの固定の竹
+	cutBy: { [number]: boolean }, -- UserId → 切ったか
+	expiresAt: number,
+	shortened: boolean,
+}
+
+local AREA_ID = 1
+local REACH_MARGIN = 8
+
+local BambooService = {}
+
+local rng = Random.new()
+local world: World
+local normalByPrompt: { [ProximityPrompt]: NormalState } = {}
+local glowByPrompt: { [ProximityPrompt]: GlowState } = {}
+local activeGlow: { GlowState } = {}
+local slotTaken: { [number]: boolean } = {}
+local nextGlowId = 0
+
+local function withinReach(player: Player, prompt: ProximityPrompt): boolean
+	local character = player.Character
+	local root = if character then character:FindFirstChild("HumanoidRootPart") else nil
+	local parent = prompt.Parent
+	if not root or not root:IsA("BasePart") or not parent or not parent:IsA("BasePart") then
+		return false
+	end
+	return (root.CFrame.Position - parent.CFrame.Position).Magnitude <= prompt.MaxActivationDistance + REACH_MARGIN
+end
+
+---------------------------------------------------------------------
+-- 普通の竹
+---------------------------------------------------------------------
+
+local function setNormalStanding(state: NormalState, standing: boolean)
+	state.cut = not standing
+	state.bamboo.stalk.Transparency = if standing then 0 else 1
+	state.bamboo.leaves.Transparency = if standing then BambooModels.LEAVES_TRANSPARENCY else 1
+	state.bamboo.prompt.Enabled = standing
+end
+
+local function cutNormal(player: Player, state: NormalState)
+	local profile = DataService.get(player)
+	if state.cut or not profile or not withinReach(player, state.bamboo.prompt) then
+		return
+	end
+
+	setNormalStanding(state, false)
+	profile.data.bamboo += rng:NextInteger(Config.Normal.YieldMin, Config.Normal.YieldMax)
+	profile.data.stats.normalCut += 1
+	StateSync.push(player)
+
+	task.delay(Config.Normal.RegrowSeconds, setNormalStanding, state, true)
+end
+
+---------------------------------------------------------------------
+-- 光る竹
+---------------------------------------------------------------------
+
+local function rollRarity(): number
+	local area = Areas.get(AREA_ID)
+	assert(area, "area not found")
+	local weights = {}
+	for index, entry in area.glowWeights do
+		weights[index] = entry.weight
+	end
+	return area.glowWeights[Roll.weightedIndex(weights, rng:NextNumber())].rarity
+end
+
+local function spawnGlow(position: Vector3, rarityId: number, slotIndex: number)
+	local rarity = Rarities.get(rarityId)
+	assert(rarity, "rarity not found")
+
+	nextGlowId += 1
+	local bamboo = BambooModels.glowing(position, rarity, nextGlowId, rng)
+	local state: GlowState = {
+		id = nextGlowId,
+		model = bamboo.model,
+		prompt = bamboo.prompt,
+		rarity = rarityId,
+		slotIndex = slotIndex,
+		cutBy = {},
+		expiresAt = os.clock() + Config.Glow.LifetimeSeconds,
+		shortened = false,
+	}
+	glowByPrompt[bamboo.prompt] = state
+	table.insert(activeGlow, state)
+	if slotIndex > 0 then
+		slotTaken[slotIndex] = true
+	end
+	bamboo.model.Parent = world.glowFolder
+end
+
+local function spawnStarter()
+	local area = Areas.get(AREA_ID)
+	assert(area, "area not found")
+	spawnGlow(world.starterPosition, area.starterRarity, 0)
+end
+
+-- 空いている候補地から1つ選んで生やす。avoid は直前まで生えていた場所。
+local function spawnAtRandomSlot(avoid: number)
+	local free = {}
+	for index in world.glowSlots do
+		if not slotTaken[index] and index ~= avoid then
+			table.insert(free, index)
+		end
+	end
+	if #free == 0 then
+		return
+	end
+	local slotIndex = free[rng:NextInteger(1, #free)]
+	spawnGlow(world.glowSlots[slotIndex], rollRarity(), slotIndex)
+end
+
+local function despawnGlow(state: GlowState)
+	glowByPrompt[state.prompt] = nil
+	if state.slotIndex > 0 then
+		slotTaken[state.slotIndex] = nil
+	end
+	state.model:Destroy()
+end
+
+local function everyoneHasCut(state: GlowState): boolean
+	local players = Players:GetPlayers()
+	if #players == 0 then
+		return false
+	end
+	for _, player in players do
+		if not state.cutBy[player.UserId] then
+			return false
+		end
+	end
+	return true
+end
+
+local function cutGlow(player: Player, state: GlowState)
+	if state.cutBy[player.UserId] or state.model.Parent == nil then
+		return
+	end
+	local profile = DataService.get(player)
+	if not profile or not withinReach(player, state.prompt) then
+		return
+	end
+	if not CharacterService.rollAndGrant(player, AREA_ID, state.rarity) then
+		return
+	end
+
+	state.cutBy[player.UserId] = true
+	profile.data.stats.glowingCut += 1
+	Remotes.GlowCut:FireClient(player, state.id)
+end
+
+local function updateGlow()
+	local now = os.clock()
+	for index = #activeGlow, 1, -1 do
+		local state = activeGlow[index]
+		if now >= state.expiresAt then
+			table.remove(activeGlow, index)
+			despawnGlow(state)
+			if state.slotIndex == 0 then
+				spawnStarter()
+			else
+				spawnAtRandomSlot(state.slotIndex)
+			end
+		elseif not state.shortened and everyoneHasCut(state) then
+			state.shortened = true
+			state.expiresAt = math.min(state.expiresAt, now + Config.Glow.RegrowAfterAllCutSeconds)
+		end
+	end
+end
+
+---------------------------------------------------------------------
+
+-- このプレイヤーがすでに切った、今も生えている光る竹の id
+function BambooService.cutIdsFor(player: Player): { number }
+	local ids = {}
+	for _, state in activeGlow do
+		if state.cutBy[player.UserId] then
+			table.insert(ids, state.id)
+		end
+	end
+	return ids
+end
+
+function BambooService.start(builtWorld: World)
+	world = builtWorld
+
+	local layoutRng = Random.new(Config.Grove.Seed + 1)
+	for _, position in world.normalPositions do
+		local bamboo = BambooModels.normal(position, layoutRng)
+		normalByPrompt[bamboo.prompt] = { bamboo = bamboo, cut = false }
+		bamboo.model.Parent = world.normalFolder
+	end
+
+	spawnStarter()
+	for _ = 1, math.min(Config.Glow.ActiveCount, #world.glowSlots) do
+		spawnAtRandomSlot(0)
+	end
+
+	ProximityPromptService.PromptTriggered:Connect(function(prompt, player)
+		local normal = normalByPrompt[prompt]
+		if normal then
+			cutNormal(player, normal)
+			return
+		end
+		local glow = glowByPrompt[prompt]
+		if glow then
+			cutGlow(player, glow)
+		end
+	end)
+
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			updateGlow()
+		end
+	end)
+end
+
+return BambooService
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="15">
+        <Properties>
+          <string name="Name">CharacterService</string>
+          <string name="Source"><![CDATA[--!strict
+-- キャラの入手、育成、連れ歩きの切り替え。判定はすべてここ（サーバー）で行う。
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Characters = require(Shared.Characters)
+local Config = require(Shared.Config)
+local Leveling = require(Shared.Leveling)
+local Roll = require(Shared.Roll)
+local Types = require(Shared.Types)
+
+local CompanionService = require(script.Parent.CompanionService)
+local DataService = require(script.Parent.DataService)
+local Remotes = require(script.Parent.Remotes)
+local StateSync = require(script.Parent.StateSync)
+
+type ObtainedInfo = Types.ObtainedInfo
+
+local CharacterService = {}
+
+local rng = Random.new()
+local lastRequest: { [Player]: number } = {}
+
+-- 連打や不正な連続要求をはじく
+local function allowRequest(player: Player): boolean
+	local now = os.clock()
+	local last = lastRequest[player]
+	if last and now - last < Config.RequestCooldownSeconds then
+		return false
+	end
+	lastRequest[player] = now
+	return true
+end
+
+-- キャラを1体渡す。持っていれば絆のかけらになる。
+function CharacterService.grant(player: Player, charId: string): boolean
+	local profile = DataService.get(player)
+	if not profile or not Characters.byId[charId] then
+		return false
+	end
+
+	local data = profile.data
+	local state = data.characters[charId]
+	local isNew = state == nil
+	if state then
+		state.shards += 1
+	else
+		state = { level = 1, exp = 0, shards = 0 }
+		data.characters[charId] = state
+	end
+
+	-- 最初の1体は自動で連れていく
+	if isNew and data.equipped == nil then
+		data.equipped = charId
+		CompanionService.refresh(player)
+	end
+
+	local info: ObtainedInfo = { id = charId, isNew = isNew, shards = state.shards }
+	Remotes.CharacterObtained:FireClient(player, info)
+	StateSync.push(player)
+	return true
+end
+
+-- 光る竹を切ったときの抽選
+function CharacterService.rollAndGrant(player: Player, area: number, rarity: number): boolean
+	local pool = Characters.pool(area, rarity)
+	if #pool == 0 then
+		warn(`[CharacterService] エリア{area}・レア度{rarity}のキャラがいません`)
+		return false
+	end
+	local weights = table.create(#pool, 1)
+	local index = Roll.weightedIndex(weights, rng:NextNumber())
+	return CharacterService.grant(player, pool[index].id)
+end
+
+-- 経験値を足して、レベルが上がったら見た目も更新する
+local function addExp(player: Player, charId: string, amount: number): boolean
+	local profile = DataService.get(player)
+	local state = if profile then profile.data.characters[charId] else nil
+	if not profile or not state or state.level >= Config.MaxLevel then
+		return false
+	end
+
+	local level, exp, gained = Leveling.addExp(state.level, state.exp, amount, Config.MaxLevel)
+	state.level = level
+	state.exp = exp
+	if gained > 0 and profile.data.equipped == charId then
+		CompanionService.refresh(player)
+	end
+	return true
+end
+
+local function onEquip(player: Player, charId: unknown)
+	if not allowRequest(player) or typeof(charId) ~= "string" then
+		return
+	end
+	local profile = DataService.get(player)
+	if not profile then
+		return
+	end
+
+	local data = profile.data
+	if charId == "" then
+		data.equipped = nil
+	elseif data.characters[charId] and Characters.byId[charId] then
+		data.equipped = charId
+	else
+		return
+	end
+
+	CompanionService.refresh(player)
+	StateSync.push(player)
+end
+
+local function onFeed(player: Player, charId: unknown, requested: unknown)
+	if not allowRequest(player) or typeof(charId) ~= "string" or typeof(requested) ~= "number" then
+		return
+	end
+	if requested ~= requested or requested < 1 then
+		return
+	end
+	local profile = DataService.get(player)
+	local state = if profile then profile.data.characters[charId] else nil
+	if not profile or not state then
+		return
+	end
+
+	local data = profile.data
+	local remainingExp = Leveling.expToMax(state.level, state.exp, Config.MaxLevel)
+	local amount = math.clamp(math.floor(requested), 1, Config.MaxFeedPerRequest)
+	amount = math.min(amount, data.bamboo, math.ceil(remainingExp / Config.ExpPerBamboo))
+	if amount <= 0 then
+		return
+	end
+
+	data.bamboo -= amount
+	addExp(player, charId, amount * Config.ExpPerBamboo)
+	StateSync.push(player)
+end
+
+function CharacterService.start()
+	Remotes.Equip.OnServerEvent:Connect(onEquip)
+	Remotes.Feed.OnServerEvent:Connect(onFeed)
+
+	Players.PlayerRemoving:Connect(function(player)
+		lastRequest[player] = nil
+	end)
+
+	-- 連れ歩いているキャラに、時間ごとに経験値を入れる
+	task.spawn(function()
+		while true do
+			task.wait(Config.CompanionTickSeconds)
+			for _, player in Players:GetPlayers() do
+				local profile = DataService.get(player)
+				local equipped = if profile then profile.data.equipped else nil
+				if equipped and player.Character and addExp(player, equipped, Config.CompanionExpPerTick) then
+					StateSync.push(player)
+				end
+			end
+		end
+	end)
+end
+
+return CharacterService
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="16">
+        <Properties>
+          <string name="Name">CompanionService</string>
+          <string name="Source"><![CDATA[--!strict
+-- 連れているキャラをプレイヤーの後ろに付いて来させる。
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Characters = require(Shared.Characters)
+local Config = require(Shared.Config)
+local PetModel = require(Shared.PetModel)
+
+local DataService = require(script.Parent.DataService)
+
+type Pet = {
+	model: Model,
+	charId: string,
+	followAttachment: Attachment,
+}
+
+-- プレイヤーから見た、キャラの定位置（右うしろ、足もと）
+local FOLLOW_OFFSET = Vector3.new(3.2, -1.6, 3.2)
+
+local CompanionService = {}
+
+local pets: { [Player]: Pet } = {}
+local folder: Folder
+
+local function remove(player: Player)
+	local pet = pets[player]
+	if pet then
+		pets[player] = nil
+		pet.model:Destroy()
+		pet.followAttachment:Destroy()
+	end
+end
+
+local function spawnPet(player: Player, charId: string, root: BasePart): Pet?
+	local def = Characters.byId[charId]
+	if not def then
+		return nil
+	end
+
+	local model = PetModel.build(def)
+	local body = model.PrimaryPart
+	if not body then
+		model:Destroy()
+		return nil
+	end
+
+	local followAttachment = Instance.new("Attachment")
+	followAttachment.Name = "CompanionFollow"
+	followAttachment.Position = FOLLOW_OFFSET
+	followAttachment.Parent = root
+
+	local bodyAttachment = Instance.new("Attachment")
+	bodyAttachment.Name = "CompanionBody"
+	bodyAttachment.Parent = body
+
+	local alignPosition = Instance.new("AlignPosition")
+	alignPosition.Attachment0 = bodyAttachment
+	alignPosition.Attachment1 = followAttachment
+	alignPosition.MaxForce = 1e6
+	alignPosition.MaxVelocity = 80
+	alignPosition.Responsiveness = 18
+	alignPosition.Parent = body
+
+	local alignOrientation = Instance.new("AlignOrientation")
+	alignOrientation.Attachment0 = bodyAttachment
+	alignOrientation.Attachment1 = followAttachment
+	alignOrientation.MaxTorque = 1e6
+	alignOrientation.Responsiveness = 12
+	alignOrientation.Parent = body
+
+	model:PivotTo(root.CFrame * CFrame.new(FOLLOW_OFFSET))
+	model.Parent = folder
+
+	-- 動きをなめらかにするため、物理の計算を持ち主のクライアントに任せる
+	pcall(function()
+		body:SetNetworkOwner(player)
+	end)
+
+	return { model = model, charId = charId, followAttachment = followAttachment }
+end
+
+-- データに合わせて、連れているキャラを作り直す／表示を更新する
+function CompanionService.refresh(player: Player)
+	local profile = DataService.get(player)
+	local character = player.Character
+	local root = if character then character:FindFirstChild("HumanoidRootPart") else nil
+	local equipped = if profile then profile.data.equipped else nil
+	local state = if profile and equipped then profile.data.characters[equipped] else nil
+
+	-- 連れていない、またはプレイヤーの体が世界にいない（復活待ちなど）ときは出さない
+	if not profile or not equipped or not state or not root or not root:IsA("BasePart") or not root:IsDescendantOf(Workspace) then
+		remove(player)
+		return
+	end
+
+	local pet = pets[player]
+	if pet and (pet.charId ~= equipped or pet.model.Parent == nil or pet.followAttachment.Parent ~= root) then
+		remove(player)
+		pet = nil
+	end
+
+	if not pet then
+		local created = spawnPet(player, equipped, root)
+		if not created then
+			return
+		end
+		pets[player] = created
+		pet = created
+	end
+
+	local def = Characters.byId[equipped]
+	if def then
+		PetModel.setLabel(pet.model, `{def.name}  Lv {state.level}`)
+	end
+	pet.model:ScaleTo(PetModel.scaleFor(state.level, Config.MaxLevel))
+end
+
+local function onCharacterAdded(player: Player, character: Model)
+	local root = character:WaitForChild("HumanoidRootPart", 10)
+	if root and player.Character == character then
+		CompanionService.refresh(player)
+	end
+end
+
+local function onPlayerAdded(player: Player)
+	player.CharacterAdded:Connect(function(character)
+		onCharacterAdded(player, character)
+	end)
+	player.CharacterRemoving:Connect(function()
+		remove(player)
+	end)
+	local character = player.Character
+	if character then
+		task.spawn(onCharacterAdded, player, character)
+	end
+end
+
+function CompanionService.start()
+	folder = Instance.new("Folder")
+	folder.Name = "Companions"
+	folder.Parent = Workspace
+
+	Players.PlayerAdded:Connect(onPlayerAdded)
+	Players.PlayerRemoving:Connect(remove)
+	for _, player in Players:GetPlayers() do
+		onPlayerAdded(player)
+	end
+end
+
+return CompanionService
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="17">
+        <Properties>
+          <string name="Name">DataService</string>
+          <string name="Source"><![CDATA[--!strict
+-- プレイヤーのデータの読み込みと保存。
+-- 試作ではセッション固定（2つのサーバーからの同時書き込み防止）は入れていない。
+
+local DataStoreService = game:GetService("DataStoreService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Characters = require(Shared.Characters)
+local Config = require(Shared.Config)
+local Types = require(Shared.Types)
+
+type PlayerData = Types.PlayerData
+type CharacterState = Types.CharacterState
+
+export type Profile = {
+	data: PlayerData,
+	saveEnabled: boolean,
+}
+
+local DATA_VERSION = 1
+local ATTEMPTS = 3
+
+local DataService = {}
+
+local profiles: { [Player]: Profile } = {}
+local store: DataStore? = nil
+
+do
+	local ok, result = pcall(function()
+		return DataStoreService:GetDataStore(Config.DataStoreName)
+	end)
+	if ok then
+		store = result
+	else
+		warn("[DataService] DataStore を使えません:", result)
+	end
+end
+
+local function keyFor(player: Player): string
+	return "player_" .. tostring(player.UserId)
+end
+
+local function newData(): PlayerData
+	return {
+		version = DATA_VERSION,
+		bamboo = 0,
+		characters = {},
+		equipped = nil,
+		stats = { glowingCut = 0, normalCut = 0 },
+	}
+end
+
+local function wholeNumber(value: any, min: number, max: number, fallback: number): number
+	if typeof(value) ~= "number" or value ~= value then
+		return fallback
+	end
+	return math.clamp(math.floor(value), min, max)
+end
+
+-- 保存されていた値を、今の形に整える。壊れた値や古い形は既定値で埋める。
+local function reconcile(raw: any): PlayerData
+	local data = newData()
+	if typeof(raw) ~= "table" then
+		return data
+	end
+
+	data.bamboo = wholeNumber(raw.bamboo, 0, 1e9, 0)
+
+	if typeof(raw.characters) == "table" then
+		for id, saved in raw.characters do
+			if typeof(id) == "string" and typeof(saved) == "table" then
+				local level = wholeNumber(saved.level, 1, Config.MaxLevel, 1)
+				data.characters[id] = {
+					level = level,
+					exp = if level >= Config.MaxLevel then 0 else wholeNumber(saved.exp, 0, 1e9, 0),
+					shards = wholeNumber(saved.shards, 0, 1e9, 0),
+				}
+			end
+		end
+	end
+
+	if typeof(raw.equipped) == "string" and data.characters[raw.equipped] and Characters.byId[raw.equipped] then
+		data.equipped = raw.equipped
+	end
+
+	if typeof(raw.stats) == "table" then
+		data.stats.glowingCut = wholeNumber(raw.stats.glowingCut, 0, 1e9, 0)
+		data.stats.normalCut = wholeNumber(raw.stats.normalCut, 0, 1e9, 0)
+	end
+
+	return data
+end
+
+-- 読み込む。失敗したら nil（呼び出し側でプレイヤーを退出させる）。
+function DataService.load(player: Player): Profile?
+	local currentStore = store
+	local loaded = false
+	local raw: any = nil
+
+	if currentStore then
+		for attempt = 1, ATTEMPTS do
+			local ok, result = pcall(function()
+				return currentStore:GetAsync(keyFor(player))
+			end)
+			if ok then
+				loaded = true
+				raw = result
+				break
+			end
+			warn(`[DataService] 読み込み失敗 {attempt}/{ATTEMPTS}:`, result)
+			if RunService:IsStudio() then
+				break
+			end
+			task.wait(attempt * 2)
+		end
+	end
+
+	if not player:IsDescendantOf(Players) then
+		return nil
+	end
+
+	local profile: Profile
+	if loaded then
+		profile = { data = reconcile(raw), saveEnabled = true }
+	elseif RunService:IsStudio() then
+		-- Studio で API を有効にしていないとき。保存なしで遊べるようにする。
+		warn("[DataService] 保存なしで開始します（Studio のテスト）")
+		profile = { data = newData(), saveEnabled = false }
+	else
+		return nil
+	end
+
+	profiles[player] = profile
+	return profile
+end
+
+function DataService.get(player: Player): Profile?
+	return profiles[player]
+end
+
+-- 読み込みが終わるまで待つ
+function DataService.waitFor(player: Player, timeout: number): Profile?
+	local deadline = os.clock() + timeout
+	while os.clock() < deadline and player:IsDescendantOf(Players) do
+		local profile = profiles[player]
+		if profile then
+			return profile
+		end
+		task.wait(0.1)
+	end
+	return profiles[player]
+end
+
+function DataService.save(player: Player): boolean
+	local profile = profiles[player]
+	local currentStore = store
+	if not profile or not profile.saveEnabled or not currentStore then
+		return false
+	end
+
+	local data = profile.data
+	for attempt = 1, ATTEMPTS do
+		local ok, result = pcall(function()
+			currentStore:SetAsync(keyFor(player), data, { player.UserId })
+		end)
+		if ok then
+			return true
+		end
+		warn(`[DataService] 保存失敗 {attempt}/{ATTEMPTS}:`, result)
+		task.wait(attempt)
+	end
+	return false
+end
+
+-- 退出時：保存してから手放す
+function DataService.release(player: Player)
+	DataService.save(player)
+	profiles[player] = nil
+end
+
+function DataService.start()
+	task.spawn(function()
+		while true do
+			task.wait(Config.AutosaveSeconds)
+			for player in profiles do
+				task.spawn(DataService.save, player)
+			end
+		end
+	end)
+
+	game:BindToClose(function()
+		local pending = 0
+		for player in profiles do
+			pending += 1
+			task.spawn(function()
+				DataService.save(player)
+				pending -= 1
+			end)
+		end
+		local deadline = os.clock() + 20
+		while pending > 0 and os.clock() < deadline do
+			task.wait(0.1)
+		end
+	end)
+end
+
+return DataService
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="18">
+        <Properties>
+          <string name="Name">Remotes</string>
+          <string name="Source"><![CDATA[--!strict
+-- サーバーとクライアントの通信口をまとめて作る。
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local folder = Instance.new("Folder")
+folder.Name = "Remotes"
+
+local function event(name: string): RemoteEvent
+	local remote = Instance.new("RemoteEvent")
+	remote.Name = name
+	remote.Parent = folder
+	return remote
+end
+
+local function func(name: string): RemoteFunction
+	local remote = Instance.new("RemoteFunction")
+	remote.Name = name
+	remote.Parent = folder
+	return remote
+end
+
+local Remotes = {
+	-- クライアント → サーバー
+	GetState = func("GetState"),
+	Equip = event("Equip"),
+	Feed = event("Feed"),
+
+	-- サーバー → クライアント
+	StateChanged = event("StateChanged"),
+	CharacterObtained = event("CharacterObtained"),
+	GlowCut = event("GlowCut"),
+}
+
+folder.Parent = ReplicatedStorage
+
+return Remotes
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="19">
+        <Properties>
+          <string name="Name">StateSync</string>
+          <string name="Source"><![CDATA[--!strict
+-- プレイヤーの状態をクライアントに送る。
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Types = require(Shared.Types)
+
+local DataService = require(script.Parent.DataService)
+local Remotes = require(script.Parent.Remotes)
+
+type Snapshot = Types.Snapshot
+type CharacterState = Types.CharacterState
+
+local StateSync = {}
+
+function StateSync.snapshot(player: Player): Snapshot?
+	local profile = DataService.get(player)
+	if not profile then
+		return nil
+	end
+
+	local data = profile.data
+	local characters: { [string]: CharacterState } = {}
+	for id, state in data.characters do
+		characters[id] = { level = state.level, exp = state.exp, shards = state.shards }
+	end
+
+	return {
+		bamboo = data.bamboo,
+		characters = characters,
+		equipped = data.equipped,
+		stats = { glowingCut = data.stats.glowingCut, normalCut = data.stats.normalCut },
+		saveEnabled = profile.saveEnabled,
+	}
+end
+
+function StateSync.push(player: Player)
+	local snapshot = StateSync.snapshot(player)
+	if snapshot then
+		Remotes.StateChanged:FireClient(player, snapshot)
+	end
+end
+
+return StateSync
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="20">
+        <Properties>
+          <string name="Name">WorldBuilder</string>
+          <string name="Source"><![CDATA[--!strict
+-- 竹林の地形まわりを用意し、竹を生やす場所を決める。
+-- 地面とスポーン地点は default.project.json に置いてある（プレイヤーが落ちないよう、最初から存在させるため）。
+
+local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+
+export type World = {
+	normalPositions: { Vector3 },
+	glowSlots: { Vector3 },
+	starterPosition: Vector3,
+	normalFolder: Folder,
+	glowFolder: Folder,
+}
+
+local WorldBuilder = {}
+
+-- 夕暮れにして、光る竹を見つけやすくする
+local function setupLighting()
+	Lighting.ClockTime = 18.4
+	Lighting.Brightness = 2
+	Lighting.Ambient = Color3.fromRGB(80, 90, 100)
+	Lighting.OutdoorAmbient = Color3.fromRGB(120, 130, 150)
+	Lighting.GlobalShadows = true
+
+	local atmosphere = Instance.new("Atmosphere")
+	atmosphere.Density = 0.32
+	atmosphere.Offset = 0.2
+	atmosphere.Color = Color3.fromRGB(190, 200, 215)
+	atmosphere.Decay = Color3.fromRGB(90, 110, 130)
+	atmosphere.Haze = 1.2
+	atmosphere.Parent = Lighting
+end
+
+-- 竹林の外に落ちないよう、見えない壁で囲む
+local function buildWalls(parent: Instance)
+	local half = Config.Grove.HalfSize
+	local height = 60
+	local thickness = 4
+	local walls = {
+		{ Vector3.new(half * 2, height, thickness), Vector3.new(0, height / 2, half) },
+		{ Vector3.new(half * 2, height, thickness), Vector3.new(0, height / 2, -half) },
+		{ Vector3.new(thickness, height, half * 2), Vector3.new(half, height / 2, 0) },
+		{ Vector3.new(thickness, height, half * 2), Vector3.new(-half, height / 2, 0) },
+	}
+	for index, wall in walls do
+		local part = Instance.new("Part")
+		part.Name = "Wall" .. index
+		part.Size = wall[1]
+		part.Position = wall[2]
+		part.Anchored = true
+		part.Transparency = 1
+		part.CanQuery = false
+		part.CanTouch = false
+		part.CastShadow = false
+		part.Parent = parent
+	end
+end
+
+-- 空き地を避け、互いに近すぎない点をばらまく
+local function scatter(count: number, rng: Random): { Vector3 }
+	local grove = Config.Grove
+	local points: { Vector3 } = {}
+	local minSquared = grove.MinSpacing * grove.MinSpacing
+
+	for _ = 1, count * 80 do
+		if #points >= count then
+			break
+		end
+		local angle = rng:NextNumber(0, math.pi * 2)
+		local distance = math.sqrt(rng:NextNumber()) * grove.Radius
+		if distance >= grove.ClearingRadius then
+			local x = math.cos(angle) * distance
+			local z = math.sin(angle) * distance
+			local ok = true
+			for _, other in points do
+				local dx = other.X - x
+				local dz = other.Z - z
+				if dx * dx + dz * dz < minSquared then
+					ok = false
+					break
+				end
+			end
+			if ok then
+				table.insert(points, Vector3.new(x, 0, z))
+			end
+		end
+	end
+	return points
+end
+
+function WorldBuilder.build(): World
+	local grove = Config.Grove
+	local rng = Random.new(grove.Seed)
+
+	setupLighting()
+
+	local root = Instance.new("Folder")
+	root.Name = "Bamboo"
+
+	local normalFolder = Instance.new("Folder")
+	normalFolder.Name = "Normal"
+	normalFolder.Parent = root
+
+	local glowFolder = Instance.new("Folder")
+	glowFolder.Name = "Glowing"
+	glowFolder.Parent = root
+
+	buildWalls(root)
+	root.Parent = Workspace
+
+	local points = scatter(grove.GlowSlotCount + grove.NormalCount, rng)
+	local glowSlots: { Vector3 } = {}
+	local normalPositions: { Vector3 } = {}
+	for index, point in points do
+		if index <= grove.GlowSlotCount then
+			table.insert(glowSlots, point)
+		else
+			table.insert(normalPositions, point)
+		end
+	end
+
+	return {
+		normalPositions = normalPositions,
+		glowSlots = glowSlots,
+		-- スポーン地点の正面。最初の1体をすぐ手に入れられるようにする。
+		starterPosition = Vector3.new(0, 0, -12),
+		normalFolder = normalFolder,
+		glowFolder = glowFolder,
+	}
+end
+
+return WorldBuilder
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="21">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="22">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="LocalScript" referent="23">
+        <Properties>
+          <string name="Name">Client</string>
+          <string name="Source"><![CDATA[--!strict
+-- クライアントの入口。サーバーから状態を受け取り、画面を組み立てる。
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Types = require(Shared.Types)
+
+local BambooClient = require(script.BambooClient)
+local CharacterPanel = require(script.CharacterPanel)
+local ClientState = require(script.ClientState)
+local Hud = require(script.Hud)
+local Reveal = require(script.Reveal)
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local remotes = ReplicatedStorage:WaitForChild("Remotes")
+local getState = remotes:WaitForChild("GetState") :: RemoteFunction
+local equipRemote = remotes:WaitForChild("Equip") :: RemoteEvent
+local feedRemote = remotes:WaitForChild("Feed") :: RemoteEvent
+local stateChanged = remotes:WaitForChild("StateChanged") :: RemoteEvent
+local characterObtained = remotes:WaitForChild("CharacterObtained") :: RemoteEvent
+local glowCut = remotes:WaitForChild("GlowCut") :: RemoteEvent
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "TaketoriGui"
+gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = playerGui
+
+Reveal.start(gui)
+BambooClient.start()
+
+stateChanged.OnClientEvent:Connect(function(snapshot: Types.Snapshot)
+	ClientState.set(snapshot)
+end)
+characterObtained.OnClientEvent:Connect(function(info: Types.ObtainedInfo)
+	Reveal.show(info)
+end)
+glowCut.OnClientEvent:Connect(function(id: number)
+	BambooClient.markCut(id)
+end)
+
+-- サーバー側の読み込みが終わるまで、少し待ちながら取りに行く
+local function fetchInitialState(): Types.InitialState?
+	for _ = 1, 5 do
+		local ok, result = pcall(function()
+			return getState:InvokeServer()
+		end)
+		if ok and typeof(result) == "table" then
+			return result :: Types.InitialState
+		end
+		task.wait(2)
+	end
+	return nil
+end
+
+local initial = fetchInitialState()
+if initial then
+	ClientState.set(initial.state)
+	for _, id in initial.cutIds do
+		BambooClient.markCut(id)
+	end
+end
+
+local togglePanel = CharacterPanel.start(gui, equipRemote, feedRemote)
+Hud.start(gui, togglePanel)
+]]></string>
+        </Properties>
+        <Item class="ModuleScript" referent="24">
+          <Properties>
+            <string name="Name">BambooClient</string>
+            <string name="Source"><![CDATA[--!strict
+-- 自分が切った光る竹を、自分の画面でだけ「切り株」に見せる。
+-- （ほかのプレイヤーにはまだ光って見えていて、それぞれ1回ずつ切れる）
+
+local CollectionService = game:GetService("CollectionService")
+
+local GLOW_TAG = "GlowingBamboo"
+
+local BambooClient = {}
+
+local cutIds: { [number]: boolean } = {}
+local applied: { [Instance]: boolean } = {}
+
+local function hide(instance: Instance)
+	if instance:IsA("BasePart") then
+		if instance.Name ~= "Stump" then
+			instance.Transparency = 1
+		end
+	elseif instance:IsA("ProximityPrompt") then
+		instance.Enabled = false
+	elseif instance:IsA("PointLight") then
+		instance.Enabled = false
+	elseif instance:IsA("ParticleEmitter") then
+		instance.Enabled = false
+	end
+end
+
+local function applyCut(model: Instance)
+	if applied[model] then
+		return
+	end
+	applied[model] = true
+
+	for _, descendant in model:GetDescendants() do
+		hide(descendant)
+	end
+	-- あとから届いた部品にも同じ処理をする
+	model.DescendantAdded:Connect(hide)
+	model.Destroying:Connect(function()
+		applied[model] = nil
+	end)
+end
+
+local function check(model: Instance)
+	local id = model:GetAttribute("BambooId")
+	if typeof(id) == "number" and cutIds[id] then
+		applyCut(model)
+	end
+end
+
+function BambooClient.markCut(id: number)
+	cutIds[id] = true
+	for _, model in CollectionService:GetTagged(GLOW_TAG) do
+		check(model)
+	end
+end
+
+function BambooClient.start()
+	CollectionService:GetInstanceAddedSignal(GLOW_TAG):Connect(check)
+	for _, model in CollectionService:GetTagged(GLOW_TAG) do
+		check(model)
+	end
+end
+
+return BambooClient
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="25">
+          <Properties>
+            <string name="Name">CharacterPanel</string>
+            <string name="Source"><![CDATA[--!strict
+-- なかま・図鑑の画面。全キャラを並べ、持っていないキャラは「？？？」で出す。
+-- ここから、連れていくキャラの切り替えと、ごはん（竹材で経験値）ができる。
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Areas = require(Shared.Areas)
+local Characters = require(Shared.Characters)
+local Config = require(Shared.Config)
+local Leveling = require(Shared.Leveling)
+local Rarities = require(Shared.Rarities)
+local Roll = require(Shared.Roll)
+local Strings = require(Shared.Strings)
+local Types = require(Shared.Types)
+
+local ClientState = require(script.Parent.ClientState)
+local Ui = require(script.Parent.Ui)
+
+type CharacterDef = Characters.CharacterDef
+type Snapshot = Types.Snapshot
+
+type Row = {
+	def: CharacterDef,
+	swatch: Frame,
+	question: TextLabel,
+	name: TextLabel,
+	stats: TextLabel,
+	expFill: Frame,
+	expBack: Frame,
+	equip: TextButton,
+	feed1: TextButton,
+	feed10: TextButton,
+}
+
+local ROW_HEIGHT = 84
+local UNKNOWN_COLOR = Color3.fromRGB(70, 78, 74)
+
+local CharacterPanel = {}
+
+local function rarityColor(rarityId: number): Color3
+	local rarity = Rarities.get(rarityId)
+	return if rarity then Ui.color(rarity.color) else Ui.TEXT_COLOR
+end
+
+local function rarityStars(rarityId: number): string
+	local rarity = Rarities.get(rarityId)
+	return if rarity then rarity.stars else ""
+end
+
+local function oddsText(): string
+	local area = Areas.get(1)
+	if not area then
+		return ""
+	end
+	local weights = {}
+	for index, entry in area.glowWeights do
+		weights[index] = entry.weight
+	end
+	local parts = {}
+	for index, percent in Roll.percentages(weights) do
+		local rarity = Rarities.get(area.glowWeights[index].rarity)
+		if rarity then
+			table.insert(parts, string.format(Strings.OddsEntry, rarity.name, math.floor(percent + 0.5)))
+		end
+	end
+	return string.format(Strings.Odds, table.concat(parts, " / "))
+end
+
+local function createRow(parent: Instance, def: CharacterDef, order: number, equipRemote: RemoteEvent, feedRemote: RemoteEvent): Row
+	local frame = Ui.frame(parent, Ui.ROW_COLOR, 12)
+	frame.Name = def.id
+	frame.LayoutOrder = order
+	frame.Size = UDim2.new(1, -10, 0, ROW_HEIGHT)
+
+	local swatch = Ui.frame(frame, UNKNOWN_COLOR, 26)
+	swatch.Position = UDim2.fromOffset(10, 16)
+	swatch.Size = UDim2.fromOffset(52, 52)
+
+	local question = Ui.label(swatch, "？", 26)
+	question.Size = UDim2.fromScale(1, 1)
+	question.TextXAlignment = Enum.TextXAlignment.Center
+
+	local textWidth = UDim2.new(1, -72 - 232, 0, 0)
+
+	local name = Ui.label(frame, Strings.Unknown, 18)
+	name.Position = UDim2.fromOffset(72, 6)
+	name.Size = textWidth + UDim2.fromOffset(0, 22)
+
+	local stars = Ui.label(frame, rarityStars(def.rarity), 14)
+	stars.Position = UDim2.fromOffset(72, 28)
+	stars.Size = textWidth + UDim2.fromOffset(0, 16)
+	stars.TextColor3 = rarityColor(def.rarity)
+
+	local stats = Ui.label(frame, "", 14)
+	stats.Position = UDim2.fromOffset(72, 45)
+	stats.Size = textWidth + UDim2.fromOffset(0, 18)
+	stats.TextColor3 = Ui.SUBTLE_TEXT_COLOR
+
+	local expBack = Ui.frame(frame, Color3.fromRGB(28, 36, 31), 4)
+	expBack.Position = UDim2.fromOffset(72, 68)
+	expBack.Size = textWidth + UDim2.fromOffset(0, 8)
+
+	local expFill = Ui.frame(expBack, Color3.fromRGB(150, 220, 110), 4)
+	expFill.Size = UDim2.fromScale(0, 1)
+
+	local feed10 = Ui.button(frame, Strings.Feed10, 14, Ui.BUTTON_ALT_COLOR)
+	feed10.AnchorPoint = Vector2.new(1, 0.5)
+	feed10.Position = UDim2.new(1, -8, 0.5, 0)
+	feed10.Size = UDim2.fromOffset(62, 56)
+
+	local feed1 = Ui.button(frame, Strings.Feed1, 14, Ui.BUTTON_ALT_COLOR)
+	feed1.AnchorPoint = Vector2.new(1, 0.5)
+	feed1.Position = UDim2.new(1, -76, 0.5, 0)
+	feed1.Size = UDim2.fromOffset(62, 56)
+
+	local equip = Ui.button(frame, Strings.Equip, 14, Ui.BUTTON_COLOR)
+	equip.AnchorPoint = Vector2.new(1, 0.5)
+	equip.Position = UDim2.new(1, -144, 0.5, 0)
+	equip.Size = UDim2.fromOffset(84, 56)
+
+	equip.Activated:Connect(function()
+		local state = ClientState.get()
+		if not state.characters[def.id] then
+			return
+		end
+		equipRemote:FireServer(if state.equipped == def.id then "" else def.id)
+	end)
+	feed1.Activated:Connect(function()
+		feedRemote:FireServer(def.id, 1)
+	end)
+	feed10.Activated:Connect(function()
+		feedRemote:FireServer(def.id, 10)
+	end)
+
+	return {
+		def = def,
+		swatch = swatch,
+		question = question,
+		name = name,
+		stats = stats,
+		expFill = expFill,
+		expBack = expBack,
+		equip = equip,
+		feed1 = feed1,
+		feed10 = feed10,
+	}
+end
+
+local function updateRow(row: Row, state: Snapshot)
+	local def = row.def
+	local owned = state.characters[def.id]
+
+	row.equip.Visible = owned ~= nil
+	row.feed1.Visible = owned ~= nil
+	row.feed10.Visible = owned ~= nil
+	row.expBack.Visible = owned ~= nil
+	row.question.Visible = owned == nil
+
+	if not owned then
+		row.swatch.BackgroundColor3 = UNKNOWN_COLOR
+		row.name.Text = Strings.Unknown
+		row.stats.Text = ""
+		return
+	end
+
+	local isMax = owned.level >= Config.MaxLevel
+	local power = Leveling.power(def.basePower, def.powerPerLevel, owned.level)
+	local isEquipped = state.equipped == def.id
+	local canFeed = not isMax and state.bamboo > 0
+
+	row.swatch.BackgroundColor3 = Ui.color(def.bodyColor)
+	row.name.Text = def.name
+	row.stats.Text = string.format(if isMax then Strings.RowMax else Strings.RowStats, owned.level, power, owned.shards)
+	row.expFill.Size = UDim2.fromScale(if isMax then 1 else math.clamp(owned.exp / Leveling.expToNext(owned.level), 0, 1), 1)
+	row.equip.Text = if isEquipped then Strings.Unequip else Strings.Equip
+	row.equip.BackgroundColor3 = if isEquipped then Ui.DISABLED_COLOR else Ui.BUTTON_COLOR
+	row.feed1.BackgroundColor3 = if canFeed then Ui.BUTTON_ALT_COLOR else Ui.DISABLED_COLOR
+	row.feed10.BackgroundColor3 = if canFeed then Ui.BUTTON_ALT_COLOR else Ui.DISABLED_COLOR
+end
+
+-- 画面を作り、開閉を切り替える関数を返す
+function CharacterPanel.start(gui: ScreenGui, equipRemote: RemoteEvent, feedRemote: RemoteEvent): () -> ()
+	local panel = Ui.frame(gui, Ui.PANEL_COLOR, 16)
+	panel.Name = "CharacterPanel"
+	panel.AnchorPoint = Vector2.new(0.5, 0.5)
+	panel.Position = UDim2.fromScale(0.5, 0.5)
+	panel.Size = UDim2.fromScale(0.92, 0.88)
+	panel.ZIndex = 5
+	panel.Visible = false
+
+	local constraint = Instance.new("UISizeConstraint")
+	constraint.MaxSize = Vector2.new(600, 520)
+	constraint.Parent = panel
+
+	local title = Ui.label(panel, Strings.PanelTitle, 22)
+	title.Position = UDim2.fromOffset(18, 4)
+	title.Size = UDim2.new(1, -90, 0, 44)
+
+	local close = Ui.button(panel, Strings.Close, 24, Ui.DISABLED_COLOR)
+	close.AnchorPoint = Vector2.new(1, 0)
+	close.Position = UDim2.new(1, -8, 0, 6)
+	close.Size = UDim2.fromOffset(48, 40)
+	close.Activated:Connect(function()
+		panel.Visible = false
+	end)
+
+	local list = Instance.new("ScrollingFrame")
+	list.Name = "List"
+	list.Position = UDim2.fromOffset(10, 52)
+	list.Size = UDim2.new(1, -20, 1, -52 - 34)
+	list.BackgroundTransparency = 1
+	list.BorderSizePixel = 0
+	list.ScrollBarThickness = 6
+	list.ScrollingDirection = Enum.ScrollingDirection.Y
+	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	list.CanvasSize = UDim2.new(0, 0, 0, 0)
+	list.Parent = panel
+
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, 6)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = list
+
+	local odds = Ui.label(panel, oddsText(), 14)
+	odds.AnchorPoint = Vector2.new(0, 1)
+	odds.Position = UDim2.new(0, 16, 1, -6)
+	odds.Size = UDim2.new(1, -32, 0, 22)
+	odds.TextColor3 = Ui.SUBTLE_TEXT_COLOR
+
+	local rows: { Row } = {}
+	for index, def in Characters.list do
+		table.insert(rows, createRow(list, def, index, equipRemote, feedRemote))
+	end
+
+	ClientState.observe(function(state)
+		for _, row in rows do
+			updateRow(row, state)
+		end
+	end)
+
+	return function()
+		panel.Visible = not panel.Visible
+	end
+end
+
+return CharacterPanel
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="26">
+          <Properties>
+            <string name="Name">ClientState</string>
+            <string name="Source"><![CDATA[--!strict
+-- サーバーから届いた自分の状態を持っておき、変わったら画面に知らせる。
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Types = require(Shared.Types)
+
+type Snapshot = Types.Snapshot
+type Listener = (Snapshot) -> ()
+
+local ClientState = {}
+
+local current: Snapshot = {
+	bamboo = 0,
+	characters = {},
+	equipped = nil,
+	stats = { glowingCut = 0, normalCut = 0 },
+	saveEnabled = true,
+}
+local listeners: { Listener } = {}
+
+function ClientState.get(): Snapshot
+	return current
+end
+
+function ClientState.set(snapshot: Snapshot)
+	current = snapshot
+	for _, listener in listeners do
+		task.spawn(listener, snapshot)
+	end
+end
+
+-- 登録した時点の状態でも1回呼ぶ
+function ClientState.observe(listener: Listener)
+	table.insert(listeners, listener)
+	task.spawn(listener, current)
+end
+
+return ClientState
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="27">
+          <Properties>
+            <string name="Name">Hud</string>
+            <string name="Source"><![CDATA[--!strict
+-- 画面上部の表示（竹材、図鑑の進み具合、最初の案内）と、なかま画面を開くボタン。
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Characters = require(Shared.Characters)
+local Strings = require(Shared.Strings)
+
+local ClientState = require(script.Parent.ClientState)
+local Ui = require(script.Parent.Ui)
+
+local Hud = {}
+
+function Hud.start(gui: ScreenGui, onOpenPanel: () -> ())
+	local bar = Ui.frame(gui, Ui.PANEL_COLOR, 12)
+	bar.Name = "Hud"
+	bar.AnchorPoint = Vector2.new(0.5, 0)
+	bar.Position = UDim2.new(0.5, 0, 0, 6)
+	bar.Size = UDim2.fromOffset(250, 40)
+	bar.BackgroundTransparency = 0.15
+
+	local bambooLabel = Ui.label(bar, "", 18)
+	bambooLabel.Position = UDim2.fromOffset(14, 0)
+	bambooLabel.Size = UDim2.new(0.5, -14, 1, 0)
+
+	local dexLabel = Ui.label(bar, "", 18)
+	dexLabel.Position = UDim2.new(0.5, 0, 0, 0)
+	dexLabel.Size = UDim2.new(0.5, -14, 1, 0)
+	dexLabel.TextXAlignment = Enum.TextXAlignment.Right
+
+	local hint = Ui.label(gui, Strings.Hint, 20)
+	hint.Name = "Hint"
+	hint.AnchorPoint = Vector2.new(0.5, 0)
+	hint.Position = UDim2.new(0.5, 0, 0, 52)
+	hint.Size = UDim2.fromOffset(420, 30)
+	hint.TextXAlignment = Enum.TextXAlignment.Center
+	hint.TextStrokeTransparency = 0.4
+	hint.TextTruncate = Enum.TextTruncate.None
+
+	local saveOff = Ui.label(gui, Strings.SaveOff, 14)
+	saveOff.Name = "SaveOff"
+	saveOff.AnchorPoint = Vector2.new(0.5, 1)
+	saveOff.Position = UDim2.new(0.5, 0, 1, -6)
+	saveOff.Size = UDim2.fromOffset(320, 20)
+	saveOff.TextXAlignment = Enum.TextXAlignment.Center
+	saveOff.TextColor3 = Ui.SUBTLE_TEXT_COLOR
+	saveOff.TextStrokeTransparency = 0.5
+	saveOff.Visible = false
+
+	-- 右端の中ほど。スマホのジャンプボタン（右下）と重ならない位置。
+	local openButton = Ui.button(gui, Strings.OpenPanel, 20, Ui.BUTTON_COLOR)
+	openButton.Name = "OpenPanel"
+	openButton.AnchorPoint = Vector2.new(1, 0.5)
+	openButton.Position = UDim2.new(1, -10, 0.38, 0)
+	openButton.Size = UDim2.fromOffset(92, 56)
+	openButton.Activated:Connect(onOpenPanel)
+
+	ClientState.observe(function(state)
+		local owned = 0
+		for _, def in Characters.list do
+			if state.characters[def.id] then
+				owned += 1
+			end
+		end
+		bambooLabel.Text = string.format(Strings.HudBamboo, state.bamboo)
+		dexLabel.Text = string.format(Strings.HudDex, owned, #Characters.list)
+		hint.Visible = owned == 0
+		saveOff.Visible = not state.saveEnabled
+	end)
+end
+
+return Hud
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="28">
+          <Properties>
+            <string name="Name">Reveal</string>
+            <string name="Source"><![CDATA[--!strict
+-- 光る竹を切ってキャラが生まれたときの演出。続けて出たら順番に見せる。
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Characters = require(Shared.Characters)
+local Rarities = require(Shared.Rarities)
+local Strings = require(Shared.Strings)
+local Types = require(Shared.Types)
+
+local Ui = require(script.Parent.Ui)
+
+type ObtainedInfo = Types.ObtainedInfo
+
+local SHOW_SECONDS = 2.4
+
+local Reveal = {}
+
+local queue: { ObtainedInfo } = {}
+local running = false
+local skipRequested = false
+
+local card: Frame
+local stroke: UIStroke
+local scale: UIScale
+local swatch: Frame
+local titleLabel: TextLabel
+local starsLabel: TextLabel
+local nameLabel: TextLabel
+
+local function showOne(info: ObtainedInfo)
+	local def = Characters.byId[info.id]
+	if not def then
+		return
+	end
+	local rarity = Rarities.get(def.rarity)
+	local color = if rarity then Ui.color(rarity.color) else Ui.TEXT_COLOR
+
+	stroke.Color = color
+	swatch.BackgroundColor3 = Ui.color(def.bodyColor)
+	titleLabel.Text = if info.isNew then Strings.RevealNew else Strings.RevealDuplicate
+	starsLabel.Text = if rarity then rarity.stars else ""
+	starsLabel.TextColor3 = color
+	nameLabel.Text = def.name
+
+	skipRequested = false
+	scale.Scale = 0.5
+	card.Visible = true
+	TweenService:Create(scale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+
+	local deadline = os.clock() + SHOW_SECONDS
+	while os.clock() < deadline and not skipRequested do
+		task.wait(0.05)
+	end
+	card.Visible = false
+end
+
+function Reveal.show(info: ObtainedInfo)
+	table.insert(queue, info)
+	if running then
+		return
+	end
+	running = true
+	task.spawn(function()
+		while #queue > 0 do
+			showOne(table.remove(queue, 1) :: ObtainedInfo)
+			task.wait(0.15)
+		end
+		running = false
+	end)
+end
+
+function Reveal.start(gui: ScreenGui)
+	card = Ui.frame(gui, Ui.PANEL_COLOR, 18)
+	card.Name = "Reveal"
+	card.AnchorPoint = Vector2.new(0.5, 0.5)
+	card.Position = UDim2.fromScale(0.5, 0.42)
+	card.Size = UDim2.fromOffset(320, 190)
+	card.ZIndex = 10
+	card.Visible = false
+
+	stroke = Instance.new("UIStroke")
+	stroke.Thickness = 4
+	stroke.Parent = card
+
+	scale = Instance.new("UIScale")
+	scale.Parent = card
+
+	titleLabel = Ui.label(card, "", 18)
+	titleLabel.Position = UDim2.fromOffset(0, 12)
+	titleLabel.Size = UDim2.new(1, 0, 0, 24)
+	titleLabel.TextXAlignment = Enum.TextXAlignment.Center
+	titleLabel.TextColor3 = Ui.SUBTLE_TEXT_COLOR
+	titleLabel.ZIndex = 11
+
+	swatch = Ui.frame(card, Ui.ROW_COLOR, 30)
+	swatch.AnchorPoint = Vector2.new(0.5, 0)
+	swatch.Position = UDim2.new(0.5, 0, 0, 42)
+	swatch.Size = UDim2.fromOffset(60, 60)
+	swatch.ZIndex = 11
+
+	starsLabel = Ui.label(card, "", 20)
+	starsLabel.Position = UDim2.fromOffset(0, 106)
+	starsLabel.Size = UDim2.new(1, 0, 0, 24)
+	starsLabel.TextXAlignment = Enum.TextXAlignment.Center
+	starsLabel.ZIndex = 11
+
+	nameLabel = Ui.label(card, "", 32)
+	nameLabel.Position = UDim2.fromOffset(0, 132)
+	nameLabel.Size = UDim2.new(1, 0, 0, 44)
+	nameLabel.TextXAlignment = Enum.TextXAlignment.Center
+	nameLabel.ZIndex = 11
+
+	-- タップで閉じる
+	local dismiss = Instance.new("TextButton")
+	dismiss.Name = "Dismiss"
+	dismiss.Size = UDim2.fromScale(1, 1)
+	dismiss.BackgroundTransparency = 1
+	dismiss.Text = ""
+	dismiss.ZIndex = 12
+	dismiss.Parent = card
+	dismiss.Activated:Connect(function()
+		skipRequested = true
+	end)
+end
+
+return Reveal
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="29">
+          <Properties>
+            <string name="Name">Ui</string>
+            <string name="Source"><![CDATA[--!strict
+-- 画面部品を作る小さな道具。
+
+local Ui = {}
+
+Ui.FONT = Enum.Font.GothamBold
+Ui.PANEL_COLOR = Color3.fromRGB(34, 44, 38)
+Ui.ROW_COLOR = Color3.fromRGB(48, 62, 52)
+Ui.BUTTON_COLOR = Color3.fromRGB(96, 150, 70)
+Ui.BUTTON_ALT_COLOR = Color3.fromRGB(190, 140, 60)
+Ui.DISABLED_COLOR = Color3.fromRGB(80, 86, 82)
+Ui.TEXT_COLOR = Color3.fromRGB(255, 255, 255)
+Ui.SUBTLE_TEXT_COLOR = Color3.fromRGB(200, 212, 200)
+
+function Ui.corner(parent: GuiObject, radius: number)
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, radius)
+	corner.Parent = parent
+end
+
+function Ui.frame(parent: Instance, color: Color3, radius: number): Frame
+	local frame = Instance.new("Frame")
+	frame.BackgroundColor3 = color
+	frame.BorderSizePixel = 0
+	frame.Parent = parent
+	if radius > 0 then
+		Ui.corner(frame, radius)
+	end
+	return frame
+end
+
+function Ui.label(parent: Instance, text: string, textSize: number): TextLabel
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Font = Ui.FONT
+	label.Text = text
+	label.TextSize = textSize
+	label.TextColor3 = Ui.TEXT_COLOR
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.TextTruncate = Enum.TextTruncate.AtEnd
+	label.Parent = parent
+	return label
+end
+
+function Ui.button(parent: Instance, text: string, textSize: number, color: Color3): TextButton
+	local button = Instance.new("TextButton")
+	button.AutoButtonColor = true
+	button.BackgroundColor3 = color
+	button.BorderSizePixel = 0
+	button.Font = Ui.FONT
+	button.Text = text
+	button.TextSize = textSize
+	button.TextColor3 = Ui.TEXT_COLOR
+	button.Parent = parent
+	Ui.corner(button, 10)
+	return button
+end
+
+function Ui.color(c: { number }): Color3
+	return Color3.fromRGB(c[1], c[2], c[3])
+end
+
+return Ui
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="Workspace" referent="30">
+    <Properties>
+      <string name="Name">Workspace</string>
+      <bool name="NeedsPivotMigration">false</bool>
+    </Properties>
+    <Item class="Part" referent="31">
+      <Properties>
+        <string name="Name">Ground</string>
+        <bool name="Anchored">true</bool>
+        <token name="BottomSurface">0</token>
+        <CoordinateFrame name="CFrame">
+          <X>0</X>
+          <Y>-2</Y>
+          <Z>0</Z>
+          <R00>1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <Color3uint8 name="Color3uint8">4874557</Color3uint8>
+        <token name="Material">1280</token>
+        <Vector3 name="size">
+          <X>360</X>
+          <Y>4</Y>
+          <Z>360</Z>
+        </Vector3>
+        <token name="TopSurface">0</token>
+      </Properties>
+    </Item>
+    <Item class="SpawnLocation" referent="32">
+      <Properties>
+        <string name="Name">SpawnLocation</string>
+        <bool name="Anchored">true</bool>
+        <token name="BottomSurface">0</token>
+        <CoordinateFrame name="CFrame">
+          <X>0</X>
+          <Y>0.5</Y>
+          <Z>0</Z>
+          <R00>1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <Color3uint8 name="Color3uint8">9204557</Color3uint8>
+        <token name="Material">528</token>
+        <Vector3 name="size">
+          <X>10</X>
+          <Y>1</Y>
+          <Z>10</Z>
+        </Vector3>
+        <token name="TopSurface">0</token>
+      </Properties>
+    </Item>
+  </Item>
+</roblox>
