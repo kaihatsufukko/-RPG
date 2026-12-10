@@ -357,19 +357,19 @@
     mid.appendChild(S('g', { 'class': 'h-res h-bob' }, UC.chr('alpaca', { x: 733, y: 476, w: 38, h: 44, fur: '#f3e6cf', cloth: '#3f7fae', flip: true })));
 
     /* 「ふんばり坂」の標識と、ながめている住民 */
-    mid.appendChild(rect('h-pole', 855.5, 464, 4, 128));
-    mid.appendChild(rect(null, 790, 430, 136, 36, { fill: '#14506b', stroke: '#fbfbf8', 'stroke-width': 2.4, rx: 4 }));
-    mid.appendChild(S('text', { x: 858, y: 455.5, 'text-anchor': 'middle', 'font-size': 21, 'font-weight': 700, fill: '#ffffff', style: 'font-family:var(--font-body);letter-spacing:.12em', text: 'ふんばり坂' }));
-    mid.appendChild(rect('h-roofsnow', 792, 425, 132, 6, { rx: 3 }));
-    mid.appendChild(S('g', { 'class': 'h-res' }, UC.chr('gull', { x: 890, y: 403, w: 32, h: 24 })));
-    mid.appendChild(S('g', { 'class': 'h-res h-bob b2' }, UC.chr('unko', { x: 868, y: 562, w: 66, h: 74 })));
+    mid.appendChild(rect('h-pole', 815.5, 464, 4, 128));
+    mid.appendChild(rect(null, 750, 430, 136, 36, { fill: '#14506b', stroke: '#fbfbf8', 'stroke-width': 2.4, rx: 4 }));
+    mid.appendChild(S('text', { x: 818, y: 455.5, 'text-anchor': 'middle', 'font-size': 21, 'font-weight': 700, fill: '#ffffff', style: 'font-family:var(--font-body);letter-spacing:.12em', text: 'ふんばり坂' }));
+    mid.appendChild(rect('h-roofsnow', 752, 425, 132, 6, { rx: 3 }));
+    mid.appendChild(S('g', { 'class': 'h-res' }, UC.chr('gull', { x: 850, y: 403, w: 32, h: 24 })));
+    mid.appendChild(S('g', { 'class': 'h-res h-bob b2' }, UC.chr('unko', { x: 828, y: 562, w: 66, h: 74 })));
 
     svg.appendChild(mid);
     host.appendChild(svg);
   }
 
   /* ---------- 時計・天気・太陽の位置 ---------- */
-  var ORB = { morning: [330, 262], day: [250, 96], evening: [392, 300], night: [250, 96] };
+  var ORB = { morning: [330, 262], day: [680, 150], evening: [392, 300], night: [680, 150] };
   function recTime() {
     var w = UC.season() === 'winter';
     return { morning: [7, 30], day: [12, 0], evening: w ? [16, 40] : [18, 40], night: [21, 0] }[UC.tod()] || [12, 0];
@@ -418,8 +418,18 @@
     if (!cards.length) return;
     var prev = UC.$('#spots-prev'), next = UC.$('#spots-next'), pauseBtn = UC.$('#spots-pause');
     var paused = UC.reduced, holdUntil = 0, hover = false, don = false, queued = false;
-    var dots = cards.map(function () { var d = UC.el('i'); if (dotsBox) dotsBox.appendChild(d); return d; });
+    var dots = [];
 
+    /* 点の数は、カードの数ではなく「止まる位置の数」に合わせる */
+    function buildDots() {
+      if (!dotsBox) return;
+      var n = Math.min(cards.length, Math.ceil(maxScroll() / step() - 0.05) + 1);
+      if (n === dots.length) return;
+      dotsBox.textContent = '';
+      dots = [];
+      for (var k = 0; k < n; k++) { var d = UC.el('i'); dotsBox.appendChild(d); dots.push(d); }
+    }
+    function prevIndex() { return atEnd() ? Math.round(track.scrollLeft / step()) - 1 : index() - 1; }
     function step() { return cards.length > 1 ? (cards[1].offsetLeft - cards[0].offsetLeft) || 1 : track.clientWidth; }
     function maxScroll() { return Math.max(0, track.scrollWidth - track.clientWidth); }
     function atEnd() { return track.scrollLeft >= maxScroll() - 4; }
@@ -430,7 +440,7 @@
     }
     function mark() {
       queued = false;
-      var i = index();
+      var i = atEnd() && maxScroll() > 0 ? dots.length - 1 : Math.min(dots.length - 1, index());
       dots.forEach(function (d, k) { d.classList.toggle('on', k === i); });
       /* 市長のスライドは、真顔で、いきなり出てくる */
       if (!don) {
@@ -462,13 +472,15 @@
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
       e.preventDefault();
       hold();
-      go(index() + (e.key === 'ArrowRight' ? 1 : -1));
+      go(e.key === 'ArrowRight' ? index() + 1 : prevIndex());
     });
-    if (prev) prev.addEventListener('click', function () { hold(); go(atEnd() ? Math.round(track.scrollLeft / step()) - 1 : index() - 1); });
+    if (prev) prev.addEventListener('click', function () { hold(); go(prevIndex()); });
     if (next) next.addEventListener('click', function () { hold(); go(atEnd() ? 0 : index() + 1); });
     if (pauseBtn) pauseBtn.addEventListener('click', function () { paused = !paused; syncPause(); });
     syncPause();
+    buildDots();
     mark();
+    window.addEventListener('resize', function () { buildDots(); mark(); });
 
     setInterval(function () {
       if (paused || hover || document.hidden || Date.now() < holdUntil || UC.dialogOpen()) return;

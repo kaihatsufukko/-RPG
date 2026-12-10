@@ -126,12 +126,15 @@ html[data-tod="night"] .h-res { filter: brightness(.6); }
 .hero-catch {
   margin: 0; writing-mode: vertical-rl;
   font-family: var(--font-display); font-weight: 700;
-  font-size: clamp(1.75rem, 1.1rem + 2.7vw, 3.375rem); letter-spacing: .2em; line-height: 1.75;
+  font-size: clamp(28px, 17.6px + 2.7vw, 54px); letter-spacing: .2em; line-height: 1.75;
   color: var(--h-copy); text-shadow: 0 0 18px var(--h-copy-glow), 0 0 4px var(--h-copy-glow);
   transition: color 1.2s;
 }
 .hero-catch span { display: block; }
 .hero-catch span + span { padding-top: 1.6em; }
+/* 方言のときは語尾のぶん長くなるので、見出しを少し小さくする */
+html[data-lang]:not([data-lang="ja"]) .hero-catch { font-size: clamp(24px, 12px + 2.2vw, 44px); }
+@media (max-width: 560px) { .hero-cam { max-width: calc(100% - 150px); } }
 
 /* 定点カメラの表示（画面の左上。下のほうは、固定のボタンと重なるので空けておく） */
 .hero-cam {
@@ -323,6 +326,7 @@ html[data-season="winter"] .m-fog ellipse { fill: #dfe7ee; }
 .pin.is-on path { fill: var(--gold); transform: translateY(-5px); }
 .pin.is-on text { fill: #18222d; transform: translateY(-5px); }
 .pin:focus-visible { outline: none; }
+.pin:focus:not(:focus-visible), .m-manhole:focus:not(:focus-visible) { outline: none; }
 .pin:focus-visible path { stroke: var(--gold); stroke-width: 4; }
 #map:not(.is-inview) .citymap * { animation-play-state: paused; }
 @keyframes wave { from { transform: translateX(-5px); } to { transform: translateX(5px); } }
@@ -355,12 +359,13 @@ html[data-season="winter"] .m-fog ellipse { fill: #dfe7ee; }
 .district { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(18px, 3.4vw, 40px); align-items: center; padding-block: 30px; border-top: 1px solid var(--line); }
 .district-rev .district-text { order: 2; }
 .district-name { margin: 0 0 10px; font-family: var(--font-display); font-size: 1.5rem; letter-spacing: .06em; }
-.district-stage { position: relative; overflow: hidden; aspect-ratio: 640 / 320; background: var(--v-sky); border: 1px solid var(--line); border-radius: var(--radius); }
+.district-stage { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 640 / 320; background: var(--v-sky); border: 1px solid var(--line); border-radius: var(--radius); }
 .district-stage > svg { display: block; width: 100%; height: 100%; }
 .district-stage::after { content: ""; position: absolute; inset: 0; background: #0a1a3a; opacity: var(--v-shade); pointer-events: none; border-radius: inherit; z-index: 4; }
 
 /* ウサギが多い地区 */
 .rabbit-field { cursor: default; }
+.rabbit-field::after { z-index: 200; }
 .field-bg { position: absolute; inset: 0; }
 .resident {
   position: absolute; width: 11%; min-width: 34px; padding: 0; background: none; border: 0;
@@ -388,20 +393,20 @@ html[data-season="winter"] .m-fog ellipse { fill: #dfe7ee; }
 .plaque-btn { position: absolute; left: 32.3%; top: 80.6%; width: 35.4%; height: 11.4%; padding: 0; background: transparent; border: 0; border-radius: 3px; }
 .plaque-btn:hover { background: rgba(240, 180, 41, .28); }
 .quote-bubble {
-  position: absolute; left: 40%; top: 8%; z-index: 5; max-width: 56%; margin: 0; padding: 12px 16px;
+  position: absolute; left: 42%; top: 3%; z-index: 5; max-width: 55%; margin: 0; padding: 7px 12px; pointer-events: none;
   background: #fff; border: 2px solid var(--gold-deep); border-radius: 14px 14px 14px 4px;
   box-shadow: 0 10px 24px rgba(8, 24, 36, .2); animation: toast-in .3s ease;
 }
 .quote-bubble[hidden] { display: none; }
-.quote-bubble strong { display: block; font-family: var(--font-display); font-size: clamp(1rem, .7rem + 1.2vw, 1.375rem); letter-spacing: .04em; line-height: 1.5; }
-.quote-bubble span { font-size: .8125rem; color: var(--ink-soft); }
+.quote-bubble strong { display: block; font-family: var(--font-display); font-size: clamp(.875rem, .55rem + .9vw, 1.0625rem); letter-spacing: .04em; line-height: 1.4; }
+.quote-bubble span { font-size: .75rem; color: var(--ink-soft); }
 .mofu { position: absolute; right: 7%; bottom: 3%; width: 25%; padding: 0; background: none; border: 0; cursor: grab; touch-action: none; }
 .mofu svg { display: block; width: 100%; height: auto; }
 .mofu.is-touch svg { animation: wiggle .3s ease-in-out infinite alternate; }
 .mofu.is-happy svg { animation: happy .5s ease-in-out infinite alternate; }
 .puff { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #fff8ec; box-shadow: 0 0 0 1px #e8d9bd; pointer-events: none; z-index: 5; animation: puff .9s ease-out forwards; }
-.mofu-panel { display: grid; grid-template-columns: auto minmax(0, 1fr) 3.4em; gap: 10px; align-items: center; margin-top: 12px; font-size: .875rem; font-weight: 700; }
-.mofu-value { text-align: right; font-variant-numeric: tabular-nums; }
+.mofu-panel { display: grid; grid-template-columns: auto minmax(0, 1fr) 4.4em; gap: 10px; align-items: center; margin-top: 12px; font-size: .875rem; font-weight: 700; }
+.mofu-value { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 @keyframes wiggle { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
 @keyframes happy { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-6%) rotate(3deg); } }
 @keyframes puff { from { transform: translate(0, 0) scale(.6); opacity: 1; } to { transform: translate(var(--dx, 20px), var(--dy, -40px)) scale(1.5); opacity: 0; } }
@@ -590,6 +595,13 @@ html.knows-deep .scribble { display: inline-block; }
   .news-body { padding-left: 8px; }
   .hero-cam { font-size: .75rem; }
   .resident { width: 14%; }
-  .quote-bubble { left: 30%; max-width: 68%; padding: 8px 12px; }
+  .resident.is-other { width: 12.5% !important; }
+  .quote-bubble { left: 36%; max-width: 62%; }
+  .yaki-gauge { font-size: .6875rem; letter-spacing: 0; }
+  .skewer::before { right: -6%; }
+  /* 地図は、縮めると読めないので、横に動かして見る */
+  .map-frame { overflow-x: auto; }
+  .citymap { width: 860px; max-width: none; }
+  .map-legend { position: sticky; left: 0; }
   .svc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

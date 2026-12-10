@@ -16,13 +16,13 @@
   function coat() { return { fur: UC.pick(UC.fx.coats), cloth: UC.pick(UC.fx.cloths) }; }
 
   /* ---------- あいさつ ---------- */
-  function greet() {
+  function greet(fresh) {
     var g = $('#greet');
     if (!g) return;
     var h = new Date().getHours();
     var hello = (h < 4 || h >= 18) ? 'こんばんは' : h < 11 ? 'おはようございます' : 'こんにちは';
     var res = UC.store.get('resident', null), v = UC.visits || 1;
-    g.textContent = (res && res.name) ? hello + '、' + res.name + 'さん。おかえりなさい。'
+    g.textContent = (res && res.name) ? hello + '、' + res.name + (fresh ? 'さん。ようこそ、うんこシティへ。' : 'さん。おかえりなさい。')
       : v > 1 ? hello + '。' + v + '回目のご来庁、ありがとうございます。'
       : hello + '。ようこそ、うんこシティへ。';
   }
@@ -62,7 +62,7 @@
   var EMG = '現在、緊急情報はありません。', emgIdx = 0, emgLock = 0;
   function emgList() {
     return [EMG, '緊急ではない情報：食べ歩き通りで、焼き鳥が焼けています。', EMG,
-      UC.season() === 'winter' ? '緊急ではない情報：雪が、降っています。' : '緊急ではない情報：風が、気持ちよく吹いています。', EMG,
+      UC.season() === 'winter' ? (UC.weather().key === 'clear' ? '緊急ではない情報：雪は、やんでいます。いまのところ。' : '緊急ではない情報：雪が、降っています。') : '緊急ではない情報：風が、気持ちよく吹いています。', EMG,
       '緊急ではない情報：市長は、在庁しています。', EMG, '緊急ではない情報：一角アルパカの功績は、まだ思い出されていません。'];
   }
   function emergency(msg, ms) {
@@ -121,26 +121,43 @@
     { re: /焼き?鳥|やきとり|ヤキトリ|とり大|串/, fn: function () {
       return { lines: ['1件見つかりました：食べ歩き通り商店街「とり大」', '名物の大きな焼き鳥は、ご自分で焼けます。'], link: ['#arcade', '焼き鳥を焼きに行く'] };
     } },
-    { re: /吹雪|ふぶき|雪|ゆき|スノー|snow|除雪/i, fn: function () {
+    { re: /吹雪|ふぶき|雪|ゆき|スノー|snow|除雪/i, fn: function (q) {
       if (UC.season() === 'winter') {
+        if (/除雪/.test(q)) return { lines: ['1件見つかりました：除雪のお願い'], act: ['除雪車を呼ぶ', function () { UC.toast('除雪車が、出動しました。'); UC.fx.plow(); }] };
         UC.fx.blizzard(6000);
-        return { lines: ['雪は、現在も降っています。', 'ただいま、少し強めに降らせました。'] };
+        return { lines: ['雪は、冬のあいだ、よく降ります。', 'ただいま、少し強めに降らせました。'] };
       }
       return { lines: ['雪は、冬に降ります。', '上の「季節」で冬に切り替えると、降ります。'] };
     } },
     { re: /市長|しちょう|mayor/i, fn: function () { return { lines: ['1件見つかりました：市長あいさつ', '市長は、在庁しています。'], link: ['#mayor', '市長に会いに行く'] }; } },
-    { re: /一角|いっかく|ユニコーン|つの|角/, fn: function () {
-      setTimeout(UC.fx.rare, 500);
-      return { lines: ['検索結果は、角を曲がって逃げました。', '見かけたら、そっと見守ってください。'] };
-    } },
     { re: /アルパカ|あるぱか|モフ|もふ/, fn: function () {
       UC.fx.parade('alpaca', 4);
       return { lines: ['1件見つかりました：一角アルパカ', '「モフモフ・ビー・アンビシャス」（モフモフよ、大志を抱け）'], link: ['#district-alpaca', '像を見に行く'] };
+    } },
+    { re: /一角|いっかく|ユニコーン|つの|角/, fn: function () {
+      setTimeout(UC.fx.rare, 500);
+      return { lines: ['検索結果は、角を曲がって逃げました。', '見かけたら、そっと見守ってください。'] };
     } },
     { re: /ウサギ|うさぎ|兎|ぴょん/, fn: function () {
       UC.fx.parade('rabbit', 6);
       return { lines: ['1件見つかりました：ウサギが多い地区', 'ただいま、何名かがこちらへ向かいました。'], link: ['#district-rabbit', '地区のようすを見る'] };
     } },
+    { re: /検定|クイズ|くいず/, fn: function () { return { lines: ['1件見つかりました：うんこシティ検定（初級）'], link: ['#quiz', '検定を受ける'] }; } },
+    { re: /商店街|食べ歩き|たべあるき/, fn: function () { return { lines: ['1件見つかりました：食べ歩き通り商店街', '歩きながら食べるための通りです。'], link: ['#arcade', '商店街へ行く'] }; } },
+    { re: /観光|名所|かんこう/, fn: function () { return { lines: ['1件見つかりました：観光・商店街案内'], link: ['#sights', '観光案内を見る'] }; } },
+    { re: /お知らせ|おしらせ|ニュース|広報/, fn: function () { return { lines: ['1件見つかりました：お知らせ'], link: ['#news', 'お知らせを読む'] }; } },
+    { re: /市民の声|意見|要望|苦情/, fn: function () { return { lines: ['1件見つかりました：市民の声', 'ご意見は、紙ひこうきでお届けします。'], link: ['#voice', '意見を書く'] }; } },
+    { re: /質問|しつもん|faq|ＦＡＱ/i, fn: function () { return { lines: ['1件見つかりました：よくある質問'], link: ['#faq', '質問を見る'] }; } },
+    { re: /地区|ちく/, fn: function () { return { lines: ['1件見つかりました：地区紹介', 'そのほかの地区は、調査中です。'], link: ['#districts', '地区を見る'] }; } },
+    { re: /チャイム|ちゃいむ|防災|放送/, fn: function () { return { lines: ['1件見つかりました：夕方のチャイム'], act: ['チャイムを鳴らす', chime] }; } },
+    { re: /打ち?水|うちみず/, fn: function () {
+      if (UC.season() !== 'summer') return { lines: ['打ち水は、夏の業務です。', '上の「季節」で夏に切り替えると、お願いできます。'] };
+      return { lines: ['1件見つかりました：打ち水のお願い'], act: ['打ち水をお願いする', function () { UC.toast('打ち水係が、出動しました。'); UC.fx.water(); }] };
+    } },
+    { re: /人口|じんこう/, fn: function () { return { lines: ['1件見つかりました：人口と世帯', '地下の人口は、0人です。'], link: ['#news', '数字を見る'] }; } },
+    { re: /市章|ししょう|マーク|ロゴ/, fn: function () { return { lines: ['1件見つかりました：市章について'], act: ['市章を見る', function () { info('emblem'); }] }; } },
+    { re: /季節|きせつ|夏|冬|春|秋/, fn: function () { return { lines: ['季節は、ページのいちばん上の「季節」で切り替えられます。', '春と秋は、準備中です。'] }; } },
+    { re: /エレベーター|えれべーたー|昇降/, fn: function () { return { lines: ['エレベーターは、画面の左下にあります。', '行き先は、地上とB1です。それ以外のボタンは、ふさがれています。'] }; } },
     { re: /うんこ|ウンコ|unko|うんち/i, fn: function () {
       UC.fx.parade('unko', 7);
       return { lines: ['住民のおよそ半数が、該当します。', '市の名前、および市長も、該当します。'] };
@@ -151,12 +168,11 @@
     { re: /港|みなと|船|ふね|海|かもめ|カモメ|釣り|つり|灯台/, fn: function () { UC.sound.play('gull'); return { lines: ['1件見つかりました：港エリア'], link: ['#district-port', '港へ行く'] }; } },
     { re: /地図|ちず|マップ|map/i, fn: function () { return { lines: ['1件見つかりました：街の地図'], link: ['#map', '地図をひらく'] }; } },
     { re: /地下|ちか|b1|ｂ１/i, fn: function () { return { lines: ['1件見つかりました：地下街案内（B1）', '本市の公式の地下は、B1だけです。'], link: ['#b1', 'B1へ降りる'] }; } },
-    { re: /おみくじ|運勢|うん勢|占い/, fn: function () { return { lines: ['1件見つかりました：本日のうん勢'], act: ['おみくじをひく', fortune] }; } },
+    { re: /おみくじ|運勢|うん勢|占い/, fn: function () { return { lines: ['1件見つかりました：本日のうん勢'], act: ['おみくじを引く', fortune] }; } },
     { re: /住民|登録|引っ?越/, fn: function () { return { lines: ['1件見つかりました：住民登録（仮）'], act: ['登録の窓口へ', resident] }; } },
     { re: /スタンプ|すたんぷ|名誉/, fn: function () { return { lines: ['1件見つかりました：スタンプラリー'], act: ['スタンプ帳をひらく', function () { UC.emit('stamps-open'); }] }; } },
     { re: /天気|てんき|気温/, fn: function () { var w = UC.weather(); return { lines: ['きょうの天気：' + w.label, '最高 ' + UC.temp(w.hi) + '／最低 ' + UC.temp(w.lo) + '。地下街は、18℃です。'] }; } },
-    { re: /漫画|まんが|マンガ|ゲーム|げーむ/, fn: function () { return { lines: ['1件見つかりました：漫画・ゲーム（準備中）'], link: ['#comics-games', '準備のようすを見る'] }; } },
-    { re: /検定|クイズ|くいず/, fn: function () { return { lines: ['1件見つかりました：うんこシティ検定（初級）'], link: ['#quiz', '検定を受ける'] }; } }
+    { re: /漫画|まんが|マンガ|ゲーム|げーむ/, fn: function () { return { lines: ['1件見つかりました：漫画・ゲーム（準備中）'], link: ['#comics-games', '準備のようすを見る'] }; } }
   ];
   function search() {
     var form = $('#search-form'), input = $('#search-q'), box = $('#search-result');
@@ -234,7 +250,7 @@
     if (f && f.d === today) { fortuneResult(body, f, false); return; }
     body.textContent = '';
     var boxWrap = el('div', { html: BOX_SVG });
-    var btn = el('button', { type: 'button', 'class': 'btn btn-gold btn-big', text: 'おみくじをひく' });
+    var btn = el('button', { type: 'button', 'class': 'btn btn-gold btn-big', text: 'おみくじを引く' });
     body.appendChild(el('p', { text: '本日の運勢を、おみくじで占います。箱をふって、1本ひいてください。' }));
     body.appendChild(boxWrap);
     body.appendChild(el('p', { 'class': 'btn-row', style: 'justify-content:center' }, btn));
@@ -307,12 +323,12 @@
       };
       UC.store.set('resident', res);
       var msg = res.horn ? 'おでこに、角が生えています。一角種です。たいへん、めずらしいことです。'
-        : lottery ? '抽選の結果、あなたは「' + SP_NAME[sp] + '」になりました。' : '届け出を受け付けました。ようこそ、うんこシティへ。';
+        : lottery ? '抽選の結果、あなたは「' + SP_NAME[sp] + '」になりました。' : '届出を受け付けました。ようこそ、うんこシティへ。';
       residentCard(res, msg);
       UC.sound.play('stamp');
       UC.give('resident');
       if (res.horn) UC.emit('horn-seen');
-      greet();
+      greet(true);
       UC.emit('resident', res);
     });
     if (redo) {
@@ -322,7 +338,7 @@
         wrap.hidden = true;
         greet();
         UC.emit('resident', null);
-        UC.toast('届け出を取り消しました。いつでも、また登録できます。');
+        UC.toast('届出を取り消しました。いつでも、また登録できます。');
       });
     }
   }
@@ -386,7 +402,8 @@
         UC.closeDialog('dlg-info');
         UC.toast('訪問の記録を消しました。');
         setTimeout(function () {
-          try { window.scrollTo(0, 0); window.location.reload(); } catch (e) { /* 読み込み直せない環境では、そのまま */ }
+          try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
+          try { window.location.reload(); } catch (e) { /* 読み込み直せない環境では、そのまま */ }
         }, 700);
       } } }),
       el('button', { type: 'button', 'class': 'btn btn-ghost', text: 'やめる', 'data-close': true })
@@ -425,7 +442,7 @@
   }
 
   /* ---------- メニュー（現在地・スマートフォン用の開閉） ---------- */
-  var NAV = { home: '#top', spots: '#top', news: '#news', services: '#news', mayor: '#mayor', map: '#map', districts: '#districts', sights: '#sights', 'comics-games': '#comics-games', ground: '#b1', b1: '#b1', deadend: '#b1' };
+  var NAV = { home: '#top', spots: '#top', news: '#news', services: '#news', mayor: '#mayor', map: '#map', districts: '#districts', sights: '#sights', 'comics-games': '#comics-games', faq: '#comics-games', ground: '#b1', b1: '#b1', deadend: '#b1' };
   function navCurrent(g) {
     var href = NAV[g] || '';
     $$('#gnav-list a').forEach(function (a) {
@@ -441,6 +458,13 @@
       $$('#gnav-list a').forEach(function (a) {
         a.addEventListener('click', function () { nav.classList.remove('is-open'); nt.setAttribute('aria-expanded', 'false'); });
       });
+      var shut = function () {
+        if (!nav.classList.contains('is-open')) return;
+        nav.classList.remove('is-open');
+        nt.setAttribute('aria-expanded', 'false');
+      };
+      document.addEventListener('click', function (e) { if (!nav.contains(e.target)) shut(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
     }
     if (ut && util) ut.addEventListener('click', function () { ut.setAttribute('aria-expanded', String(util.classList.toggle('is-open'))); });
     UC.on('guide', navCurrent);

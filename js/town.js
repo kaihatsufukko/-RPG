@@ -73,6 +73,9 @@
           var list = QA[k] || ['……。'];
           say(list[Math.min(n, list.length - 1)], false);
         }
+        /* 画面のせまい端末では、答える市長が上に隠れているので、そこまで戻す */
+        var br = bubble.getBoundingClientRect(), gn = $('#gnav');
+        if (br.top < (gn ? gn.offsetHeight : 52) || br.bottom > window.innerHeight) UC.scrollTo(portrait);
         UC.give('mayor');
       });
     });
@@ -86,12 +89,15 @@
     alpaca: ['一角アルパカ', 'アルパカが多い地区です。実績を残した一角アルパカの像が立っています。', '#district-alpaca', '像を見に行く'],
     port: ['港エリア', '港のあるエリアです。船が出入りし、朝には市が立ちます。', '#district-port', '港へ行く'],
     b1: ['地下街（B1）', '冬でも歩きやすい、公式の地下商店街です。地下は、B1だけです。', '#b1', '地下街へ降りる'],
-    hall: ['市役所', 'うんこシティ役所です。市長室は3階にあります。市長は、だいたい在庁しています。', '#mayor', '市長あいさつを読む']
+    hall: ['うんこシティ役所', 'うんこシティ役所です。市長室は3階にあります。市長は、だいたい在庁しています。', '#mayor', '市長あいさつを読む']
   };
   function map() {
     var infoBox = $('#map-info'), list = $('#map-list'), pins = $$('#citymap .pin');
     if (!infoBox || !pins.length) return;
     var seen = {}, buttons = {};
+    /* せまい画面では地図が横に動くので、はじめは街のまんなかを見せる */
+    var frame = $('.map-frame');
+    if (frame && frame.scrollWidth > frame.clientWidth + 4) frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2;
 
     function show(title, text, href, label) {
       infoBox.textContent = '';
@@ -176,7 +182,8 @@
       r.x = UC.clamp(x, 5, 95); r.y = UC.clamp(y, 62, 97);
       r.node.style.left = r.x.toFixed(1) + '%';
       r.node.style.top = r.y.toFixed(1) + '%';
-      r.node.style.zIndex = String(Math.round(r.y));
+      /* ウサギ以外は、ウサギの陰に隠れて押せなくならないよう、いつも手前に置く */
+      r.node.style.zIndex = String(Math.round(r.y) + (r.kind === 'rabbit' ? 0 : 40));
     }
     function add(kind, opt, popIn) {
       opt = opt || {};
@@ -186,7 +193,7 @@
       else if (kind === 'gull') { art2 = UC.chr('gull'); label = 'かもめ'; w = '7%'; }
       else art2 = UC.chr('rabbit', { fur: opt.fur || UC.pick(UC.fx.coats), cloth: UC.pick(UC.fx.cloths), horn: opt.horn });
       var node = el('button', {
-        type: 'button', 'class': 'resident' + (popIn ? ' is-in' : ''),
+        type: 'button', 'class': 'resident' + (kind === 'rabbit' ? '' : ' is-other') + (popIn ? ' is-in' : ''),
         'aria-label': kind === 'rabbit' ? (opt.horn ? '住民（角がある）' : '住民') : '住民（よく見ると、ウサギではない）',
         style: w ? 'width:' + w : null
       }, el('span', { 'class': 'hopper' }, art2));
@@ -216,6 +223,7 @@
       if (r.found) { UC.sound.play('pop'); return; }
       r.found = true;
       found++;
+      place(r, UC.clamp(r.x, 20, 86), r.y);
       r.node.classList.add('is-found');
       r.node.setAttribute('data-label', r.label);
       r.node.setAttribute('aria-label', r.label + '（見つけた）');
@@ -323,7 +331,7 @@
         UC.fx.confetti(36);
         UC.toast('モフモフ度が、100%に達しました。アルパカが、大志を抱いています。');
         setTimeout(function () { mofu.classList.remove('is-happy'); }, 3200);
-        if (bubble && statue) quote();
+        setTimeout(function () { if (bubble && statue) quote(); }, 3200);
       }
       if (amount >= 200 && mofuText) mofuText.textContent = '測定不能';
     }

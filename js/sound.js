@@ -167,7 +167,10 @@
   };
 
   function play(name, arg) {
-    if (!on || !FX[name] || !ensure()) return;
+    if (!on || !FX[name]) return;
+    /* 音は、来庁者が一度でも画面を操作してからにする（自動で動く部品からは、鳴らしはじめない） */
+    if (!ctx && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+    if (!ensure()) return;
     try {
       if (ctx.state === 'suspended') ctx.resume();
       FX[name](ctx.currentTime + 0.015, arg);

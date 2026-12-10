@@ -27,6 +27,7 @@
   ];
   var BY_ID = {}, got = [], lastNew = null;
   STAMPS.forEach(function (s, i) { s.i = i; BY_ID[s.id] = s; });
+  function known(id) { return typeof id === 'string' && Object.prototype.hasOwnProperty.call(BY_ID, id); }
   var REGULAR = STAMPS.filter(function (s) { return !s.secret; });
   var SECRET = STAMPS.filter(function (s) { return s.secret; });
 
@@ -47,9 +48,11 @@
 
   function updateButton(bump) {
     var c = $('#stamp-count'), b = $('#stampbtn');
-    if (c) c.textContent = String(got.length);
+    /* 数字は、帳面の「12か所中」と同じ数え方にする（ひみつのぶんは、足さない） */
+    var n = countOf(REGULAR);
+    if (c) c.textContent = String(n);
     if (b) {
-      b.setAttribute('aria-label', 'スタンプ帳を開く（' + got.length + '個）');
+      b.setAttribute('aria-label', 'スタンプ帳を開く（' + n + '個）');
       if (bump) {
         b.classList.remove('is-bump');
         void b.offsetWidth;
@@ -84,7 +87,7 @@
     UC.openDialog('dlg-stamps');
   }
   function give(id) {
-    var s = BY_ID[id];
+    var s = known(id) ? BY_ID[id] : null;
     if (!s || has(id)) return;
     got.push(id);
     UC.store.set('stamps', got);
@@ -137,8 +140,8 @@
 
   /* ---------- 案内係 ---------- */
   var GUIDE = {
-    home: ['案内係です。上の景色は、定点カメラの映像です。時刻は、本物です。右下のボタンで、朝・昼・夕・夜を切り替えられます。', '季節は、いちばん上の「表示設定」から変えられます。ことばも、変えられます。'],
-    spots: ['見どころは、横にすべります。矢印のボタンか、キーボードの左右でどうぞ。途中で、市長が出てきます。'],
+    home: ['案内係です。上の景色は、定点カメラの映像です。時刻は、本物です。景色の左上のボタンで、朝・昼・夕・夜を切り替えられます。', '季節は、ページのいちばん上で変えられます。ことばも、変えられます。'],
+    spots: ['見どころは、横にすべります。矢印のボタンか、キーボードの左右でどうぞ。最後まで、ご覧ください。'],
     news: ['お知らせは、押すと開きます。右の天気は、きょうの日付から、まじめに決めています。'],
     services: ['おみくじは、一日一回です。住民登録をすると、住民カードがもらえます。チャイムは、音が出ます。'],
     mayor: ['市長は、あなたを目で追っています。押すと、反応します。質問も、できます。'],
@@ -179,7 +182,11 @@
     });
     bubble.addEventListener('click', hide);
     UC.on('guide', function () { if (!bubble.hidden) hide(); });
-    setTimeout(function () {
+    /* はじめのあいさつ。お知らせが出ているあいだは、重ならないように待つ */
+    var waits = 0;
+    setTimeout(function hello() {
+      var tb = $('#toasts');
+      if (tb && tb.children.length && waits++ < 6) { setTimeout(hello, 2000); return; }
       if (UC.dialogOpen() || !bubble.hidden) return;
       show(UC.visits > 1 ? 'またのお越し、ありがとうございます。迷ったら、わたしを押してください。' : '案内係です。迷ったら、わたしを押してください。その場所の見どころを、お伝えします。', 7000);
     }, 4200);
@@ -191,10 +198,18 @@
   function elevator() {
     var now = $('#elev-now'), panel = $('#elev-panel'), floorEl = $('#elev-floor'), box = $('#elevator');
     if (!now || !panel) return;
-    var denied = 0;
+    var denied = 0, denyClose = null;
     function setOpen(open) {
       panel.hidden = !open;
       now.setAttribute('aria-expanded', String(open));
+      /* せまい画面では、お知らせがボタンに重ならないよう、開いているあいだ上へよける */
+      document.documentElement.classList.toggle('elev-open', open);
+      if (open) {
+        var gb = $('#guide-bubble');
+        if (gb) gb.hidden = true;
+        var k0 = $('.elev-key', panel);
+        if (k0) { try { k0.focus({ preventScroll: true }); } catch (e) { /* 古い環境 */ } }
+      }
     }
     function showFloor(f) { if (floorEl) floorEl.textContent = FLOOR_NAME[f] || '地上'; }
     now.addEventListener('click', function () {
@@ -209,7 +224,8 @@
           void key.offsetWidth;
           key.classList.add('is-deny');
           UC.sound.play('deny');
-          UC.toast(SEALED[Math.min(denied, SEALED.length - 1)]);
+          if (denyClose) denyClose();
+          denyClose = UC.toast(SEALED[Math.min(denied, SEALED.length - 1)]);
           denied++;
           return;
         }
@@ -227,7 +243,7 @@
       });
     });
     document.addEventListener('click', function (e) {
-      if (!panel.hidden && box && !box.contains(e.target)) setOpen(false);
+      if (!panel.hidden && box && !box.contains(e.target) && !(e.target.closest && e.target.closest('#toasts, #guide'))) setOpen(false);
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !panel.hidden) { setOpen(false); now.focus(); }
@@ -239,7 +255,7 @@
   UC.stamps = {
     init: function () {
       var saved = UC.store.get('stamps', []);
-      got = Array.isArray(saved) ? saved.filter(function (id, i) { return BY_ID[id] && saved.indexOf(id) === i; }) : [];
+      got = Array.isArray(saved) ? saved.filter(function (id, i) { return known(id) && saved.indexOf(id) === i; }) : [];
       updateButton(false);
 
       UC.on('give', give);

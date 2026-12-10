@@ -224,7 +224,7 @@
       </a>
       <form class="search" id="search-form" role="search" autocomplete="off">
         <label class="visually-hidden" for="search-q">サイト内検索</label>
-        <input type="search" id="search-q" name="q" placeholder="サイト内検索（例：焼き鳥、雪、市長）" maxlength="30">
+        <input type="search" id="search-q" name="q" placeholder="例：焼き鳥、雪、市長" maxlength="30">
         <button type="submit" class="btn btn-civic">検索</button>
         <div class="search-result" id="search-result" role="status" hidden data-nolang></div>
       </form>
@@ -378,7 +378,7 @@
       <span class="spot-body">
         <span class="spot-kind">地区</span>
         <strong class="spot-name">一角アルパカ</strong>
-        <span class="spot-text">像の立つ、アルパカが多い地区です。「モフモフよ、大志を抱け。」</span>
+        <span class="spot-text">像の立つ、アルパカが多い地区です。<span data-nolang>「モフモフよ、大志を抱け。」</span></span>
       </span>
     </a>
 
@@ -589,7 +589,7 @@
 
     <ul class="ads" aria-label="広告">
       <li><a class="ad ad-yaki" href="#arcade"><span class="ad-small">食べ歩き通り</span><strong>大きな焼き鳥　とり大</strong><span class="ad-small">今年も、少し大きくなりました。</span></a></li>
-      <li><a class="ad ad-alpaca" href="#district-alpaca"><span class="ad-small">一角アルパカ観光協会</span><strong>モフモフよ、大志を抱け。</strong><span class="ad-small">像の前で、お待ちしています。</span></a></li>
+      <li><a class="ad ad-alpaca" href="#district-alpaca"><span class="ad-small">一角アルパカ観光協会</span><strong data-nolang>モフモフよ、大志を抱け。</strong><span class="ad-small">像の前で、お待ちしています。</span></a></li>
       <li><a class="ad ad-b1" href="#b1"><span class="ad-small">B1 地下商店街</span><strong>吹雪の日も、18℃。</strong><span class="ad-small">地下はB1だけです。</span></a></li>
       <li><button type="button" class="ad ad-empty" data-action="ad"><span class="ad-small">広告</span><strong>バナー広告　募集中</strong><span class="ad-small">うんこシティ広報課</span></button></li>
     </ul>
@@ -779,7 +779,7 @@
             <text class="m-label" x="222" y="92" text-anchor="middle">ウサギが多い地区</text>
             <text class="m-label" x="700" y="66" text-anchor="middle">一角アルパカ</text>
             <text class="m-label" x="846" y="446" text-anchor="middle">港エリア</text>
-            <text class="m-label m-label-s" x="460" y="237">市役所</text>
+            <text class="m-label m-label-s" x="460" y="237">役所</text>
             <text class="m-label m-label-s" x="548" y="236" text-anchor="middle">時計台</text>
             <text class="m-label m-label-s" x="412" y="278" text-anchor="middle">地下街（B1）</text>
             <text class="m-label m-label-s" x="398" y="418" text-anchor="middle">ふんばり坂</text>
@@ -804,7 +804,7 @@
           <g class="pin" data-spot="alpaca" transform="translate(660 120)" tabindex="0" role="button" aria-label="4 一角アルパカ"><path d="M0 0c-9-12.500-14-19.500-14-27a14 14 0 0128 0c0 7.500-5 14.500-14 27z"/><text y="-21">4</text></g>
           <g class="pin" data-spot="port" transform="translate(810 370)" tabindex="0" role="button" aria-label="5 港エリア"><path d="M0 0c-9-12.500-14-19.500-14-27a14 14 0 0128 0c0 7.500-5 14.500-14 27z"/><text y="-21">5</text></g>
           <g class="pin" data-spot="b1" transform="translate(540 300)" tabindex="0" role="button" aria-label="6 地下街 B1"><path d="M0 0c-9-12.500-14-19.500-14-27a14 14 0 0128 0c0 7.500-5 14.500-14 27z"/><text y="-21">6</text></g>
-          <g class="pin" data-spot="hall" transform="translate(441 252)" tabindex="0" role="button" aria-label="7 市役所"><path d="M0 0c-9-12.500-14-19.500-14-27a14 14 0 0128 0c0 7.500-5 14.500-14 27z"/><text y="-21">7</text></g>
+          <g class="pin" data-spot="hall" transform="translate(441 252)" tabindex="0" role="button" aria-label="7 うんこシティ役所"><path d="M0 0c-9-12.500-14-19.500-14-27a14 14 0 0128 0c0 7.500-5 14.500-14 27z"/><text y="-21">7</text></g>
         </svg>
         <ul class="map-legend">
           <li><span class="lg lg-pin"></span>見どころ</li>
@@ -865,7 +865,7 @@
       <div class="district-text">
         <h3 class="district-name">一角アルパカ</h3>
         <p>アルパカが多い地区です。実績を残した一角アルパカの像が立っていることから、こう呼ばれています。</p>
-        <p>像の主が残した名言は、たいへん有名です。何を成し遂げたのかは、だれも覚えていません。</p>
+        <p>像の主が残した名言は、たいへん有名です。何を成し遂げたのかは、誰も覚えていません。</p>
         <p class="task">像を押すと、名言を聞けます。となりのアルパカは、なでることができます。</p>
         <p class="result" id="plaque-text" role="status" data-nolang>台座の銘板：押すと読めます。</p>
         <div class="mofu-panel" data-nolang>
@@ -910,7 +910,7 @@
         </button>
         <button type="button" class="plaque-btn" id="plaque" aria-label="台座の銘板を読む"></button>
         </div>
-        <p class="quote-bubble" id="statue-bubble" hidden data-nolang><strong>「モフモフ・ビー・アンビシャス」</strong><span>（モフモフよ、大志を抱け）</span></p>
+        <p class="quote-bubble" id="statue-bubble" role="status" hidden data-nolang><strong>「モフモフ・ビー・アンビシャス」</strong><span>（モフモフよ、大志を抱け）</span></p>
         <button type="button" class="mofu" id="mofu-alpaca" aria-label="アルパカをなでる">
           <svg viewBox="0 0 72 84" style="--fur:#f3e6cf" aria-hidden="true"><use href="#chr-alpaca"/></svg>
         </button>
@@ -987,7 +987,7 @@
             </g>
           </g>
         </svg>
-        <p class="catch-pop" id="port-pop" hidden data-nolang></p>
+        <p class="catch-pop" id="port-pop" role="status" hidden data-nolang></p>
       </div>
     </article>
 
@@ -1340,7 +1340,8 @@
               <svg x="30" y="44" width="80" height="75" viewBox="0 0 64 60" style="--fur:#8d6e57;--cloth:#fbfbf8"><use href="#chr-rabbit"/></svg>
               <rect fill="#fbfbf8" stroke="#8e9aa5" x="128" y="34" width="76" height="50" rx="3"/><g font-size="12" fill="#18222d" style="font-family:var(--font-body)"><text x="136" y="52" class="only-winter">おしるこ</text><text x="136" y="72" class="only-winter">雪だんご</text><text x="136" y="52" class="only-summer">かき氷</text><text x="136" y="72" class="only-summer">ところてん</text></g>
               <rect fill="#b9342a" y="112" width="220" height="38"/><rect fill="#d8574c" y="112" width="220" height="6"/>
-              <g><ellipse fill="#18222d" cx="150" cy="110" rx="20" ry="6"/><path fill="#6a3a2a" d="M132 108a18 9 0 0036 0z"/><circle fill="#fbfbf8" cx="144" cy="104" r="5"/><circle fill="#fbfbf8" cx="156" cy="105" r="5"/></g></svg>
+              <g class="only-winter"><ellipse fill="#18222d" cx="150" cy="110" rx="20" ry="6"/><path fill="#6a3a2a" d="M132 108a18 9 0 0036 0z"/><circle fill="#fbfbf8" cx="144" cy="104" r="5"/><circle fill="#fbfbf8" cx="156" cy="105" r="5"/></g>
+              <g class="only-summer"><path fill="#cfe6f0" stroke="#8fb3c6" d="M134 100h32l-7 14h-18z"/><path fill="#fbfbf8" d="M136 100q2-16 14-16t14 16z"/><path fill="#e0566b" d="M142 92q2-8 8-8t8 8q-4 3-8 0t-8 0z"/></g></svg>
             <p class="shop-line"><span class="only-winter">おしるこ、あります。おもちは、のびます。</span><span class="only-summer">かき氷、あります。地上で食べるより、とけにくいと評判です。</span></p>
           </div>
           <button type="button" class="shutter" aria-expanded="false" aria-label="甘味 ゆきんこ のシャッターを開ける"><span>準備中</span></button>
@@ -1351,7 +1352,7 @@
         <div class="shop-front">
           <div class="shop-inside">
             <svg viewBox="0 0 220 150" aria-hidden="true"><rect fill="#2a2f45" width="220" height="150"/>
-              <g><rect fill="#f4ead2" x="126" y="14" width="80" height="54" transform="rotate(3 166 41)"/><g fill="#18222d" font-size="15" font-weight="700" style="font-family:var(--font-pixel)" transform="rotate(3 166 41)"><text x="134" y="36">↑↑↓↓</text><text x="134" y="58">←→←→</text></g><path fill="#2a2f45" d="M186 52l24-8v30h-30z"/></g>
+              <g><rect fill="#f4ead2" x="126" y="14" width="80" height="54" transform="rotate(3 166 41)"/><g fill="#18222d" font-size="15" font-weight="700" style="font-family:var(--font-pixel)" transform="rotate(3 166 41)"><text x="134" y="36">↑↑↓↓</text><text x="134" y="58">←→←→</text></g><path fill="#2a2f45" d="M196 58l14-5v21h-19z"/></g>
               <g><rect fill="#c8372d" x="22" y="26" width="70" height="100" rx="6"/><rect fill="#18222d" x="30" y="34" width="54" height="40" rx="3"/><g fill="#7ee0a0"><rect x="38" y="42" width="6" height="6"/><rect x="50" y="52" width="6" height="6"/><rect x="62" y="44" width="6" height="6"/><rect x="44" y="62" width="18" height="4"/></g><rect fill="#8e2a22" x="30" y="82" width="54" height="16" rx="2"/><circle fill="#18222d" cx="44" cy="90" r="5"/><circle fill="#e9a61c" cx="64" cy="90" r="4"/><circle fill="#3f7fae" cx="76" cy="90" r="4"/></g>
               <svg x="104" y="62" width="58" height="65" viewBox="0 0 64 72" style="--cloth:#7ee0a0"><use href="#chr-unko"/></svg>
               <rect fill="#1c2033" y="124" width="220" height="26"/></svg>
@@ -1440,7 +1441,7 @@
       <p class="note" id="kiriban"></p>
     </div>
   </div>
-  <p class="copyright">© うんこシティ　｜　このサイトは、架空の自治体「うんこシティ」の公式ホームページです。実在の自治体・団体とは関係ありません。</p>
+  <p class="copyright" data-nolang>© うんこシティ　｜　このサイトは、架空の自治体「うんこシティ」の公式ホームページです。実在の自治体・団体とは関係ありません。</p>
   <button type="button" class="footer-hole" id="footer-hole" hidden data-nolang>床に穴があいています（下へ降りる）</button>
 </footer>
 
@@ -1451,7 +1452,7 @@
   <section class="b2" id="b2" aria-labelledby="b2-title" data-live data-floor="b2" data-guide="b2">
     <div class="wrap">
       <p class="deep-tag">ここは、公式ホームページではありません。</p>
-      <h2 class="deep-title" id="b2-title"><span class="deep-floor">B2</span>地下で暮らす人たちの商店街</h2>
+      <h2 class="deep-title" id="b2-title" tabindex="-1"><span class="deep-floor">B2</span>地下で暮らす人たちの商店街</h2>
 
       <div class="fallen">
         <button type="button" class="fallen-sign" id="fallen-sign" aria-label="落ちてきた看板。押すと話します。">
@@ -1465,7 +1466,7 @@
       <div class="lore">
         <h3 class="deep-h3">地下のあらまし</h3>
         <ul>
-          <li>われわれの文明は、地上よりずっと昔からある。</li>
+          <li>われわれの文明は、地上よりずっと昔からある。地上より、ずっと先まで進んでいる。</li>
           <li>昔の文明は地下に降り、地上の文明はなくなった。いまの地上の文化は、そのあと新しく進化した種族が育てたものだ。</li>
           <li>地上の人たちは、地上が一番だと思っている。地下に何かがいることは、知らない。それでいい。</li>
           <li>われわれに角はない。見た目は地味だ。ぱっと見では、地上の住民と見分けがつかない。</li>

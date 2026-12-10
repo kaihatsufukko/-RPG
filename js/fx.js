@@ -67,7 +67,7 @@
       f.ph += dt * 1.6;
       f.x += (f.vx + wind * (0.4 + f.r * 0.3) + Math.sin(f.ph) * f.sw) * dt;
       f.y += f.vy * speed * dt;
-      if (f.y > clipH + 6) { f.y = -8 - Math.random() * 30; f.x = Math.random() * W; }
+      if (f.y > H + 6) { f.y = -8 - Math.random() * 30; f.x = Math.random() * W; }
       if (f.x > W + 10) f.x = -8; else if (f.x < -10) f.x = W + 8;
       if (f.y < clipH) {
         c2d.globalAlpha = f.a;

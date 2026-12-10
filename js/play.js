@@ -14,7 +14,7 @@
     if (!btn || !chr) return;
 
     var p = 0, stamina = 1, held = false, spent = 0, done = false, running = false, last = 0;
-    var best = 0, tries = 0, slipTold = false, climbs = 0;
+    var best = 0, tries = 0, slipTold = false, climbs = 0, viewTimer = 0;
 
     function winter() { return UC.season() === 'winter'; }
     function say(t) { if (msg) msg.textContent = t; }
@@ -38,7 +38,7 @@
       UC.sound.play('fanfare');
       UC.fx.confetti(70);
       say(winter() ? '登頂です。凍った坂を、ふんばりきりました。' : '登頂です。ふんばった甲斐が、ありました。');
-      setTimeout(function () {
+      viewTimer = setTimeout(function () {
         if (view) view.hidden = false;
         btn.textContent = 'もう一度登る';
       }, 900);
@@ -86,6 +86,7 @@
       window.requestAnimationFrame(step);
     }
     function restart() {
+      clearTimeout(viewTimer);
       done = false; p = 0; stamina = 1; best = 0; slipTold = false; spent = 0;
       chr.classList.remove('is-top');
       if (view) view.hidden = true;

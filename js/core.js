@@ -261,8 +261,13 @@
     if (o.action) {
       t.appendChild(UC.el('button', { type: 'button', text: o.action.label, on: { click: function () { close(); o.action.fn(); } } }));
     }
+    /* 同じ文面が続いたら、前のものは片づける。せまい画面では、2つまで */
+    var last = box.lastElementChild;
+    if (last && last._msg === msg) box.removeChild(last);
+    t._msg = msg;
     box.appendChild(t);
-    while (box.children.length > 3) box.removeChild(box.firstChild);
+    var cap = window.innerWidth <= 560 ? 2 : 3;
+    while (box.children.length > cap) box.removeChild(box.firstChild);
     timer = setTimeout(close, o.ms || (o.action ? 7000 : 4200));
     return close;
   };
@@ -274,6 +279,9 @@
     if (!d.open) {
       try { d.showModal(); } catch (e) { d.setAttribute('open', ''); }
     }
+    /* 開いている窓の上にお知らせが出るように、置き場所を窓の中へ移す */
+    var tb = UC.$('#toasts');
+    if (tb && tb.parentNode !== d) d.appendChild(tb);
     return d;
   };
   UC.closeDialog = function (d) {
@@ -356,11 +364,13 @@
         sel.addEventListener('change', function () {
           lang = Object.prototype.hasOwnProperty.call(LANGS, sel.value) ? sel.value : 'ja';
           UC.store.set('lang', lang);
+          doc.documentElement.setAttribute('data-lang', lang);
           applyLang();
           UC.emit('lang', lang);
           UC.toast(lang === 'ja' ? '表示のことばを、標準語に戻しました。' : '表示のことばを「' + LANG_NAMES[lang] + '」に切り替えました。内容は同じです。');
         });
       }
+      doc.documentElement.setAttribute('data-lang', lang);
       if (lang !== 'ja') applyLang();
     }
   };
@@ -397,6 +407,12 @@
       UC.$$('dialog').forEach(function (d) {
         d.addEventListener('click', function (e) {
           if (e.target === d || (e.target.closest && e.target.closest('[data-close]'))) UC.closeDialog(d);
+        });
+        d.addEventListener('close', function () {
+          var tb = UC.$('#toasts');
+          if (!tb || tb.parentNode !== d) return;
+          var open = UC.$$('dialog[open]');
+          (open[open.length - 1] || doc.body).appendChild(tb);
         });
       });
 

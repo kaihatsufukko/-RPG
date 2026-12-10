@@ -46,7 +46,7 @@ html[data-season="summer"] .street { --st-walk: #cfd4d7; --st-curb: #e9ecee; --s
 .cap-lid { transition: transform .4s cubic-bezier(.3, 1.5, .5, 1); transform-box: fill-box; transform-origin: 0 50%; }
 .buried.is-open .cap-lid { transform: translate(12px, -10px) rotate(24deg); }
 .buried-msg {
-  position: absolute; left: 50%; bottom: 16%; z-index: 5; transform: translateX(-50%);
+  position: absolute; left: 50%; top: 10px; z-index: 5; transform: translateX(-50%); pointer-events: none;
   width: min(460px, calc(100% - 32px)); margin: 0; padding: 10px 16px;
   background: #fffdf5; color: #2a1c05; border: 2px solid #5a3f2a; border-radius: 10px;
   font-size: .9375rem; font-weight: 700; line-height: 1.7; box-shadow: 0 10px 26px rgba(0, 0, 0, .35);
@@ -118,7 +118,7 @@ html[data-season="summer"] .street { --st-walk: #cfd4d7; --st-curb: #e9ecee; --s
 .sign.is-wob { animation: sign-wob .45s ease; }
 .sign[data-tap="3"] { transform: rotate(-2.5deg); }
 .sign[data-tap="4"] { transform: rotate(4deg); }
-.sign[data-tap="5"] { transform: rotate(8deg); }
+.sign[data-tap="5"] { transform: rotate(5deg); }
 .sign.is-angry { animation: sign-angry .1s linear 8; }
 .sign.is-fallen { animation: sign-drop 1s cubic-bezier(.5, 0, 1, .5) forwards; }
 @keyframes sign-wob { 20% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } 80% { transform: rotate(-1.5deg); } }
@@ -133,7 +133,7 @@ html[data-season="summer"] .street { --st-walk: #cfd4d7; --st-curb: #e9ecee; --s
 .sign-bubble[hidden] { display: none; }
 .sign-bubble::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -8px; border: 8px solid transparent; border-top-color: #fff; border-bottom: 0; }
 @keyframes bubble-pop { from { transform: translateX(-50%) scale(.4); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
-.deadend-small { margin: 22px 0 0; color: #8e7f6c; font-size: .75rem; }
+.deadend-small { margin: 44px 0 0; color: #b7a890; font-size: .8125rem; }
 
 /* コントローラー */
 .pad {
@@ -219,11 +219,14 @@ html[data-season="summer"] .street { --st-walk: #cfd4d7; --st-curb: #e9ecee; --s
 .b2.is-dark { filter: brightness(.5); }
 .deep-tag { display: inline-block; margin: 0 0 14px; padding: 1px 12px; border: 1px solid #e0566b; color: #ff8fa0; font-size: .875rem; }
 .deep-title { margin: 0 0 30px; font-size: clamp(1.25rem, .9rem + 1.8vw, 1.875rem); font-weight: 400; letter-spacing: .08em; color: #7ee0a0; text-shadow: 0 0 14px rgba(126, 224, 160, .5); }
+.deep-title:focus { outline: none; }
 .deep-floor { display: inline-block; margin-right: 16px; padding: 0 12px; border: 2px solid #7ee0a0; font-size: 1.35em; line-height: 1.4; }
 .deep-h3 { margin: 38px 0 12px; font-size: 1.125rem; font-weight: 400; color: #f0b429; }
 .deep-h3::before { content: "▶ "; }
 .deep-say { min-height: 3.6em; margin: 0; padding: 10px 16px; background: #0b0f1c; border: 2px solid #7ee0a0; border-radius: 4px; box-shadow: 4px 4px 0 #173a2a; }
 .deep-say-wide { margin-top: 16px; }
+/* 話しているあいだは、画面の下に見えるところへついてくる（固定のボタンの上） */
+.deep-say.is-live { position: sticky; bottom: 74px; z-index: 3; }
 .deep-lead { max-width: 40em; }
 
 .fallen { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px 26px; align-items: center; }
@@ -273,7 +276,7 @@ html[data-season="summer"] .street { --st-walk: #cfd4d7; --st-curb: #e9ecee; --s
 @keyframes levitate { 0%, 100% { transform: none; } 30%, 70% { transform: translateY(-34px) rotate(3deg); } 50% { transform: translateY(-40px) rotate(-3deg); } }
 
 .b3 { background: linear-gradient(#101830, #05070f); }
-.windows { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 24px 0 0; padding: 18px; background: #0b0f1c; border: 2px solid #2a3a66; }
+.windows { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; margin: 24px 0 0; padding: 18px; background: #0b0f1c; border: 2px solid #2a3a66; }
 .win { position: relative; aspect-ratio: 1; padding: 0; background: #0b0f1c; border: 2px solid #2a3a66; border-radius: 2px; overflow: hidden; transition: background .4s, box-shadow .4s; }
 .win:hover { border-color: #7ee0a0; }
 .win.is-lit { background: #fde9a8; box-shadow: 0 0 16px rgba(253, 233, 168, .55); }
@@ -336,4 +339,7 @@ html.in-deep .guide-btn { filter: grayscale(1) brightness(.75); }
   .sign { padding: 20px 22px 12px; }
   .sign-bubble { font-size: 1.25rem; }
   .shaft { height: 900px; }
+  .deep-floor { display: block; width: max-content; margin: 0 0 8px; }
+  /* せまい画面では、ひび割れが文字にかからないよう、右はしへ寄せる */
+  .site-footer::after { left: auto; right: -30px; transform: none; }
 }

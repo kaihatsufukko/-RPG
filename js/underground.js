@@ -50,7 +50,6 @@
     if (!strata || !w) return;
     var lastK = -1;
     function update() {
-      if (ground && !ground.classList.contains('is-inview')) return;
       var r = strata.getBoundingClientRect();
       if (!r.height) return;
       var p = UC.clamp((window.innerHeight * 0.62 - r.top) / r.height, 0, 1);
@@ -74,6 +73,7 @@
       sh.addEventListener('click', function () {
         var open = shop.classList.toggle('is-open');
         sh.setAttribute('aria-expanded', String(open));
+        sh.setAttribute('aria-label', String(sh.getAttribute('aria-label') || '').replace(/を(開ける|閉める)$/, open ? 'を閉める' : 'を開ける'));
         UC.sound.play('shutter');
         if (!open) return;
         opened[key] = true;
@@ -104,6 +104,11 @@
     void bubble.offsetWidth;
     bubble.textContent = text;
     bubble.hidden = false;
+    /* 画面の低い端末では、せりふがメニューの裏に入るので、見えるところまで戻す */
+    var bt = bubble.getBoundingClientRect().top, lim = navOffset() + 6;
+    if (!falling && bt < lim) {
+      try { window.scrollBy({ top: bt - lim, behavior: UC.reduced ? 'auto' : 'smooth' }); } catch (e) { window.scrollBy(0, bt - lim); }
+    }
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(function () { bubble.hidden = true; }, ms || 3200);
   }
@@ -130,9 +135,10 @@
   }
   /* まちがえるほど、だんだん親切になる（誰でも、いつかは入れる） */
   function hint() {
-    if (misses >= 22 || inputs >= 70) return '↑↑↓↓←→←→BA';
-    if (misses >= 12 || inputs >= 40) return '↑↑↓↓←→←→ ト…';
-    if (misses >= 5 || inputs >= 16) return 'ヒント：ゲームコーナー';
+    var wasted = inputs - clears * SEQ.length;   /* 正しく入れたぶんは、数えない */
+    if (misses >= 22 || wasted >= 70) return '↑↑↓↓←→←→BA';
+    if (misses >= 12 || wasted >= 40) return '↑↑↓↓←→←→ ト…';
+    if (misses >= 5 || wasted >= 16) return 'ヒント：ゲームコーナー';
     return clears === 0 ? 'コマンド ヲ ドウゾ' : clears === 1 ? 'モウ イチド？' : 'ホントウニ？';
   }
   function matched() {
@@ -153,7 +159,10 @@
     setTimeout(function () {
       var r = pad.getBoundingClientRect();
       if (r.bottom > window.innerHeight - 10) {
-        try { window.scrollBy({ top: r.bottom - window.innerHeight + 90, behavior: UC.reduced ? 'auto' : 'smooth' }); } catch (e) { window.scrollBy(0, r.bottom - window.innerHeight + 90); }
+        /* 看板が、メニューの裏に隠れるところまでは動かさない */
+        var room = sign ? sign.getBoundingClientRect().top - (navOffset() + 80) : 9999;
+        var dy = Math.min(r.bottom - window.innerHeight + 90, Math.max(0, room));
+        if (dy > 0) { try { window.scrollBy({ top: dy, behavior: UC.reduced ? 'auto' : 'smooth' }); } catch (e) { window.scrollBy(0, dy); } }
       }
     }, 120);
   }
@@ -257,6 +266,10 @@
     if (note) UC.setText(note, on ? 'これより下層（B2〜）は、未開発です。床の穴は、気にしないでください。' : 'これより下層（B2〜）は、未開発です。');
     var pop = $('#pop-note');
     if (pop) UC.setText(pop, on ? '地下には誰も住んでいないため、0人です。くりかえします。0人です。' : '地下には誰も住んでいないため、0人です。');
+    $$('.elev-key.is-sealed').forEach(function (k) {
+      var f = String(k.getAttribute('data-floor-go') || '').toUpperCase();
+      k.setAttribute('aria-label', on ? f : f + '（ふさがれている）');
+    });
     var b1 = $('#b1');
     if (b1 && !on) b1.classList.remove('is-flicker');
     infoLine();
@@ -291,16 +304,20 @@
       var prev = root.style.scrollBehavior;
       root.style.scrollBehavior = 'auto';
       function land() {
+        /* 先に地上の表示を切り替える（看板が消えるなどして、B2の位置がずれるため）。そのあとで、着地点を測りなおす */
+        reveal();
+        if (b2) y1 = Math.max(0, b2.getBoundingClientRect().top + (window.pageYOffset || 0) - navOffset());
         window.scrollTo(0, y1);
         root.style.scrollBehavior = prev;
         if (overlay) overlay.hidden = true;
-        reveal();
         falling = false;
         UC.sound.play('thud');
         if (world && !UC.reduced) {
           world.classList.add('is-thud');
           setTimeout(function () { world.classList.remove('is-thud'); }, 600);
         }
+        var bt2 = $('#b2-title');
+        if (bt2) { try { bt2.focus({ preventScroll: true }); } catch (e) { /* 古い環境 */ } }
         var fs = $('#fallen-say');
         if (fs) UC.type(fs, '「……だから、やめろと言った。」', { speed: 70, tick: function () { UC.sound.play('type'); } });
         UC.give('b2');
@@ -336,6 +353,20 @@
         press(k);
       });
     }
+    /* コントローラーのないところでコマンドを打った人には、場所だけ、そっと教える */
+    var loose = [], told = 0;
+    document.addEventListener('keydown', function (e) {
+      var k = KEYS[e.key], t = e.target;
+      if (!k || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (t && t.closest && t.closest('#pad, input, textarea, select, dialog')) return;
+      loose.push(k);
+      if (loose.length > SEQ.length) loose.shift();
+      if (loose.join('') !== SEQ.join('')) return;
+      loose = [];
+      if (knowsDeep()) UC.toast('もう、降りたはずです。足もとの穴から、どうぞ。');
+      else UC.toast(told++ === 0 ? 'そのコマンドは、ここでは使えません。……どこで、それを。' : 'ここでは、使えません。使えるところは、B1のいちばん下です。看板には、さわらないでください。');
+      UC.sound.play('deny');
+    });
   }
 
   /* ---------- B2：商店街のひとびと ---------- */
@@ -353,6 +384,12 @@
   };
   var FALLEN = ['「……だから、やめろと言った。」', '「痛い。かどが、欠けた。看板にも、かどはある。四つある。」', '「立入禁止と、書いてあっただろう。字は、読めるのか。」', '「上には、言うな。未開発ということに、なっている。」',
     '「わたしは、ここの生まれだ。上で、番をしていた。長いこと。」', '「……まあ、来てしまったものは、しかたがない。ゆっくりしていけ。」'];
+  /* せりふの箱が画面の外にあるときも読めるように、話しているあいだだけ画面の下についてこさせる */
+  function live(box) {
+    box.classList.add('is-live');
+    clearTimeout(box._liveTimer);
+    box._liveTimer = setTimeout(function () { box.classList.remove('is-live'); }, 9000);
+  }
   function b2() {
     var say2 = $('#obj-say'), b2El = $('#b2'), objs = $('#objs');
     var count = {}, met = {}, allTold = false;
@@ -373,7 +410,7 @@
         void b.offsetWidth;
         b.classList.add('is-talk');
         setTimeout(function () { b.classList.remove('is-talk'); }, 700);
-        if (say2) UC.type(say2, o.name + '「' + text + '」', { speed: 34, tick: function () { UC.sound.play('type'); } });
+        if (say2) { live(say2); UC.type(say2, o.name + '「' + text + '」', { speed: 34, tick: function () { UC.sound.play('type'); } }); }
         var fx = o.fx[n];
         if (fx === 'vend') {
           b.classList.remove('is-vend');
@@ -448,7 +485,7 @@
               allTold = true;
               text = 'ぜんぶの窓に、明かりがついた。地上の誰も、このことを知らない。';
             }
-            if (winSay) UC.type(winSay, text, { speed: 34 });
+            if (winSay) { live(winSay); UC.type(winSay, text, { speed: 34 }); }
           });
           wins.push(w);
           box.appendChild(w);
