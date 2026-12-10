@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="ja" data-season="winter" data-tod="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>うんこシティ公式ホームページ</title>
+<meta name="claude:search" content="架空の自治体「うんこシティ」の公式ホームページ。自治体サイトのまじめな体裁で、雪の街の定点カメラ、横にスライドする観光案内、市長あいさつ、街の地図、地区紹介を見て回れる。坂を登るゲーム、焼き鳥の焼き加減、おみくじ、住民登録、スタンプラリーなどで遊べ、下へスクロールすると地下街B1へ降りていく。季節で見た目が変わるパロディ観光サイト。">
+<meta name="description" content="雪と坂と地下街のまち、うんこシティの公式ホームページです。観光・商店街案内、街の地図、地区紹介、市長あいさつ、市のお知らせを掲載しています。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&amp;family=DotGothic16&amp;family=Shippori+Mincho+B1:wght@700&amp;family=Yuji+Syuku&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/sections.css">
+<link rel="stylesheet" href="css/underground.css">
+<script>
+/* 描画前に季節と時間帯を決める（ちらつき防止）。くわしい処理は js/core.js */
+(function () {
+  try {
+    var d = document.documentElement, s = {};
+    try { s = JSON.parse(localStorage.getItem('unkocity.v1') || '{}') || {}; } catch (e) { s = {}; }
+    var now = new Date(), m = now.getMonth() + 1, h = now.getHours() + now.getMinutes() / 60;
+    var season = (s.season === 'summer' || s.season === 'winter') ? s.season : ((m >= 11 || m <= 3) ? 'winter' : 'summer');
+    var w = season === 'winter';
+    var tod = h < (w ? 6.5 : 4.5) ? 'night' : h < (w ? 9.5 : 9) ? 'morning' : h < (w ? 15.5 : 17) ? 'day' : h < (w ? 17.5 : 19.5) ? 'evening' : 'night';
+    d.setAttribute('data-season', season);
+    d.setAttribute('data-tod', tod);
+    if (s.deep) d.classList.add('knows-deep');
+    if (s.fs === 'lg' || s.fs === 'xl') d.setAttribute('data-fs', s.fs);
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">本文へ移動する</a>
+
+<!-- ===== 共通の絵（キャラクター・市章・アイコン） ===== -->
+<svg class="defs" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <!-- 市章：「う」の字を図案化したもの（と、説明されている） -->
+    <symbol id="emblem" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="21.5" fill="none" stroke="currentColor" stroke-width="3"/>
+      <path fill="currentColor" d="M10.5 33.2c0-3.6 6-5.6 13.5-5.6s13.5 2 13.5 5.6-6 5.8-13.5 5.8-13.5-2.2-13.5-5.8z"/>
+      <path fill="currentColor" d="M15 25.4c0-3 4-4.8 9-4.8s9 1.8 9 4.8-4 4.6-9 4.6-9-1.6-9-4.6z"/>
+      <path fill="currentColor" d="M19.6 18.2c0-2.4 1.9-3.9 4.2-4.1.7-2.2 2.5-3.9 4.7-4.6-.4 2 .1 3.3 1 4.6 1.6 2.3.6 6.1-5.5 6.1-2.7 0-4.4-.7-4.4-2z"/>
+    </symbol>
+
+    <!-- 住民：うんこ -->
+    <symbol id="chr-unko" viewBox="0 0 64 72">
+      <ellipse class="c-shadow" cx="32" cy="68.5" rx="19" ry="3"/>
+      <rect class="c-unko-d" x="21" y="57" width="7" height="11" rx="3.5"/>
+      <rect class="c-unko-d" x="36" y="57" width="7" height="11" rx="3.5"/>
+      <ellipse class="c-unko-d" cx="8.5" cy="50" rx="3.2" ry="4.6"/>
+      <ellipse class="c-unko-d" cx="55.5" cy="50" rx="3.2" ry="4.6"/>
+      <ellipse class="c-unko" cx="32" cy="50" rx="24" ry="11.5"/>
+      <ellipse class="c-unko" cx="32" cy="37" rx="18.5" ry="10.5"/>
+      <ellipse class="c-unko" cx="32" cy="25" rx="12.5" ry="8.5"/>
+      <path class="c-unko" d="M31 5c7 2 10 9 6 15H27c-4-3-3-8 0-10 2-1 3-3 4-5z"/>
+      <path class="c-unko-l" d="M13 47c5-4 12-6 19-6M18.5 34c4-3 8.5-4 13.5-4M23.5 22c2.6-2 5.4-2.8 8.5-2.8"/>
+      <circle class="c-eye" cx="25.5" cy="37" r="2.3"/>
+      <circle class="c-eye" cx="38.5" cy="37" r="2.3"/>
+      <path class="c-mouth" d="M28.5 42q3.5 2.6 7 0"/>
+      <ellipse class="c-cheek" cx="20.5" cy="41" rx="2.6" ry="1.6"/>
+      <ellipse class="c-cheek" cx="43.5" cy="41" rx="2.6" ry="1.6"/>
+      <g class="wear-winter">
+        <path class="c-cloth" d="M13.5 44c11.5 5 25.500 5 37 0l1.300 5.500c-12.500 5.600-27.100 5.600-39.600 0z"/>
+        <path class="c-cloth-d" d="M41 49.500l7.500-1.800v11.800l-7.500 1.500z"/>
+      </g>
+      <g class="wear-summer">
+        <path class="c-cloth" d="M26 45l6 3 6-3v7l-6-3-6 3z"/>
+      </g>
+    </symbol>
+
+    <!-- 住民：ウサギ（ふつうのウサギの姿のまま、服を着ている） -->
+    <symbol id="chr-rabbit" viewBox="0 0 64 60">
+      <ellipse class="c-shadow" cx="31" cy="56.5" rx="20" ry="3"/>
+      <ellipse class="c-fur" cx="44" cy="10" rx="3.7" ry="10" transform="rotate(-8 44 10)"/>
+      <ellipse class="c-fur" cx="51" cy="11" rx="3.7" ry="10" transform="rotate(14 51 11)"/>
+      <ellipse class="c-ear-in" cx="51.200" cy="11.500" rx="1.600" ry="6.500" transform="rotate(14 51 11)"/>
+      <circle class="c-tail" cx="10.500" cy="42" r="5.200"/>
+      <ellipse class="c-fur" cx="28" cy="40" rx="18" ry="14"/>
+      <circle class="c-fur" cx="20" cy="45" r="10"/>
+      <circle class="c-fur" cx="46" cy="27.500" r="10.500"/>
+      <ellipse class="c-fur-d" cx="23" cy="54" rx="9" ry="3.400"/>
+      <ellipse class="c-fur-d" cx="43" cy="53.500" rx="4.600" ry="3"/>
+      <circle class="c-eye" cx="49.500" cy="25.500" r="1.900"/>
+      <ellipse class="c-nose" cx="56" cy="29.200" rx="1.500" ry="1.100"/>
+      <ellipse class="c-cheek" cx="50" cy="31.500" rx="2.400" ry="1.500"/>
+      <g class="wear-winter">
+        <path class="c-cloth" d="M36.500 33.500c5 4 12 4.500 17.500 1l1 4.600c-6.200 4-14.400 3.500-20-.6z"/>
+        <path class="c-cloth-d" d="M38 38l5.600 1.600-1 10-5.600-1.200z"/>
+      </g>
+      <g class="wear-summer">
+        <path class="c-cloth" d="M37 35c5 3 11 3.200 16 .6l.7 2.800c-5.600 3-12.200 2.800-17.500-.5z"/>
+      </g>
+      <path class="horn" d="M52.500 18.500l9.500-10-4.300 12.800z"/>
+    </symbol>
+
+    <!-- 住民：アルパカ -->
+    <symbol id="chr-alpaca" viewBox="0 0 72 84">
+      <ellipse class="c-shadow" cx="36" cy="80.500" rx="22" ry="3"/>
+      <rect class="c-fur-d" x="18" y="56" width="6.500" height="24" rx="3.200"/>
+      <rect class="c-fur-d" x="27" y="57" width="6.500" height="23" rx="3.200"/>
+      <rect class="c-fur-d" x="43" y="57" width="6.500" height="23" rx="3.200"/>
+      <rect class="c-fur-d" x="51" y="56" width="6.500" height="24" rx="3.200"/>
+      <circle class="c-fur" cx="12.500" cy="46" r="5"/>
+      <circle class="c-fur" cx="24" cy="48" r="13"/>
+      <circle class="c-fur" cx="36" cy="45" r="14.500"/>
+      <circle class="c-fur" cx="48" cy="48" r="13"/>
+      <circle class="c-fur" cx="36" cy="54" r="12"/>
+      <rect class="c-fur" x="46" y="16" width="13" height="34" rx="6.500"/>
+      <circle class="c-fur" cx="46.500" cy="30" r="4"/>
+      <circle class="c-fur" cx="46.500" cy="40" r="4.600"/>
+      <path class="c-fur" d="M48 9.500l-1.600-8.500 6.400 5.400zM57 7.500l2.600-7.500 3.600 8.400z"/>
+      <ellipse class="c-fur" cx="55" cy="15" rx="9.500" ry="8.500"/>
+      <circle class="c-fur" cx="51" cy="7.800" r="4.600"/>
+      <circle class="c-fur" cx="56.500" cy="6.800" r="4.600"/>
+      <ellipse class="c-muzzle" cx="62.500" cy="18.500" rx="5.500" ry="4.500"/>
+      <circle class="c-eye" cx="57.500" cy="13.500" r="1.700"/>
+      <path class="c-mouth" d="M64 17.300v2.300M61.800 20.800q2.200 1.400 4.400 0"/>
+      <g class="wear-winter">
+        <rect class="c-cloth" x="44.500" y="35" width="16" height="7.500" rx="3.500"/>
+        <rect class="c-cloth-d" x="55" y="40" width="5.500" height="13" rx="2"/>
+      </g>
+      <g class="wear-summer">
+        <rect class="c-cloth" x="45" y="37.500" width="15" height="4" rx="2"/>
+      </g>
+      <path class="horn" d="M59.500 8l10-9-5 12.400z"/>
+    </symbol>
+
+    <!-- かもめ -->
+    <symbol id="chr-gull" viewBox="0 0 40 30">
+      <path d="M17 22v6M21 22v6" stroke="#e08a2b" stroke-width="1.600" stroke-linecap="round"/>
+      <path fill="#fff" d="M4 17l7-3v6z"/>
+      <ellipse fill="#fff" cx="18" cy="17" rx="11" ry="6.800"/>
+      <ellipse fill="#9fb0bd" cx="15.500" cy="16" rx="8" ry="4.200" transform="rotate(-8 15.500 16)"/>
+      <circle fill="#fff" cx="29" cy="10.500" r="5.200"/>
+      <path fill="#f0b429" d="M33.500 9.600l6 1.900-6 1.500z"/>
+      <circle fill="#18222d" cx="30.500" cy="9.600" r="1"/>
+    </symbol>
+
+    <!-- 市長（胸像）。目の白い部分まで。黒目は使う側で重ねる -->
+    <symbol id="chr-mayor" viewBox="0 0 120 140">
+      <ellipse class="c-unko" cx="60" cy="96" rx="45" ry="22"/>
+      <ellipse class="c-unko" cx="60" cy="68" rx="35" ry="19.500"/>
+      <ellipse class="c-unko" cx="60" cy="45" rx="23.500" ry="15"/>
+      <path class="c-unko" d="M58 8c13 4 18 17 11 27H41c-7-6-5-15 1-19 4-2 6-5 8-8z"/>
+      <path class="c-unko-l" d="M27 62c8-6 20-9 33-9M40 41c6-4 12-6 20-6" style="stroke-width:3.400"/>
+      <path fill="#1c2f4a" d="M4 140c0-30 26-41 56-41s56 11 56 41z"/>
+      <path fill="#16243a" d="M60 99l-17 4 11 37h12l11-37z"/>
+      <path fill="#fbfbf8" d="M47 101l13 20 13-20c-4-2-9-3-13-3s-9 1-13 3z"/>
+      <path fill="#b9342a" d="M56.500 104h7l2.500 22-6 7-6-7z"/>
+      <path fill="#1c2f4a" d="M43 103l4-2 9 14-8 6zM77 103l-4-2-9 14 8 6z"/>
+      <circle fill="#c8372d" cx="30" cy="116" r="6.500"/>
+      <circle fill="#fbfbf8" cx="30" cy="116" r="2.600"/>
+      <path fill="#c8372d" d="M26.500 121l-2.500 11 5-3 3 4 1-12z"/>
+      <ellipse fill="#fbfbf8" cx="47" cy="66" rx="6.800" ry="5.800"/>
+      <ellipse fill="#fbfbf8" cx="73" cy="66" rx="6.800" ry="5.800"/>
+      <path d="M38.500 56.500h16M65.500 56.500h16" stroke="#2a1a0c" stroke-width="4" stroke-linecap="round"/>
+      <path d="M54 80h12" stroke="#2a1a0c" stroke-width="2.600" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- くらしのメニュー用アイコン -->
+    <symbol id="ic-resident" viewBox="0 0 24 24"><rect x="2.500" y="5" width="19" height="14" rx="2.500"/><circle cx="8.500" cy="11" r="2.300"/><path d="M5 16c.6-1.800 2-2.500 3.500-2.500s2.900.7 3.500 2.500M14.500 9.500h4.500M14.500 12.500h4.500M14.500 15.500h3"/></symbol>
+    <symbol id="ic-fortune" viewBox="0 0 24 24"><path d="M7 8.500h10l1.500 12h-13zM9.500 8.500V6h5v2.500M12 6V2.500M9 13h6M12 13v4.500"/></symbol>
+    <symbol id="ic-stamp" viewBox="0 0 24 24"><path d="M9 3h6l-1.200 7.500c2.700.8 4.700 2.300 4.700 4.500H5.500c0-2.200 2-3.700 4.700-4.500zM4.500 18.500h15v2.500h-15z"/></symbol>
+    <symbol id="ic-plow" viewBox="0 0 24 24"><path d="M12 2.500v19M3.800 7.300l16.400 9.400M20.200 7.300L3.800 16.700M12 6l-2.200-2.200M12 6l2.200-2.200M12 18l-2.200 2.200M12 18l2.200 2.200"/></symbol>
+    <symbol id="ic-water" viewBox="0 0 24 24"><path d="M12 3c3.500 4.200 6 7.200 6 10.500a6 6 0 01-12 0C6 10.200 8.500 7.200 12 3zM9 14.500c.3 1.500 1.300 2.500 2.800 2.800"/></symbol>
+    <symbol id="ic-chime" viewBox="0 0 24 24"><path d="M3.500 9.500h3.500l5-4v13l-5-4H3.500zM15.500 9c1.200.8 1.900 1.800 1.900 3s-.7 2.200-1.900 3M18 6.200c2 1.500 3.100 3.500 3.100 5.800s-1.100 4.300-3.100 5.800"/></symbol>
+    <symbol id="ic-voice" viewBox="0 0 24 24"><path d="M3 5.500h18v13H3zM3 6l9 7 9-7"/></symbol>
+    <symbol id="ic-quiz" viewBox="0 0 24 24"><path d="M5 3.500h10l4 4v13H5zM15 3.500v4h4M8.500 12l2 2 4-4.500M8.500 17.500h7"/></symbol>
+    <symbol id="ic-faq" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.300"/><path d="M9.300 9.300c.3-1.500 1.300-2.400 2.800-2.400 1.600 0 2.800 1 2.800 2.400 0 2.200-2.800 2.200-2.800 4.500M12.100 17v.2"/></symbol>
+  </defs>
+</svg>
+
+<canvas id="weather" aria-hidden="true"></canvas>
+
+<div id="world">
+
+<!-- ===== ヘッダー ===== -->
+<header class="site-header" id="top">
+  <div class="utility">
+    <div class="wrap utility-in">
+      <p class="util-greet" id="greet" data-nolang>ようこそ、うんこシティへ。</p>
+      <button type="button" class="util-toggle" id="util-toggle" aria-expanded="false" aria-controls="util-panel">表示設定</button>
+      <div class="util-panel" id="util-panel">
+        <div class="util-group" role="group" aria-label="季節の表示">
+          <span class="util-label">季節</span>
+          <button type="button" class="chip" data-season-set="auto" aria-pressed="true">自動</button>
+          <button type="button" class="chip" data-season-set="summer" aria-pressed="false">夏</button>
+          <button type="button" class="chip" data-season-set="winter" aria-pressed="false">冬</button>
+          <button type="button" class="chip is-soon" data-soon="春">春</button>
+          <button type="button" class="chip is-soon" data-soon="秋">秋</button>
+        </div>
+        <div class="util-group" role="group" aria-label="文字サイズ">
+          <span class="util-label">文字サイズ</span>
+          <button type="button" class="chip" data-fs="std" aria-pressed="true">標準</button>
+          <button type="button" class="chip" data-fs="lg" aria-pressed="false">大</button>
+          <button type="button" class="chip" data-fs="xl" aria-pressed="false">特大</button>
+        </div>
+        <div class="util-group">
+          <label class="util-label" for="lang">ことば</label>
+          <select id="lang" class="util-select">
+            <option value="ja">標準語</option>
+            <option value="rabbit">ウサギ語</option>
+            <option value="alpaca">アルパカ語</option>
+            <option value="unko">うんこ語</option>
+          </select>
+        </div>
+        <div class="util-group">
+          <button type="button" class="chip" id="sound-toggle" aria-pressed="false">音：切</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="masthead">
+    <div class="wrap masthead-in">
+      <a class="brand" href="#top" aria-label="うんこシティ公式ホームページ トップへ">
+        <svg class="brand-emblem" viewBox="0 0 48 48" aria-hidden="true"><use href="#emblem"/></svg>
+        <span class="brand-text">
+          <span class="brand-name">うんこシティ</span>
+          <span class="brand-sub">公式ホームページ<span class="brand-en">UNKO CITY OFFICIAL WEBSITE</span></span>
+        </span>
+      </a>
+      <form class="search" id="search-form" role="search" autocomplete="off">
+        <label class="visually-hidden" for="search-q">サイト内検索</label>
+        <input type="search" id="search-q" name="q" placeholder="サイト内検索（例：焼き鳥、雪、市長）" maxlength="30">
+        <button type="submit" class="btn btn-civic">検索</button>
+        <div class="search-result" id="search-result" role="status" hidden data-nolang></div>
+      </form>
+    </div>
+  </div>
+</header>
+
+<nav class="gnav" id="gnav" aria-label="メインメニュー">
+  <div class="wrap gnav-in">
+    <button type="button" class="gnav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="gnav-list">メニュー</button>
+    <p class="gnav-deep" data-nolang>ここは、公式ホームページではありません。</p>
+    <ul class="gnav-list" id="gnav-list">
+      <li><a href="#top">ホーム</a></li>
+      <li><a href="#news">お知らせ</a></li>
+      <li><a href="#mayor">市長あいさつ</a></li>
+      <li><a href="#map">街の地図</a></li>
+      <li><a href="#districts">地区紹介</a></li>
+      <li><a href="#sights">観光・商店街</a></li>
+      <li><a href="#comics-games">漫画・ゲーム</a></li>
+      <li><a href="#b1">地下街案内</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="emergency" role="region" aria-label="緊急情報">
+  <div class="wrap emergency-in">
+    <strong class="emergency-tag">緊急情報</strong>
+    <p id="emg-text">現在、緊急情報はありません。</p>
+  </div>
+</div>
+
+<main id="main">
+
+<!-- ===== トップ：定点カメラと問いかけ ===== -->
+<section class="hero" id="home" data-live data-floor="g" data-guide="home">
+  <div class="hero-scene" id="hero-scene" role="img" aria-label="ふんばり坂の上から見たうんこシティ。坂の先に港が見える。"></div>
+  <div class="hero-copy">
+    <h1 class="hero-catch"><span>気になること、</span><span>ありますか。</span></h1>
+  </div>
+  <div class="hero-cam" data-nolang>
+    <p class="cam-label"><span class="cam-rec" aria-hidden="true"></span>定点カメラ　ふんばり坂上　<time id="cam-time">--:--</time>　<span id="cam-weather"></span></p>
+    <div class="tod-switch" role="group" aria-label="カメラの時間帯">
+      <button type="button" class="chip chip-dark" data-tod="auto" aria-pressed="true">現在</button>
+      <button type="button" class="chip chip-dark" data-tod="morning" aria-pressed="false">朝</button>
+      <button type="button" class="chip chip-dark" data-tod="day" aria-pressed="false">昼</button>
+      <button type="button" class="chip chip-dark" data-tod="evening" aria-pressed="false">夕</button>
+      <button type="button" class="chip chip-dark" data-tod="night" aria-pressed="false">夜</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 横にスライドする入口 ===== -->
+<section class="spots" id="spots" aria-labelledby="spots-title" data-guide="spots">
+  <div class="wrap">
+    <div class="spots-head">
+      <div>
+        <h2 class="spots-title" id="spots-title">気になるところから、お選びください。</h2>
+        <p class="spots-lead"><span class="only-winter">雪と坂と地下街のまち、</span><span class="only-summer">坂と港と涼しい風のまち、</span>うんこシティへようこそ。観光も、くらしも、こちらからご案内します。</p>
+      </div>
+      <div class="spots-ctrl">
+        <button type="button" class="round-btn" id="spots-prev" aria-label="前のスライドへ">&#x2039;</button>
+        <button type="button" class="round-btn" id="spots-pause" aria-label="スライドを一時停止する" aria-pressed="false"><span class="pause-ic" aria-hidden="true"></span></button>
+        <button type="button" class="round-btn" id="spots-next" aria-label="次のスライドへ">&#x203a;</button>
+      </div>
+    </div>
+  </div>
+  <div class="spots-track" id="spots-track" tabindex="0" aria-label="見どころのスライド。左右の矢印キーで移動できます。">
+
+    <a class="spot-card" href="#slope">
+      <svg class="vig" viewBox="0 0 320 200" aria-hidden="true">
+        <rect class="v-sky" width="320" height="200"/>
+        <circle class="v-orb" cx="258" cy="42" r="17"/>
+        <path class="v-far" d="M0 132l48-30 40 22 56-40 60 36 60-26 56 24v82H0z"/>
+        <path class="v-sea" d="M170 136h150v30H170z"/>
+        <path class="v-ground" d="M0 200v-46L236 60h84v140z"/>
+        <path class="v-road" d="M0 200v-22L246 74h28L56 200z"/>
+        <g><rect fill="#d8674f" x="270" y="36" width="34" height="26" rx="2"/><path class="v-roof" d="M265 38l22-15 22 15z"/><rect fill="#fde9a8" x="281" y="45" width="9" height="9"/></g>
+        <g><rect fill="#e7c36a" x="14" y="118" width="30" height="24" rx="2"/><path class="v-roof" d="M10 120l19-13 19 13z"/></g>
+        <g><rect fill="#7fa7c4" x="96" y="84" width="26" height="22" rx="2"/><path class="v-roof" d="M92 86l17-12 17 12z"/></g>
+        <svg x="128" y="82" width="52" height="58" viewBox="0 0 64 72"><use href="#chr-unko"/></svg>
+        <path d="M122 96l-10-5M120 110h-12M124 124l-10 5" stroke="#18222d" stroke-width="2.500" stroke-linecap="round" opacity=".55"/>
+      </svg>
+      <span class="spot-body">
+        <span class="spot-kind">観光スポット</span>
+        <strong class="spot-name">ふんばり坂</strong>
+        <span class="spot-text">名物の坂です。上から見下ろすと、街が広がります。</span>
+      </span>
+    </a>
+
+    <a class="spot-card" href="#arcade">
+      <svg class="vig" viewBox="0 0 320 200" aria-hidden="true">
+        <rect fill="#f6e7c8" width="320" height="200"/>
+        <path fill="#e9d3a4" d="M0 150h320v50H0z"/>
+        <path fill="#b9342a" d="M24 200V66c0-30 60-48 136-48s136 18 136 48v134h-22V74c0-18-50-32-114-32S46 56 46 74v126z"/>
+        <path fill="#fbfbf8" d="M70 40c26-9 56-13 90-13s64 4 90 13l-5 15c-24-8-53-12-85-12s-61 4-85 12z"/>
+        <text x="160" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#b9342a" style="font-family:var(--font-body)">食べ歩き通り</text>
+        <g fill="#f0b429"><circle cx="78" cy="86" r="9"/><circle cx="118" cy="78" r="9"/><circle cx="202" cy="78" r="9"/><circle cx="242" cy="86" r="9"/></g>
+        <g stroke="#6b4423" stroke-width="2"><path d="M78 62v15M118 56v13M202 56v13M242 62v15"/></g>
+        <g transform="rotate(-14 160 140)">
+          <rect fill="#d9b48a" x="40" y="136" width="250" height="5" rx="2.500"/>
+          <rect fill="#c9792e" x="64" y="124" width="34" height="29" rx="9"/><rect fill="#9bbf5a" x="104" y="127" width="18" height="23" rx="5"/>
+          <rect fill="#c9792e" x="128" y="124" width="34" height="29" rx="9"/><rect fill="#9bbf5a" x="168" y="127" width="18" height="23" rx="5"/>
+          <rect fill="#c9792e" x="192" y="124" width="34" height="29" rx="9"/>
+        </g>
+        <svg x="238" y="132" width="62" height="58" viewBox="0 0 64 60"><g transform="translate(64 0) scale(-1 1)"><use href="#chr-rabbit"/></g></svg>
+      </svg>
+      <span class="spot-body">
+        <span class="spot-kind">商店街</span>
+        <strong class="spot-name">食べ歩き通り商店街</strong>
+        <span class="spot-text">食べ歩きが楽しい商店街です。名物は、大きな焼き鳥のお店です。</span>
+      </span>
+    </a>
+
+    <a class="spot-card" href="#district-rabbit">
+      <svg class="vig" viewBox="0 0 320 200" aria-hidden="true">
+        <rect class="v-sky" width="320" height="200"/>
+        <path class="v-far" d="M0 120c50-30 110-30 160-6s110 22 160-8v94H0z"/>
+        <path class="v-ground" d="M0 148c60-22 130-18 180-6s100 8 140-6v64H0z"/>
+        <g><rect fill="#f1c9c0" x="208" y="86" width="44" height="36" rx="3"/><path class="v-roof" d="M202 90l28-20 28 20z"/><rect fill="#fde9a8" x="222" y="98" width="12" height="12"/></g>
+        <svg x="18" y="112" width="60" height="56" viewBox="0 0 64 60" style="--fur:#fbfbf8"><use href="#chr-rabbit"/></svg>
+        <svg x="82" y="128" width="54" height="50" viewBox="0 0 64 60" style="--fur:#d9c2a6;--cloth:#3f7fae"><use href="#chr-rabbit"/></svg>
+        <svg x="140" y="118" width="50" height="46" viewBox="0 0 64 60" style="--fur:#b7bcc4;--cloth:#e0a526"><g transform="translate(64 0) scale(-1 1)"><use href="#chr-rabbit"/></g></svg>
+        <svg x="196" y="136" width="58" height="54" viewBox="0 0 64 60" style="--fur:#fbfbf8;--cloth:#5a9a6a"><use href="#chr-rabbit"/></svg>
+        <svg x="258" y="122" width="46" height="43" viewBox="0 0 64 60" style="--fur:#8d6e57"><g transform="translate(64 0) scale(-1 1)"><use href="#chr-rabbit"/></g></svg>
+      </svg>
+      <span class="spot-body">
+        <span class="spot-kind">地区</span>
+        <strong class="spot-name">ウサギが多い地区</strong>
+        <span class="spot-text">ウサギが多めです。全員がウサギというわけではありません。</span>
+      </span>
+    </a>
+
+    <a class="spot-card" href="#district-alpaca">
+      <svg class="vig" viewBox="0 0 320 200" aria-hidden="true">
+        <rect class="v-sky" width="320" height="200"/>
+        <circle class="v-orb" cx="60" cy="48" r="17"/>
+        <path class="v-ground" d="M0 150c80-16 240-16 320 0v50H0z"/>
+        <path fill="#9aa5ae" d="M118 196l8-44h68l8 44z"/>
+        <rect fill="#b7c0c8" x="112" y="140" width="96" height="14" rx="3"/>
+        <g class="stone">
+          <path d="M136 140v-30M150 140v-28M172 140v-28M184 140l8-30" stroke-width="8" stroke-linecap="round" fill="none"/>
+          <ellipse cx="160" cy="100" rx="34" ry="20"/>
+          <path d="M182 100l10-56" stroke-width="17" stroke-linecap="round" fill="none"/>
+          <ellipse cx="197" cy="40" rx="13" ry="11"/>
+          <ellipse cx="208" cy="45" rx="8" ry="6"/>
+          <path d="M199 30l12-20-3 22z"/>
+        </g>
+        <svg x="22" y="110" width="66" height="77" viewBox="0 0 72 84" style="--fur:#f3e6cf"><use href="#chr-alpaca"/></svg>
+        <svg x="238" y="118" width="58" height="68" viewBox="0 0 72 84" style="--fur:#b98d62;--cloth:#3f7fae"><g transform="translate(72 0) scale(-1 1)"><use href="#chr-alpaca"/></g></svg>
+      </svg>
+      <span class="spot-body">
+        <span class="spot-kind">地区</span>
+        <strong class="spot-name">一角アルパカ</strong>
+        <span class="spot-text">像の立つ、アルパカが多い地区です。「モフモフよ、大志を抱け。」</span>
+      </span>
+    </a>
+
+    <a class="spot-card spot-mayor" href="#mayor">
+      <svg class="vig" viewBox="0 0 320 200" aria-hidden="true">
+        <rect fill="#1d3a4f" width="320" height="200"/>
+        <g fill="#16303f"><rect x="0" width="26" height="200"/><rect x="52" width="26" height="200"/><rect x="104" width="26" height="200"/><rect x="156" width="26" height="200"/><rect x="208" width="26" height="200"/><rect x="260" width="26" height="200"/><rect x="312" width="8" height="200"/></g>
+        <rect fill="#c9a23a" x="36" y="22" width="4" height="178"/>
+        <path fill="#fbfbf8" d="M40 26h62v44H40z"/>
+        <svg x="56" y="33" width="30" height="30" viewBox="0 0 48 48" style="color:#6a4526"><use href="#emblem"/></svg>
+        <svg x="96" y="24" width="150" height="175" viewBox="0 0 120 140"><use href="#chr-mayor"/><circle cx="47" cy="66" r="2.800" fill="#18222d"/><circle cx="73" cy="66" r="2.800" fill="#18222d"/></svg>
+      </svg>
+      <span class="spot-body">
+        <span class="spot-kind">市政</span>
+        <strong class="spot-name">市長あいさつ</strong>
+        <span class="spot-text">市長の うんこ です。本市の市政について、ごあいさつ申し上げます。</span>
+      </span>
+    </a>
+
+    <a class="spot-card" href="#district-port">
+      <svg class="vig" viewBox="0 0 320 200" aria-hidden="true">
+        <rect class="v-sky" width="320" height="200"/>
+        <circle class="v-orb" cx="70" cy="44" r="17"/>
+        <path class="v-far" d="M0 112l70-22 60 16 70-26 120 30v20H0z"/>
+        <rect class="v-sea" y="118" width="320" height="82"/>
+        <path d="M0 140q20-6 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0M0 168q20-6 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/>
+        <g><path fill="#fbfbf8" d="M250 118V62h14v56z"/><path fill="#c8372d" d="M250 78h14v12h-14z"/><path fill="#18222d" d="M246 62h22l-4-12h-14z"/><rect fill="#fde9a8" x="252" y="52" width="10" height="8"/><path fill="#8e9aa5" d="M226 118h62v10h-62z"/></g>
+        <g><path fill="#1d3a4f" d="M70 150h130l-14 26H84z"/><rect fill="#fbfbf8" x="100" y="128" width="70" height="22" rx="2"/><rect fill="#c8372d" x="140" y="106" width="16" height="22"/><g fill="#7fa7c4"><rect x="108" y="134" width="10" height="9"/><rect x="124" y="134" width="10" height="9"/><rect x="140" y="134" width="10" height="9"/></g></g>
+        <svg x="18" y="88" width="34" height="26" viewBox="0 0 40 30"><use href="#chr-gull"/></svg>
+        <path d="M150 60q8-9 16 0q8-9 16 0M196 40q6-7 12 0q6-7 12 0" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/>
+      </svg>
+      <span class="spot-body">
+        <span class="spot-kind">地区</span>
+        <strong class="spot-name">港エリア</strong>
+        <span class="spot-text">港のあるエリアです。船の汽笛と、かもめの声が聞こえます。</span>
+      </span>
+    </a>
+
+    <a class="spot-card" href="#b1">
+      <svg class="vig" viewBox="0 0 320 200" aria-hidden="true">
+        <rect fill="#3a2f28" width="320" height="200"/>
+        <path fill="#4a3d33" d="M0 0h320L230 56H90z"/>
+        <path fill="#c9b79a" d="M0 200h320L230 138H90z"/>
+        <path fill="#5c4b3e" d="M90 56h140v82H90z"/>
+        <g fill="#fde9a8"><rect x="120" y="8" width="80" height="6" rx="3"/><rect x="134" y="26" width="52" height="5" rx="2.500"/><rect x="144" y="42" width="32" height="4" rx="2"/></g>
+        <path fill="#2f4d5f" d="M0 30l90 40v60L0 170z"/><path fill="#7a3b2e" d="M320 30l-90 40v60l90 40z"/>
+        <path fill="#fbfbf8" d="M12 58l62 22v14L12 78z"/><path fill="#f0b429" d="M308 58l-62 22v14l62-16z"/>
+        <rect fill="#e9a61c" x="140" y="78" width="40" height="18" rx="2"/>
+        <text x="160" y="91" text-anchor="middle" font-size="11" font-weight="700" fill="#18222d" style="font-family:var(--font-body)">B1</text>
+        <svg x="132" y="118" width="46" height="52" viewBox="0 0 64 72" style="--scarf:0"><use href="#chr-unko"/></svg>
+        <svg x="200" y="128" width="44" height="41" viewBox="0 0 64 60" style="--fur:#fbfbf8"><use href="#chr-rabbit"/></svg>
+      </svg>
+      <span class="spot-body">
+        <span class="spot-kind">地下街</span>
+        <strong class="spot-name">地下街（B1）</strong>
+        <span class="spot-text">冬でも歩きやすい、公式の地下商店街です。地下はB1だけです。</span>
+      </span>
+    </a>
+
+    <a class="spot-card" href="#map">
+      <svg class="vig" viewBox="0 0 320 200" aria-hidden="true">
+        <rect fill="#dbe8ee" width="320" height="200"/>
+        <g transform="rotate(-5 160 100)">
+          <path fill="#fbfbf8" d="M40 34l80 12 80-12 80 12v122l-80-12-80 12-80-12z"/>
+          <path fill="#eef3f5" d="M120 46l80-12v122l-80 12z"/>
+          <path fill="#a9d2e6" d="M200 96c20-6 50 0 80 10v50l-80-12z"/>
+          <path d="M60 70l50 14 40 44 60-30" fill="none" stroke="#c8372d" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+          <path d="M52 120h60M130 78h56M134 138h50" stroke="#c9d3da" stroke-width="5" stroke-linecap="round"/>
+          <path fill="#c8372d" d="M210 98c-10-14-16-22-16-31a16 16 0 0132 0c0 9-6 17-16 31z"/><circle fill="#fbfbf8" cx="210" cy="67" r="6"/>
+        </g>
+      </svg>
+      <span class="spot-body">
+        <span class="spot-kind">ご案内</span>
+        <strong class="spot-name">街の地図</strong>
+        <span class="spot-text">まずは全体をごらんください。ピンを押すと、説明が出ます。</span>
+      </span>
+    </a>
+
+  </div>
+  <div class="spots-dots" id="spots-dots" aria-hidden="true"></div>
+</section>
+
+<!-- ===== 市のお知らせ ===== -->
+<section class="page" id="news" aria-labelledby="news-title" data-floor="g" data-guide="news">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="crumbs">ホーム <span aria-hidden="true">›</span> 市のお知らせ</p>
+      <h2 id="news-title">市のお知らせ</h2>
+      <p class="page-no">ページ番号 1001</p>
+    </header>
+    <div class="news-layout">
+      <div class="news-main">
+        <ul class="news-list" id="news-list">
+          <li class="news-item only-winter">
+            <details>
+              <summary><time data-days-ago="0">きょう</time><span class="tag tag-snow">除雪</span><span class="news-title">除雪車の出動について</span></summary>
+              <div class="news-body"><p>今冬も除雪車が出動しています。出動のご依頼は、このページの「くらしのメニュー」にある「除雪のお願い」から受け付けています。ご依頼から出動まで、およそ1秒です。</p></div>
+            </details>
+          </li>
+          <li class="news-item only-summer">
+            <details>
+              <summary><time data-days-ago="0">きょう</time><span class="tag tag-life">くらし</span><span class="news-title">打ち水にご協力ください</span></summary>
+              <div class="news-body"><p>夏はたいへん過ごしやすい本市ですが、念のため打ち水を行っています。このページの「くらしのメニュー」にある「打ち水のお願い」からご依頼いただけます。</p></div>
+            </details>
+          </li>
+          <li class="news-item">
+            <details>
+              <summary><time data-days-ago="1">—</time><span class="tag tag-alert">重要</span><span class="news-title">一角種を見かけた方へ</span></summary>
+              <div class="news-body"><p>おでこから一本の角が生えた「一角種」の方は、どの種類の動物にも、たまに現れます。才能や超能力に満ちあふれていますが、ふつうの住民です。見かけても騒がず、そっと見守ってください。</p><p>なお、このホームページのどこかにも、ときどき現れるとの報告があります。</p></div>
+            </details>
+          </li>
+          <li class="news-item only-winter">
+            <details>
+              <summary><time data-days-ago="2">—</time><span class="tag tag-tour">観光</span><span class="news-title">ふんばり坂が、たいへんすべりやすくなっています</span></summary>
+              <div class="news-body"><p>路面が凍結しています。登る際は、しっかりふんばってください。ふんばるのをやめると、すべります。</p></div>
+            </details>
+          </li>
+          <li class="news-item only-summer">
+            <details>
+              <summary><time data-days-ago="2">—</time><span class="tag tag-tour">観光</span><span class="news-title">ふんばり坂の見晴らしが良好です</span></summary>
+              <div class="news-body"><p>空気が澄んでおり、坂の上から港まで見渡せます。夏は路面が乾いているため、冬ほどふんばらなくても登れます。</p></div>
+            </details>
+          </li>
+          <li class="news-item">
+            <details>
+              <summary><time data-days-ago="4">—</time><span class="tag tag-mayor">市長室</span><span class="news-title">市長の名字と市名が同じであることについて</span></summary>
+              <div class="news-body"><p>多数のお問い合わせをいただいていますが、偶然です。市長は選挙により、たまたま当選しました。見た目についても、ご覧のとおりです。</p></div>
+            </details>
+          </li>
+          <li class="news-item">
+            <details>
+              <summary><time data-days-ago="7">—</time><span class="tag tag-under">地下街</span><span class="news-title">B2より下への立入禁止について</span></summary>
+              <div class="news-body"><p>本市の地下街は、B1のみです。B2より下は未開発のため、立ち入ることはできません。</p><p>B1の一番奥にある看板には、さわらないでください。たたいたり、何度もつついたりしないでください。</p></div>
+            </details>
+          </li>
+          <li class="news-item">
+            <details>
+              <summary><time data-days-ago="11">—</time><span class="tag tag-want">募集</span><span class="news-title">一角アルパカの功績を覚えている方を探しています</span></summary>
+              <div class="news-body"><p>アルパカが多い地区に立つ像について、名言は広く知られていますが、何を成し遂げたのかを覚えている方が見つかっていません。心当たりのある方は、広報課までお知らせください。</p></div>
+            </details>
+          </li>
+          <li class="news-item">
+            <details>
+              <summary><time data-days-ago="16">—</time><span class="tag tag-shop">商店街</span><span class="news-title">食べ歩き通りの焼き鳥が、また大きくなりました</span></summary>
+              <div class="news-body"><p>名物の焼き鳥が、今年も少し大きくなりました。お持ち帰りの際は、周囲にご注意ください。</p></div>
+            </details>
+          </li>
+          <li class="news-item">
+            <details>
+              <summary><time data-days-ago="23">—</time><span class="tag tag-pr">広報</span><span class="news-title">漫画・ゲームのページを準備しています</span></summary>
+              <div class="news-body"><p>うんこシティを舞台にした漫画とゲームを準備しています。公開の時期は、決まり次第お知らせします。</p></div>
+            </details>
+          </li>
+          <li class="news-item news-after" id="news-after" hidden>
+            <details>
+              <summary><time data-days-ago="0">きょう</time><span class="tag tag-under">訂正</span><span class="news-title">先ほどの地響きについて</span></summary>
+              <div class="news-body"><p>地下街B1付近で観測された地響きは、気のせいでした。B2はありません。くりかえします。B2はありません。</p></div>
+            </details>
+          </li>
+        </ul>
+      </div>
+
+      <aside class="news-side" aria-label="市のデータ">
+        <div class="box">
+          <h3 class="box-title">きょうの天気</h3>
+          <p class="wx-main" id="wx-main" data-nolang>—</p>
+          <dl class="kv" id="wx-detail" data-nolang></dl>
+        </div>
+        <div class="box">
+          <h3 class="box-title">人口と世帯</h3>
+          <dl class="kv">
+            <div><dt>人口</dt><dd><span id="pop-total" data-nolang>108,642</span>人</dd></div>
+            <div><dt>うち一角種</dt><dd>若干名</dd></div>
+            <div><dt>地下の人口</dt><dd>0人</dd></div>
+          </dl>
+          <p class="note" id="pop-note">地下には誰も住んでいないため、0人です。</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ===== くらしのメニュー ===== -->
+<section class="services" id="services" aria-labelledby="svc-title" data-floor="g" data-guide="services">
+  <div class="wrap">
+    <h2 class="sub-title" id="svc-title">くらしのメニュー</h2>
+    <ul class="svc-grid">
+      <li><button type="button" class="svc" data-action="resident"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-resident"/></svg><span>住民登録（仮）</span></button></li>
+      <li><button type="button" class="svc" data-action="fortune"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-fortune"/></svg><span>本日のうん勢</span></button></li>
+      <li><button type="button" class="svc" data-action="stamps"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-stamp"/></svg><span>スタンプラリー</span></button></li>
+      <li class="only-winter"><button type="button" class="svc" data-action="plow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-plow"/></svg><span>除雪のお願い</span></button></li>
+      <li class="only-summer"><button type="button" class="svc" data-action="water"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-water"/></svg><span>打ち水のお願い</span></button></li>
+      <li><button type="button" class="svc" data-action="chime"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-chime"/></svg><span>夕方のチャイム</span></button></li>
+      <li><a class="svc" href="#voice"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-voice"/></svg><span>市民の声</span></a></li>
+      <li><a class="svc" href="#quiz"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-quiz"/></svg><span>うんこシティ検定</span></a></li>
+      <li><a class="svc" href="#faq"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-faq"/></svg><span>よくある質問</span></a></li>
+    </ul>
+
+    <div class="chime-panel" id="chime-panel" hidden data-nolang>
+      <svg class="chime-speaker" viewBox="0 0 80 60" aria-hidden="true">
+        <rect fill="#8e9aa5" x="36" y="30" width="8" height="30"/>
+        <path fill="#c9d3da" d="M10 8l30 8v16l-30 8zM70 8l-30 8v16l30 8z"/>
+        <rect fill="#5c6a76" x="34" y="14" width="12" height="20" rx="2"/>
+        <g class="chime-waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14q-4 10 0 20"/><path d="M76 14q4 10 0 20"/></g>
+      </svg>
+      <p class="chime-text" id="chime-text"></p>
+    </div>
+
+    <ul class="ads" aria-label="広告">
+      <li><a class="ad ad-yaki" href="#arcade"><span class="ad-small">食べ歩き通り</span><strong>大きな焼き鳥　とり大</strong><span class="ad-small">今年も、少し大きくなりました。</span></a></li>
+      <li><a class="ad ad-alpaca" href="#district-alpaca"><span class="ad-small">一角アルパカ観光協会</span><strong>モフモフよ、大志を抱け。</strong><span class="ad-small">像の前で、お待ちしています。</span></a></li>
+      <li><a class="ad ad-b1" href="#b1"><span class="ad-small">B1 地下商店街</span><strong>吹雪の日も、18℃。</strong><span class="ad-small">地下はB1だけです。</span></a></li>
+      <li><button type="button" class="ad ad-empty" data-action="ad"><span class="ad-small">広告</span><strong>バナー広告　募集中</strong><span class="ad-small">うんこシティ広報課</span></button></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 市長あいさつ ===== -->
+<section class="page page-alt" id="mayor" aria-labelledby="mayor-title" data-live data-floor="g" data-guide="mayor">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="crumbs">ホーム <span aria-hidden="true">›</span> 市政情報 <span aria-hidden="true">›</span> 市長あいさつ</p>
+      <h2 id="mayor-title">市長あいさつ</h2>
+      <p class="page-no">ページ番号 1002</p>
+    </header>
+    <div class="mayor-layout">
+      <figure class="mayor-fig">
+        <button type="button" class="mayor-portrait" id="mayor-portrait" aria-label="市長の肖像。押すと市長が反応します。">
+          <svg viewBox="0 0 360 400" aria-hidden="true">
+            <rect fill="#23455a" width="360" height="400"/>
+            <g fill="#1c3a4d"><rect x="0" width="30" height="400"/><rect x="60" width="30" height="400"/><rect x="120" width="30" height="400"/><rect x="180" width="30" height="400"/><rect x="240" width="30" height="400"/><rect x="300" width="30" height="400"/></g>
+            <rect fill="#c9a23a" x="34" y="26" width="5" height="330"/>
+            <circle fill="#c9a23a" cx="36.500" cy="24" r="6"/>
+            <path fill="#fbfbf8" d="M39 34h78v56H39z"/>
+            <svg x="59" y="43" width="38" height="38" viewBox="0 0 48 48" style="color:#6a4526"><use href="#emblem"/></svg>
+            <g id="mayor-body">
+              <svg x="62" y="62" width="236" height="275" viewBox="0 0 120 140"><use href="#chr-mayor"/></svg>
+              <circle id="mayor-pl" cx="154.400" cy="191.800" r="5.600" fill="#18222d"/>
+              <circle id="mayor-pr" cx="205.600" cy="191.800" r="5.600" fill="#18222d"/>
+              <ellipse class="mayor-lid" cx="154.400" cy="191.800" rx="14.200" ry="12.200"/>
+              <ellipse class="mayor-lid" cx="205.600" cy="191.800" rx="14.200" ry="12.200"/>
+              <path id="mayor-sweat" fill="#a9d2e6" d="M252 132c5 8 8 13 8 17a8 8 0 01-16 0c0-4 3-9 8-17z"/>
+            </g>
+            <rect fill="#5a3a22" y="336" width="360" height="64"/>
+            <rect fill="#6f4a2d" y="336" width="360" height="8"/>
+            <path fill="#fbfbf8" d="M112 352h136l8 30H104z"/>
+            <text x="180" y="374" text-anchor="middle" font-size="17" font-weight="700" fill="#18222d" style="font-family:var(--font-body)">市長　うんこ</text>
+          </svg>
+        </button>
+        <p class="mayor-bubble" id="mayor-bubble" role="status" data-nolang>……。</p>
+      </figure>
+
+      <div class="mayor-text">
+        <p class="catch">ふんばるところは、ふんばる。</p>
+        <p>うんこシティ公式ホームページへようこそ。市長の うんこ です。</p>
+        <p>本市は、うんこや動物など、さまざまな住民が、それぞれの暮らしを営むまちです。夏はたいへん過ごしやすく、冬は一面の雪に包まれます。地下街を歩けば、吹雪の日でも買い物に困ることはありません。</p>
+        <p>私の名字が市の名前と同じであることについて、たびたびお問い合わせをいただきます。偶然です。選挙は、公正に行われました。</p>
+        <p>見た目についても、ご質問をいただくことがあります。ご覧のとおりです。公務に支障はありません。</p>
+        <p>これからも、ふんばるところはふんばり、誰もが大志を抱けるまちづくりを進めてまいります。どうぞ、ゆっくりとご覧ください。</p>
+        <p class="sign-off">
+          <span class="sign-role">うんこシティ市長</span>
+          <span class="sign-name">うんこ</span>
+          <svg class="sign-seal" viewBox="0 0 60 60" aria-hidden="true"><rect x="4" y="4" width="52" height="52" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><text x="30" y="27" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" style="font-family:var(--font-display)">市長</text><text x="30" y="47" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" style="font-family:var(--font-display)">之印</text></svg>
+        </p>
+        <div class="mayor-qa">
+          <h3 class="mini-title">市長に聞く</h3>
+          <div class="chip-row">
+            <button type="button" class="chip chip-q" data-mayor-q="name">名字について</button>
+            <button type="button" class="chip chip-q" data-mayor-q="win">当選した理由</button>
+            <button type="button" class="chip chip-q" data-mayor-q="place">好きな場所</button>
+            <button type="button" class="chip chip-q" data-mayor-q="holiday">休日の過ごし方</button>
+            <button type="button" class="chip chip-q" data-mayor-q="b2">地下2階について</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 街の地図 ===== -->
+<section class="page" id="map" aria-labelledby="map-title" data-live data-floor="g" data-guide="map">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="crumbs">ホーム <span aria-hidden="true">›</span> 街の地図</p>
+      <h2 id="map-title">街の地図</h2>
+      <p class="page-no">ページ番号 1003</p>
+    </header>
+    <p class="lead">うんこシティの全体図です。番号のついたピンを押すと、説明が出ます。</p>
+    <div class="map-layout">
+      <div class="map-frame">
+        <svg id="citymap" class="citymap" viewBox="0 0 1000 620" role="group" aria-label="うんこシティの地図">
+          <defs>
+            <pattern id="pt-arcade" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#fbfbf8"/><rect width="10" height="5" fill="#c8372d"/></pattern>
+            <symbol id="m-house" viewBox="0 0 20 18"><path d="M1 8l9-7 9 7v9H1z"/><path class="m-house-roof" d="M0 8.500L10 .500l10 8-1.500 1.800L10 3.500 1.500 10.300z"/></symbol>
+          </defs>
+          <rect class="m-land" width="1000" height="620"/>
+
+          <!-- 種族が多めの地区 -->
+          <path class="m-dist m-rabbit" d="M90 150c0-60 70-90 140-88s130 30 126 88-60 86-130 86S90 208 90 150z"/>
+          <path class="m-dist m-alpaca" d="M570 120c0-56 66-82 140-80s126 34 120 86-62 80-132 78-128-30-128-84z"/>
+          <ellipse class="m-dist m-port" cx="800" cy="372" rx="76" ry="118" transform="rotate(26 800 372)"/>
+
+          <!-- 山 -->
+          <g>
+            <path class="m-mt" d="M8 420L96 252l36 58 30-36 78 146z"/>
+            <path class="m-mtcap" d="M96 252l-22 42 14-6 10 10 8-12 12 6z"/>
+            <path d="M178 404L100 262" fill="none" stroke="#5c6a76" stroke-width="1.500" stroke-dasharray="5 4"/>
+            <rect fill="#c8372d" x="128" y="318" width="12" height="9" rx="2"/>
+            <rect fill="#5c6a76" x="92" y="250" width="12" height="8" rx="1"/>
+          </g>
+
+          <!-- 道路 -->
+          <g class="m-road-a" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M40 300H814"/><path d="M240 430H744"/><path d="M480 40V600"/><path d="M300 300L222 176"/><path d="M620 300L700 150"/>
+            <path d="M850 244C816 282 782 330 772 372C764 408 730 436 702 452"/><path d="M330 430V500"/>
+          </g>
+          <g class="m-road-b" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M40 300H814"/><path d="M240 430H744"/><path d="M480 40V600"/><path d="M300 300L222 176"/><path d="M620 300L700 150"/>
+            <path d="M850 244C816 282 782 330 772 372C764 408 730 436 702 452"/><path d="M330 430V500"/>
+          </g>
+          <!-- ふんばり坂（下り方向の矢羽根） -->
+          <path class="m-chev" d="M262 424l6 6-6 6M302 424l6 6-6 6M342 424l6 6-6 6M382 424l6 6-6 6M422 424l6 6-6 6M522 424l6 6-6 6M562 424l6 6-6 6M622 424l6 6-6 6M662 424l6 6-6 6" fill="none"/>
+
+          <!-- 地下街（B1） -->
+          <rect class="m-under" x="350" y="284" width="300" height="32" rx="16"/>
+          <g class="m-exit"><rect x="366" y="294" width="12" height="12" rx="2"/><rect x="494" y="318" width="12" height="12" rx="2"/><rect x="622" y="294" width="12" height="12" rx="2"/></g>
+
+          <!-- 食べ歩き通り商店街 -->
+          <rect x="570" y="320" width="20" height="104" rx="4" fill="url(#pt-arcade)" stroke="#8e2a22" stroke-width="1.500"/>
+
+          <!-- 市電 -->
+          <path id="tram-path" class="m-tram" d="M320 300H690Q720 300 720 330V400Q720 430 690 430H320Q290 430 290 400V330Q290 300 320 300Z" fill="none"/>
+          <!-- モノレール -->
+          <path class="m-mono" d="M664 18C644 90 606 150 614 282" fill="none"/>
+          <circle fill="#5c6a76" cx="614" cy="282" r="4"/>
+
+          <!-- 海 -->
+          <path class="m-sea" d="M1000 150C930 165 905 225 862 258C822 290 800 328 790 368C780 408 742 440 700 462C650 490 600 520 574 620L1000 620Z"/>
+          <path class="m-coast" d="M1000 150C930 165 905 225 862 258C822 290 800 328 790 368C780 408 742 440 700 462C650 490 600 520 574 620" fill="none"/>
+          <g class="m-wave" fill="none" stroke-linecap="round">
+            <path d="M900 330q8-6 16 0t16 0"/><path d="M860 470q8-6 16 0t16 0"/><path d="M760 540q8-6 16 0t16 0"/><path d="M930 560q8-6 16 0t16 0"/><path d="M700 590q8-6 16 0t16 0"/><path d="M940 420q8-6 16 0t16 0"/>
+          </g>
+          <!-- 埠頭・灯台・船・島 -->
+          <g>
+            <rect class="m-pier" x="818" y="312" width="76" height="11" rx="2" transform="rotate(16 818 312)"/>
+            <rect class="m-pier" x="786" y="384" width="70" height="11" rx="2" transform="rotate(24 786 384)"/>
+            <g transform="translate(893 330)"><path fill="#fbfbf8" d="M-4 6V-12h8V6z"/><path fill="#c8372d" d="M-4-6h8v5h-8z"/><path fill="#18222d" d="M-6-12h12l-3-6h-6z"/></g>
+            <g class="m-ship" transform="translate(905 468)"><path fill="#1d3a4f" d="M-26 0h52l-7 11h-38z"/><rect fill="#fbfbf8" x="-14" y="-9" width="26" height="9" rx="1.500"/><rect fill="#c8372d" x="0" y="-17" width="7" height="8"/></g>
+            <ellipse class="m-islet" cx="938" cy="262" rx="20" ry="11"/>
+            <path d="M926 250q4-5 8 0q4-5 8 0M946 244q3-4 6 0q3-4 6 0M918 236q3-4 6 0q3-4 6 0" fill="none" stroke="#5c6a76" stroke-width="1.600" stroke-linecap="round"/>
+            <g fill="#a3463a"><rect x="760" y="332" width="16" height="10"/><rect x="756" y="348" width="16" height="10"/><rect x="750" y="364" width="16" height="10"/></g>
+            <g fill="none" stroke="#5c6a76" stroke-width="1.600"><circle cx="738" cy="398" r="13"/><path d="M738 385v26M725 398h26M729 389l18 18M747 389l-18 18"/></g>
+            <path fill="#e9a61c" d="M800 286l9-8 9 8zM822 270l9-8 9 8zM812 300l9-8 9 8z"/>
+          </g>
+
+          <!-- 公園・工房・家なみ -->
+          <polygon class="m-moat" points="330,487 342.900,517.200 375.700,520.200 350.900,541.800 358.200,573.800 330,557 301.800,573.800 309.100,541.800 284.300,520.200 317.100,517.200" transform="translate(330 535) scale(1.320) translate(-330 -535)"/>
+          <polygon class="m-park" points="330,487 342.900,517.200 375.700,520.200 350.900,541.800 358.200,573.800 330,557 301.800,573.800 309.100,541.800 284.300,520.200 317.100,517.200"/>
+          <g transform="translate(520 546)"><rect fill="#8e9aa5" x="0" y="0" width="34" height="18"/><rect fill="#6b7783" x="4" y="-20" width="8" height="20"/><rect fill="#6b7783" x="20" y="-14" width="8" height="14"/><circle class="m-smoke" cx="8" cy="-27" r="5"/><circle class="m-smoke" cx="15" cy="-36" r="6"/></g>
+          <g class="m-houses">
+            <use href="#m-house" x="150" y="96" width="20" height="18"/><use href="#m-house" x="182" y="118" width="20" height="18"/><use href="#m-house" x="258" y="104" width="20" height="18"/><use href="#m-house" x="286" y="150" width="20" height="18"/><use href="#m-house" x="128" y="158" width="20" height="18"/><use href="#m-house" x="236" y="188" width="20" height="18"/>
+            <use href="#m-house" x="620" y="78" width="20" height="18"/><use href="#m-house" x="652" y="140" width="20" height="18"/><use href="#m-house" x="760" y="150" width="20" height="18"/><use href="#m-house" x="778" y="96" width="20" height="18"/><use href="#m-house" x="716" y="170" width="20" height="18"/>
+            <use href="#m-house" x="382" y="338" width="20" height="18"/><use href="#m-house" x="408" y="372" width="20" height="18"/><use href="#m-house" x="520" y="346" width="20" height="18"/><use href="#m-house" x="620" y="352" width="20" height="18"/><use href="#m-house" x="650" y="384" width="20" height="18"/><use href="#m-house" x="340" y="388" width="20" height="18"/>
+            <use href="#m-house" x="400" y="232" width="20" height="18"/><use href="#m-house" x="560" y="238" width="20" height="18"/><use href="#m-house" x="372" y="462" width="20" height="18"/><use href="#m-house" x="560" y="470" width="20" height="18"/><use href="#m-house" x="620" y="486" width="20" height="18"/><use href="#m-house" x="420" y="520" width="20" height="18"/>
+          </g>
+          <!-- 市役所・時計台・像 -->
+          <g transform="translate(424 250)"><rect fill="#e7ddc8" x="0" y="0" width="34" height="24"/><path fill="#5c6a76" d="M-3 0h40l-4-7H1z"/><g fill="#7fa7c4"><rect x="4" y="5" width="6" height="6"/><rect x="14" y="5" width="6" height="6"/><rect x="24" y="5" width="6" height="6"/></g><rect fill="#6a4526" x="14" y="15" width="6" height="9"/><path stroke="#5c6a76" stroke-width="1.500" d="M17-7v-12"/><path fill="#c8372d" d="M17-19h9v6h-9z"/></g>
+          <g transform="translate(524 244)"><rect fill="#fbfbf8" stroke="#8e9aa5" x="0" y="8" width="16" height="22"/><path fill="#a3463a" d="M-3 8l11-11 11 11z"/><circle fill="#fbfbf8" stroke="#18222d" stroke-width="1.200" cx="8" cy="16" r="4"/><path stroke="#18222d" stroke-width="1" d="M8 16v-2.500M8 16l2 1"/></g>
+          <g transform="translate(692 96)"><rect fill="#b7c0c8" x="0" y="20" width="26" height="8" rx="1.500"/><svg x="1" y="-8" width="24" height="28" viewBox="0 0 72 84" style="--fur:#aeb7bf;--horn:1"><use href="#chr-alpaca"/></svg></g>
+          <svg x="196" y="124" width="30" height="28" viewBox="0 0 64 60" style="--fur:#fbfbf8"><use href="#chr-rabbit"/></svg>
+          <svg x="222" y="140" width="24" height="22" viewBox="0 0 64 60" style="--fur:#d9c2a6;--cloth:#3f7fae"><use href="#chr-rabbit"/></svg>
+          <svg x="736" y="100" width="28" height="33" viewBox="0 0 72 84" style="--fur:#f3e6cf"><use href="#chr-alpaca"/></svg>
+
+          <!-- 調査中の地区（もや） -->
+          <g class="m-fog">
+            <ellipse cx="96" cy="548" rx="80" ry="40"/><ellipse cx="150" cy="576" rx="70" ry="34"/><ellipse cx="60" cy="590" rx="60" ry="28"/>
+            <ellipse cx="420" cy="52" rx="52" ry="24"/><ellipse cx="372" cy="66" rx="40" ry="18"/>
+          </g>
+          <text class="m-label m-label-q" x="104" y="566" text-anchor="middle">調査中</text>
+          <text class="m-label m-label-q" x="402" y="64" text-anchor="middle">調査中</text>
+
+          <!-- マンホール（気にしないでください） -->
+          <g id="manhole" class="m-manhole" tabindex="0" role="button" aria-label="マンホール">
+            <circle cx="480" cy="366" r="12" fill="transparent" stroke="none"/>
+            <circle cx="480" cy="366" r="7.500"/>
+            <path d="M474.700 360.700l10.600 10.600M485.300 360.700l-10.600 10.600" fill="none"/>
+            <g class="m-peek"><circle cx="477.200" cy="365" r="1.500"/><circle cx="482.800" cy="365" r="1.500"/></g>
+          </g>
+
+          <!-- 市電の車両・歩く住民 -->
+          <g class="m-tramcar"><rect x="-10" y="-5.500" width="20" height="11" rx="3"/><rect class="m-tramwin" x="-7" y="-3" width="14" height="4" rx="1"/>
+            <animateMotion dur="46s" repeatCount="indefinite" rotate="auto"><mpath href="#tram-path"/></animateMotion></g>
+          <circle class="m-walker" r="3.200"><animateMotion dur="34s" repeatCount="indefinite" path="M60 300H470V440"/></circle>
+          <circle class="m-walker m-walker2" r="3.200"><animateMotion dur="41s" repeatCount="indefinite" path="M700 150L620 300H480V590"/></circle>
+
+          <!-- 文字 -->
+          <g class="m-labels">
+            <text class="m-label" x="222" y="92" text-anchor="middle">ウサギが多い地区</text>
+            <text class="m-label" x="700" y="66" text-anchor="middle">一角アルパカ</text>
+            <text class="m-label" x="846" y="446" text-anchor="middle">港エリア</text>
+            <text class="m-label m-label-s" x="460" y="237">市役所</text>
+            <text class="m-label m-label-s" x="548" y="236" text-anchor="middle">時計台</text>
+            <text class="m-label m-label-s" x="412" y="278" text-anchor="middle">地下街（B1）</text>
+            <text class="m-label m-label-s" x="398" y="418" text-anchor="middle">ふんばり坂</text>
+            <text class="m-label m-label-s" x="604" y="388">食べ歩き通り</text>
+            <text class="m-label m-label-s" x="330" y="604" text-anchor="middle">ほしがた公園</text>
+            <text class="m-label m-label-s" x="96" y="438" text-anchor="middle">展望台の山</text>
+            <text class="m-label m-label-s" x="586" y="130">モノレール</text>
+            <text class="m-label m-label-s" x="840" y="262" text-anchor="middle">朝市</text>
+            <text class="m-label m-label-s" x="938" y="290" text-anchor="middle">かもめ島</text>
+            <text class="m-label m-label-s" x="538" y="582" text-anchor="middle">鋳物の工房</text>
+            <text class="m-label m-label-sea" x="900" y="560" text-anchor="middle">うんこ湾</text>
+          </g>
+
+          <!-- 方位・縮尺 -->
+          <g transform="translate(48 56)"><circle fill="#fbfbf8" stroke="#5c6a76" stroke-width="1.500" r="22"/><path fill="#c8372d" d="M0-17l6 17h-12z"/><path fill="#5c6a76" d="M0 17l6-17h-12z"/><text y="-26" text-anchor="middle" class="m-label m-label-s">北</text></g>
+          <g transform="translate(40 600)"><path d="M0 0h90M0-5v10M45-5v10M90-5v10" stroke="#18222d" stroke-width="1.500" fill="none"/><text x="100" y="4" class="m-label m-label-s">500歩</text></g>
+
+          <!-- ピン -->
+          <g class="pin" data-spot="slope" transform="translate(500 430)" tabindex="0" role="button" aria-label="1 ふんばり坂"><path d="M0 0c-9-12.500-14-19.500-14-27a14 14 0 0128 0c0 7.500-5 14.500-14 27z"/><text y="-21">1</text></g>
+          <g class="pin" data-spot="arcade" transform="translate(580 372)" tabindex="0" role="button" aria-label="2 食べ歩き通り商店街"><path d="M0 0c-9-12.500-14-19.500-14-27a14 14 0 0128 0c0 7.500-5 14.500-14 27z"/><text y="-21">2</text></g>
+          <g class="pin" data-spot="rabbit" transform="translate(280 150)" tabindex="0" role="button" aria-label="3 ウサギが多い地区"><path d="M0 0c-9-12.500-14-19.500-14-27a14 14 0 0128 0c0 7.500-5 14.500-14 27z"/><text y="-21">3</text></g>
+          <g class="pin" data-spot="alpaca" transform="translate(660 120)" tabindex="0" role="button" aria-label="4 一角アルパカ"><path d="M0 0c-9-12.500-14-19.500-14-27a14 14 0 0128 0c0 7.500-5 14.500-14 27z"/><text y="-21">4</text></g>
+          <g class="pin" data-spot="port" transform="translate(810 370)" tabindex="0" role="button" aria-label="5 港エリア"><path d="M0 0c-9-12.500-14-19.500-14-27a14 14 0 0128 0c0 7.500-5 14.500-14 27z"/><text y="-21">5</text></g>
+          <g class="pin" data-spot="b1" transform="translate(540 300)" tabindex="0" role="button" aria-label="6 地下街 B1"><path d="M0 0c-9-12.500-14-19.500-14-27a14 14 0 0128 0c0 7.500-5 14.500-14 27z"/><text y="-21">6</text></g>
+          <g class="pin" data-spot="hall" transform="translate(441 252)" tabindex="0" role="button" aria-label="7 市役所"><path d="M0 0c-9-12.500-14-19.500-14-27a14 14 0 0128 0c0 7.500-5 14.500-14 27z"/><text y="-21">7</text></g>
+        </svg>
+        <ul class="map-legend">
+          <li><span class="lg lg-pin"></span>見どころ</li>
+          <li><span class="lg lg-tram"></span>市電</li>
+          <li><span class="lg lg-under"></span>地下街（B1）</li>
+          <li><span class="lg lg-fog"></span>調査中の地区</li>
+        </ul>
+      </div>
+      <div class="map-side">
+        <div class="box map-info" id="map-info" role="status" data-nolang>
+          <p class="map-info-empty">ピンを押すと、ここに説明が出ます。</p>
+        </div>
+        <ol class="map-list" id="map-list"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 地区紹介 ===== -->
+<section class="page page-alt" id="districts" aria-labelledby="districts-title" data-floor="g" data-guide="districts">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="crumbs">ホーム <span aria-hidden="true">›</span> 地区紹介</p>
+      <h2 id="districts-title">地区紹介</h2>
+      <p class="page-no">ページ番号 1004</p>
+    </header>
+    <p class="lead">うんこシティには、ひとつの種族が多めに暮らす地区が点在しています。多めなだけで、全員がその種族というわけではありません。</p>
+
+    <!-- ウサギが多い地区 -->
+    <article class="district" id="district-rabbit" data-live>
+      <div class="district-text">
+        <h3 class="district-name">ウサギが多い地区</h3>
+        <p>ウサギが多めに暮らしている地区です。ウサギのみなさんは、ふつうのウサギの姿のまま、服を着て暮らしています。</p>
+        <p class="task">この中に、ウサギではない住民が3名います。見つけたら、押してください。</p>
+        <dl class="kv kv-inline" data-nolang>
+          <div><dt>住民</dt><dd><span id="rb-total">17</span>名</dd></div>
+          <div><dt>うちウサギ</dt><dd><span id="rb-rabbits">14</span>名</dd></div>
+          <div><dt>ウサギ率</dt><dd><span id="rb-rate">82</span>%</dd></div>
+        </dl>
+        <p class="btn-row"><button type="button" class="btn btn-ghost" id="rabbit-add">ウサギをふやす</button></p>
+        <p class="result" id="rabbit-found" role="status" data-nolang>見つけた住民：0／3名</p>
+      </div>
+      <div class="district-stage rabbit-field" id="rabbit-field">
+        <svg class="field-bg" viewBox="0 0 640 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect class="v-sky" width="640" height="320"/>
+          <path class="v-far" d="M0 150c80-40 180-44 280-14s240 30 360-18v202H0z"/>
+          <path class="v-ground" d="M0 178c120-30 260-26 360-8s200 14 280-10v160H0z"/>
+          <g><rect fill="#f1c9c0" x="70" y="96" width="70" height="56" rx="4"/><path class="v-roof" d="M60 102l45-32 45 32z"/><path fill="#6a4526" d="M96 152v-22a9 9 0 0118 0v22z"/><rect fill="#fde9a8" x="76" y="112" width="14" height="14"/></g>
+          <g><rect fill="#cfe0c0" x="470" y="86" width="84" height="62" rx="4"/><path class="v-roof" d="M458 92l54-36 54 36z"/><path fill="#6a4526" d="M502 148v-24a10 10 0 0120 0v24z"/><rect fill="#fde9a8" x="530" y="104" width="14" height="14"/></g>
+          <g><rect fill="#e7c36a" x="286" y="104" width="60" height="44" rx="4"/><path class="v-roof" d="M278 108l38-26 38 26z"/><rect fill="#fde9a8" x="308" y="118" width="14" height="14"/></g>
+          <g stroke="#b79a78" stroke-width="4" stroke-linecap="round"><path d="M170 160v22M200 158v22M230 158v22M260 160v22M162 168h106"/></g>
+        </svg>
+      </div>
+    </article>
+
+    <!-- 一角アルパカ -->
+    <article class="district district-rev" id="district-alpaca" data-live>
+      <div class="district-text">
+        <h3 class="district-name">一角アルパカ</h3>
+        <p>アルパカが多い地区です。実績を残した一角アルパカの像が立っていることから、こう呼ばれています。</p>
+        <p>像の主が残した名言は、たいへん有名です。何を成し遂げたのかは、だれも覚えていません。</p>
+        <p class="task">像を押すと、名言を聞けます。となりのアルパカは、なでることができます。</p>
+        <p class="result" id="plaque-text" role="status" data-nolang>台座の銘板：押すと読めます。</p>
+        <div class="mofu-panel" data-nolang>
+          <span class="mofu-label">モフモフ度</span>
+          <span class="meter" role="img" aria-label="モフモフ度"><span class="meter-bar" id="mofu-meter"></span></span>
+          <span class="mofu-value" id="mofu-text">0%</span>
+        </div>
+      </div>
+      <div class="district-stage statue-stage">
+        <svg class="statue-svg" viewBox="0 0 640 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect class="v-sky" width="640" height="320"/>
+          <circle class="v-orb" cx="540" cy="62" r="24"/>
+          <path class="v-far" d="M0 190c110-34 240-30 330-10s210 20 310-14v154H0z"/>
+          <path class="v-ground" d="M0 236c150-20 480-20 640 0v84H0z"/>
+        </svg>
+        <div class="statue-wrap">
+        <button type="button" class="statue" id="statue" aria-label="一角アルパカの像。押すと名言を聞けます。">
+          <svg viewBox="0 0 260 300" aria-hidden="true">
+            <path fill="#8e9aa5" d="M52 300l12-78h132l12 78z"/>
+            <rect fill="#b7c0c8" x="44" y="206" width="172" height="20" rx="4"/>
+            <rect fill="#6b7783" x="84" y="242" width="92" height="34" rx="3"/>
+            <text x="130" y="264" text-anchor="middle" font-size="13" font-weight="700" fill="#e7edf1" style="font-family:var(--font-display)">一角アルパカ像</text>
+            <g class="stone-d"><path d="M88 206v-50M106 206v-48" stroke-width="12" stroke-linecap="round" fill="none"/></g>
+            <g class="stone">
+              <path d="M150 206v-50" stroke-width="12" stroke-linecap="round" fill="none"/>
+              <path d="M158 160l30-4 16-14" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <circle cx="72" cy="134" r="9"/>
+              <circle cx="96" cy="140" r="24"/><circle cx="122" cy="134" r="27"/><circle cx="148" cy="140" r="23"/><circle cx="122" cy="150" r="22"/>
+              <path d="M152 136l14-66" stroke-width="24" stroke-linecap="round" fill="none"/>
+              <path d="M160 48l-3-15 11 9zM176 44l4-14 7 15z"/>
+              <ellipse cx="172" cy="60" rx="18" ry="16"/><circle cx="164" cy="46" r="9"/><circle cx="175" cy="44" r="9"/>
+              <ellipse cx="187" cy="66" rx="11" ry="9"/>
+              <path d="M180 44l18-30-5 32z"/>
+            </g>
+            <circle fill="#6b7783" cx="177" cy="57" r="2.600"/>
+            <g class="only-winter">
+              <path fill="#c8372d" d="M150 96c8 5 18 6 27 2l2 11c-10 5-22 4-31-2z"/>
+              <path fill="#a02c24" d="M168 104l9 1-1 26-9-2z"/>
+              <path fill="#fff" d="M148 34c6-8 24-10 34-4-8-2-22 0-34 4zM78 114c14-12 60-14 82 0-26-6-56-6-82 0z" opacity=".9"/>
+            </g>
+          </svg>
+        </button>
+        <button type="button" class="plaque-btn" id="plaque" aria-label="台座の銘板を読む"></button>
+        </div>
+        <p class="quote-bubble" id="statue-bubble" hidden data-nolang><strong>「モフモフ・ビー・アンビシャス」</strong><span>（モフモフよ、大志を抱け）</span></p>
+        <button type="button" class="mofu" id="mofu-alpaca" aria-label="アルパカをなでる">
+          <svg viewBox="0 0 72 84" style="--fur:#f3e6cf" aria-hidden="true"><use href="#chr-alpaca"/></svg>
+        </button>
+      </div>
+    </article>
+
+    <!-- 港エリア -->
+    <article class="district" id="district-port" data-live>
+      <div class="district-text">
+        <h3 class="district-name">港エリア</h3>
+        <p>街には、港のあるエリアがあります。船が出入りし、かもめが飛び、朝には市が立ちます。</p>
+        <p class="task">汽笛を鳴らしたり、埠頭で釣りをしたりできます。</p>
+        <p class="btn-row">
+          <button type="button" class="btn btn-civic" id="port-horn">汽笛を鳴らす</button>
+          <button type="button" class="btn btn-ghost" id="port-fish">釣りをする</button>
+        </p>
+        <p class="result" id="port-log" role="status" data-nolang>本日の釣果：まだ、ありません。</p>
+      </div>
+      <div class="district-stage port-stage" id="port-stage">
+        <svg class="port-svg" id="port-scene" viewBox="0 0 640 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect class="v-sky" width="640" height="320"/>
+          <circle class="v-orb" cx="96" cy="56" r="24"/>
+          <path class="p-cone" d="M430 150l74-92 16 10 12-8 76 90z"/>
+          <path class="v-far" d="M0 150l80-34 90 22 100-30 110 38 120-26 140 24v16H0z"/>
+          <g class="p-shore">
+            <g fill="#a3463a"><rect x="20" y="132" width="34" height="20"/><rect x="58" y="132" width="34" height="20"/><rect x="96" y="132" width="34" height="20"/></g>
+            <g fill="#7d342b"><path d="M18 134l19-12 19 12zM56 134l19-12 19 12zM94 134l19-12 19 12z"/></g>
+            <g class="p-wheel"><circle cx="186" cy="112" r="32" fill="none" stroke="#5c6a76" stroke-width="2.500"/><path d="M186 80v64M154 112h64M163.400 89.400l45.200 45.200M208.600 89.400l-45.200 45.200" stroke="#5c6a76" stroke-width="1.500"/><g fill="#e9a61c"><circle cx="186" cy="80" r="4"/><circle cx="186" cy="144" r="4"/><circle cx="154" cy="112" r="4"/><circle cx="218" cy="112" r="4"/></g><g fill="#c8372d"><circle cx="163.400" cy="89.400" r="4"/><circle cx="208.600" cy="134.600" r="4"/><circle cx="208.600" cy="89.400" r="4"/><circle cx="163.400" cy="134.600" r="4"/></g></g>
+            <path d="M176 152l10-40 10 40" fill="none" stroke="#5c6a76" stroke-width="3"/>
+          </g>
+          <rect class="v-sea" y="152" width="640" height="168"/>
+          <g class="p-waves" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".45">
+            <path d="M-80 186q20-8 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0"/>
+            <path d="M-60 232q20-8 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0"/>
+            <path d="M-100 280q20-8 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0"/>
+          </g>
+          <!-- 灯台 -->
+          <g>
+            <path fill="#6b7783" d="M540 176c14-12 56-12 72 0l10 14H530z"/>
+            <path class="p-beam" d="M576 96L360 60v72z"/>
+            <path fill="#fbfbf8" d="M564 176l4-72h16l4 72z"/>
+            <path fill="#c8372d" d="M566.500 132h19l.800 14h-20.600z"/>
+            <path fill="#18222d" d="M562 104h28l-5-16h-18z"/>
+            <rect class="p-lamp" x="570" y="92" width="12" height="10"/>
+          </g>
+          <!-- 船 -->
+          <g id="port-ship" class="p-ship">
+            <g class="p-smoke"><circle cx="408" cy="150" r="8"/><circle cx="420" cy="136" r="10"/><circle cx="436" cy="120" r="12"/></g>
+            <path fill="#1d3a4f" d="M300 214h190l-20 36H320z"/>
+            <path fill="#c8372d" d="M316 244h158l-4 6H320z"/>
+            <rect fill="#fbfbf8" x="340" y="186" width="110" height="28" rx="3"/>
+            <rect fill="#fbfbf8" x="362" y="168" width="60" height="18" rx="3"/>
+            <rect fill="#c8372d" x="396" y="148" width="22" height="22"/>
+            <rect fill="#18222d" x="396" y="148" width="22" height="6"/>
+            <g fill="#7fa7c4"><rect x="350" y="194" width="14" height="12"/><rect x="372" y="194" width="14" height="12"/><rect x="394" y="194" width="14" height="12"/><rect x="416" y="194" width="14" height="12"/></g>
+          </g>
+          <!-- かもめ -->
+          <g class="p-gulls" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round">
+            <path class="gull g1" d="M250 70q10-12 20 0q10-12 20 0"/>
+            <path class="gull g2" d="M330 44q8-10 16 0q8-10 16 0"/>
+            <path class="gull g3" d="M470 84q9-11 18 0q9-11 18 0"/>
+          </g>
+          <!-- 埠頭 -->
+          <g>
+            <g fill="#6a4526"><rect x="28" y="250" width="10" height="70"/><rect x="118" y="250" width="10" height="70"/><rect x="208" y="250" width="10" height="70"/></g>
+            <rect fill="#8a5a2c" x="0" y="238" width="240" height="16" rx="2"/>
+            <rect fill="#a9753f" x="0" y="238" width="240" height="5"/>
+            <svg x="12" y="212" width="34" height="26" viewBox="0 0 40 30"><use href="#chr-gull"/></svg>
+            <svg x="150" y="178" width="66" height="62" viewBox="0 0 64 60" style="--fur:#fbfbf8;--cloth:#3f7fae"><use href="#chr-rabbit"/></svg>
+            <path d="M204 214l52-46" stroke="#6a4526" stroke-width="3" stroke-linecap="round"/>
+            <g id="port-line" class="p-line">
+              <path d="M256 168v96" stroke="#18222d" stroke-width="1.200" fill="none"/>
+              <g class="p-float"><circle fill="#c8372d" cx="256" cy="264" r="6"/><path fill="#fbfbf8" d="M250 264a6 6 0 0112 0z"/></g>
+            </g>
+          </g>
+        </svg>
+        <p class="catch-pop" id="port-pop" hidden data-nolang></p>
+      </div>
+    </article>
+
+    <!-- そのほかの地区 -->
+    <div class="district-more">
+      <h3 class="mini-title">そのほかの地区</h3>
+      <p>ウサギ、アルパカのほかにも、種族が多めの地区が点在しています。現在、とりまとめ中です。決まり次第、こちらでお知らせします。</p>
+      <ul class="unknown-grid">
+        <li><button type="button" class="unknown" data-unknown="0"><span class="unknown-q">？</span><span class="unknown-t">調査中</span></button></li>
+        <li><button type="button" class="unknown" data-unknown="1"><span class="unknown-q">？</span><span class="unknown-t">調査中</span></button></li>
+        <li><button type="button" class="unknown" data-unknown="2"><span class="unknown-q">？</span><span class="unknown-t">調査中</span></button></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 観光・商店街案内 ===== -->
+<section class="page" id="sights" aria-labelledby="sights-title" data-floor="g" data-guide="sights">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="crumbs">ホーム <span aria-hidden="true">›</span> 観光・商店街案内</p>
+      <h2 id="sights-title">観光・商店街案内</h2>
+      <p class="page-no">ページ番号 1005</p>
+    </header>
+    <p class="lead">うんこシティの名所と商店街をご案内します。どちらも、実際に体験できます。</p>
+
+    <!-- ふんばり坂 -->
+    <article class="district" id="slope" data-live>
+      <div class="district-text">
+        <h3 class="district-name">ふんばり坂</h3>
+        <p>うんこシティ名物の坂です。坂の上から見下ろすと街が広がる、気持ちのいい坂道です。</p>
+        <p class="task">「ふんばる」を長押しすると登ります。離すと、すべります。体力が切れる前に、ひと息ついてください。</p>
+        <div class="gauges" data-nolang>
+          <div class="gauge-row"><span class="gauge-label">体力</span><span class="meter"><span class="meter-bar meter-stamina" id="slope-stamina"></span></span></div>
+          <div class="gauge-row"><span class="gauge-label">登頂まで</span><span class="meter"><span class="meter-bar" id="slope-progress"></span></span></div>
+        </div>
+        <p class="btn-row"><button type="button" class="btn btn-gold btn-big" id="slope-btn">ふんばる（長押し）</button></p>
+        <p class="result" id="slope-msg" role="status" data-nolang><span class="only-winter">本日の路面：凍結。たいへんすべります。</span><span class="only-summer">本日の路面：乾燥。登りやすい状態です。</span></p>
+      </div>
+      <div class="district-stage slope-stage" id="slope-game">
+        <svg class="slope-svg" viewBox="0 0 640 340" aria-hidden="true">
+          <rect class="v-sky" width="640" height="340"/>
+          <circle class="v-orb" cx="96" cy="62" r="24"/>
+          <path class="v-far" d="M0 214l70-42 80 26 90-46 110 34v84H0z"/>
+          <rect class="v-sea" x="0" y="236" width="330" height="50"/>
+          <g>
+            <g><rect fill="#7fa7c4" x="196" y="196" width="50" height="60" rx="3"/><path class="v-roof" d="M188 200l33-24 33 24z"/><rect fill="#fde9a8" x="206" y="212" width="12" height="12"/></g>
+            <g><rect fill="#e7c36a" x="300" y="150" width="54" height="70" rx="3"/><path class="v-roof" d="M292 154l35-25 35 25z"/><rect fill="#fde9a8" x="326" y="166" width="12" height="12"/></g>
+            <g><rect fill="#d8674f" x="410" y="104" width="56" height="76" rx="3"/><path class="v-roof" d="M402 108l36-26 36 26z"/><rect fill="#fde9a8" x="420" y="120" width="12" height="12"/></g>
+          </g>
+          <path class="v-ground" d="M0 340V300l60-6L560 96h80v244z"/>
+          <path class="slope-road" d="M0 300l60-6L560 96h80" fill="none"/>
+          <path class="slope-rail" d="M96 268v-22M176 236v-22M256 204v-22M336 173v-22M416 141v-22M496 109v-22M96 250L496 91" fill="none"/>
+          <g><path stroke="#6a4526" stroke-width="5" stroke-linecap="round" d="M30 296v-88"/><rect fill="#fbfbf8" stroke="#6a4526" stroke-width="2" x="6" y="182" width="92" height="28" rx="3"/><text x="52" y="201" text-anchor="middle" font-size="14" font-weight="700" fill="#18222d" style="font-family:var(--font-body)">ふんばり坂</text></g>
+          <g><path stroke="#6a4526" stroke-width="5" stroke-linecap="round" d="M604 96V52"/><rect fill="#e9a61c" x="578" y="34" width="52" height="24" rx="3"/><text x="604" y="51" text-anchor="middle" font-size="13" font-weight="700" fill="#18222d" style="font-family:var(--font-body)">頂上</text></g>
+        </svg>
+        <div class="slope-char" id="slope-char" aria-hidden="true"><svg viewBox="0 0 64 72"><use href="#chr-unko"/></svg></div>
+        <div class="slope-view" id="slope-view" hidden>
+          <svg viewBox="0 0 640 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect class="v-sky" width="640" height="340"/>
+            <circle class="v-orb" cx="520" cy="56" r="26"/>
+            <path class="v-far" d="M0 160l90-50 70 30 110-56 120 50 100-34 150 44v30H0z"/>
+            <rect class="v-sea" y="158" width="640" height="60"/>
+            <g transform="translate(430 190)"><path fill="#1d3a4f" d="M-30 0h60l-8 12h-44z"/><rect fill="#fbfbf8" x="-16" y="-10" width="30" height="10" rx="2"/><rect fill="#c8372d" x="0" y="-19" width="8" height="9"/></g>
+            <path class="v-ground" d="M0 206h640v134H0z"/>
+            <path class="v-road" d="M286 340h68l-26-134h-16z"/>
+            <g>
+              <use href="#m-house" x="40" y="204" width="38" height="34" fill="#d8674f"/><use href="#m-house" x="110" y="198" width="34" height="30" fill="#e7c36a"/><use href="#m-house" x="176" y="206" width="38" height="34" fill="#7fa7c4"/><use href="#m-house" x="246" y="200" width="32" height="28" fill="#f1c9c0"/>
+              <use href="#m-house" x="366" y="200" width="32" height="28" fill="#cfe0c0"/><use href="#m-house" x="430" y="206" width="38" height="34" fill="#e7c36a"/><use href="#m-house" x="500" y="198" width="34" height="30" fill="#d8674f"/><use href="#m-house" x="566" y="206" width="38" height="34" fill="#7fa7c4"/>
+              <use href="#m-house" x="6" y="248" width="56" height="50" fill="#7fa7c4"/><use href="#m-house" x="96" y="244" width="60" height="54" fill="#f1c9c0"/><use href="#m-house" x="190" y="250" width="56" height="50" fill="#e7c36a"/>
+              <use href="#m-house" x="388" y="248" width="56" height="50" fill="#d8674f"/><use href="#m-house" x="480" y="244" width="60" height="54" fill="#cfe0c0"/><use href="#m-house" x="572" y="250" width="56" height="50" fill="#f1c9c0"/>
+            </g>
+          </svg>
+          <p class="slope-view-text" data-nolang><strong>坂の上です。</strong>街が、広がっています。</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 食べ歩き通り商店街 -->
+    <article class="district district-rev" id="arcade" data-live>
+      <div class="district-text">
+        <h3 class="district-name">食べ歩き通り商店街</h3>
+        <p>食べ歩きが楽しい商店街です。名物は、大きな焼き鳥のお店です。</p>
+        <p class="task">焼き鳥は、ご自分で焼けます。「焼く」を押し、ちょうどよいところで「上げる」を押してください。</p>
+        <div class="yaki-gauge" data-nolang aria-hidden="true">
+          <span class="yaki-zone yaki-raw">生</span><span class="yaki-zone yaki-good">ちょうどよい</span><span class="yaki-zone yaki-burn">焦げ</span>
+          <span class="yaki-needle" id="yaki-needle"></span>
+        </div>
+        <p class="btn-row"><button type="button" class="btn btn-gold btn-big" id="yaki-btn">焼く</button></p>
+        <p class="result" id="yaki-msg" role="status" data-nolang>焼き加減：まだ焼いていません。</p>
+      </div>
+      <div class="district-stage yaki-stage" id="yaki-stage">
+        <div class="stage-clip">
+          <svg viewBox="0 0 640 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect fill="#efe2c6" width="640" height="340"/>
+            <rect fill="#5a3a22" width="640" height="36"/>
+            <g fill="#1d3a4f"><path d="M40 36h96v74H40zM150 36h96v74h-96zM394 36h96v74h-96zM504 36h96v74h-96z"/></g>
+            <path fill="#1d3a4f" d="M260 36h120v84H260z"/>
+            <text x="320" y="92" text-anchor="middle" font-size="40" font-weight="700" fill="#fbfbf8" style="font-family:var(--font-display)">とり大</text>
+            <g><path stroke="#5a3a22" stroke-width="3" d="M88 36v20M552 36v20"/><ellipse fill="#c8372d" cx="88" cy="88" rx="26" ry="34"/><ellipse fill="#c8372d" cx="552" cy="88" rx="26" ry="34"/><g fill="#18222d"><rect x="72" y="52" width="32" height="6" rx="2"/><rect x="72" y="118" width="32" height="6" rx="2"/><rect x="536" y="52" width="32" height="6" rx="2"/><rect x="536" y="118" width="32" height="6" rx="2"/></g>
+              <text x="88" y="84" text-anchor="middle" font-size="18" font-weight="700" fill="#fbfbf8" style="font-family:var(--font-display)">焼</text><text x="88" y="106" text-anchor="middle" font-size="18" font-weight="700" fill="#fbfbf8" style="font-family:var(--font-display)">鳥</text>
+              <text x="552" y="84" text-anchor="middle" font-size="18" font-weight="700" fill="#fbfbf8" style="font-family:var(--font-display)">名</text><text x="552" y="106" text-anchor="middle" font-size="18" font-weight="700" fill="#fbfbf8" style="font-family:var(--font-display)">物</text></g>
+            <g><rect fill="#fbfbf8" stroke="#5a3a22" stroke-width="2" x="430" y="138" width="150" height="78" rx="3"/><g font-size="13" fill="#18222d" style="font-family:var(--font-body)"><text x="444" y="160">大　　……　時価</text><text x="444" y="182">特大　……　時価</text><text x="444" y="204">ふつう　…　ありません</text></g></g>
+            <svg x="96" y="132" width="110" height="124" viewBox="0 0 64 72" style="--cloth:#fbfbf8"><use href="#chr-unko"/></svg>
+            <rect fill="#6f4a2d" y="244" width="640" height="96"/>
+            <rect fill="#8a5a2c" y="244" width="640" height="10"/>
+            <rect fill="#2b2f33" x="40" y="226" width="430" height="30" rx="4"/>
+            <rect class="grill-coal" x="48" y="232" width="414" height="10" rx="3"/>
+            <g class="grill-smoke"><circle cx="120" cy="212" r="10"/><circle cx="250" cy="206" r="12"/><circle cx="380" cy="212" r="10"/></g>
+          </svg>
+        </div>
+        <div class="skewer" id="yaki-skewer" aria-hidden="true">
+          <span class="sk-meat"></span><span class="sk-negi"></span><span class="sk-meat"></span><span class="sk-negi"></span><span class="sk-meat"></span>
+        </div>
+        <p class="yaki-size" id="yaki-size" data-nolang>全長 82cm</p>
+      </div>
+    </article>
+
+    <!-- 本日の食べ歩き -->
+    <div class="eat">
+      <h3 class="mini-title">本日の食べ歩き</h3>
+      <p>食べ歩き通りの品々です。押すと、食べたことになります。お代は、いただきません。</p>
+      <ul class="eat-grid">
+        <li><button type="button" class="eat-item" data-eat="大きな焼き鳥">
+          <svg viewBox="0 0 60 40" aria-hidden="true"><rect fill="#d9b48a" x="2" y="18.500" width="56" height="3" rx="1.500"/><rect fill="#c9792e" x="8" y="11" width="13" height="18" rx="5"/><rect fill="#9bbf5a" x="23" y="13" width="7" height="14" rx="3"/><rect fill="#c9792e" x="32" y="11" width="13" height="18" rx="5"/></svg>
+          <span class="eat-name">大きな焼き鳥</span><span class="eat-shop">とり大</span></button></li>
+        <li><button type="button" class="eat-item" data-eat="コロッケ">
+          <svg viewBox="0 0 60 40" aria-hidden="true"><ellipse fill="#d99a3d" cx="30" cy="21" rx="20" ry="13"/><path d="M18 17q4-3 8-1M30 26q5 2 9-1" stroke="#b97a25" stroke-width="2" fill="none" stroke-linecap="round"/><path fill="#fbfbf8" d="M12 26h36l-4 10H16z"/></svg>
+          <span class="eat-name">コロッケ</span><span class="eat-shop">肉のもふ屋</span></button></li>
+        <li><button type="button" class="eat-item" data-eat="いか焼き">
+          <svg viewBox="0 0 60 40" aria-hidden="true"><rect fill="#d9b48a" x="4" y="19" width="52" height="2.500" rx="1.200"/><path fill="#f1dcc0" stroke="#c98f5a" stroke-width="1.500" d="M14 20c0-7 8-11 18-11l10 11-10 11c-10 0-18-4-18-11z"/><path stroke="#c98f5a" stroke-width="1.500" d="M22 13v14M28 11v18M34 13v14"/></svg>
+          <span class="eat-name">いか焼き</span><span class="eat-shop">港の出店</span></button></li>
+        <li class="only-winter"><button type="button" class="eat-item" data-eat="雪だんご">
+          <svg viewBox="0 0 60 40" aria-hidden="true"><rect fill="#d9b48a" x="6" y="19" width="48" height="2.500" rx="1.200"/><circle fill="#fbfbf8" stroke="#c9d3da" cx="18" cy="20" r="8"/><circle fill="#fbfbf8" stroke="#c9d3da" cx="32" cy="20" r="8"/><circle fill="#fbfbf8" stroke="#c9d3da" cx="46" cy="20" r="8"/></svg>
+          <span class="eat-name">雪だんご</span><span class="eat-shop">甘味 ゆきんこ</span></button></li>
+        <li class="only-summer"><button type="button" class="eat-item" data-eat="かき氷">
+          <svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#a9d2e6" d="M16 20h28l-5 16H21z"/><path fill="#fbfbf8" d="M14 20c0-9 7-15 16-15s16 6 16 15z"/><path fill="#e0566b" d="M22 10c5-5 11-5 16 0-5 1-11 1-16 0z"/></svg>
+          <span class="eat-name">かき氷</span><span class="eat-shop">甘味 ゆきんこ</span></button></li>
+        <li class="only-winter"><button type="button" class="eat-item" data-eat="甘酒">
+          <svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#fbfbf8" stroke="#c9d3da" d="M18 14h24l-3 20H21z"/><path fill="#f4ead2" d="M20 17h20l-.500 3h-19z"/><path d="M24 10q2-3 0-6M30 10q2-3 0-6M36 10q2-3 0-6" stroke="#9fb0bd" stroke-width="1.800" fill="none" stroke-linecap="round"/></svg>
+          <span class="eat-name">甘酒</span><span class="eat-shop">甘味 ゆきんこ</span></button></li>
+        <li class="only-summer"><button type="button" class="eat-item" data-eat="ラムネ">
+          <svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#a9d2e6" stroke="#5a9bb8" d="M26 4h8v8l4 6v18H22V18l4-6z"/><circle fill="#fbfbf8" cx="30" cy="15" r="2.600"/><path fill="#fbfbf8" opacity=".7" d="M25 22h3v10h-3z"/></svg>
+          <span class="eat-name">ラムネ</span><span class="eat-shop">港の出店</span></button></li>
+      </ul>
+      <p class="result" id="eat-tray" role="status" data-nolang>本日の食べ歩き：まだ、何も食べていません。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 漫画・ゲーム ===== -->
+<section class="page page-alt" id="comics-games" aria-labelledby="cg-title" data-floor="g" data-guide="comics-games">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="crumbs">ホーム <span aria-hidden="true">›</span> 漫画・ゲーム</p>
+      <h2 id="cg-title">漫画・ゲーム</h2>
+      <p class="page-no">ページ番号 1006</p>
+    </header>
+    <p class="lead">うんこシティを舞台にした漫画とゲームを準備しています。できあがり次第、このページに掲載します。</p>
+    <div class="soon-grid">
+      <div class="soon box">
+        <h3 class="mini-title">漫画<span class="badge">準備中</span></h3>
+        <button type="button" class="comic" id="comic" aria-label="準備中の漫画。中身は黒くぬってあります。">
+          <span class="koma"><svg viewBox="0 0 64 72" aria-hidden="true"><use href="#chr-unko"/></svg></span>
+          <span class="koma"><svg viewBox="0 0 64 60" aria-hidden="true"><use href="#chr-rabbit"/></svg></span>
+          <span class="koma"><svg viewBox="0 0 72 84" aria-hidden="true" style="--horn:1"><use href="#chr-alpaca"/></svg></span>
+          <span class="koma koma-q">？</span>
+        </button>
+        <p class="progress-line" data-nolang><span>進みぐあい：ネームを描いています</span><span class="meter"><span class="meter-bar" style="width:12%"></span></span><span>12%</span></p>
+      </div>
+      <div class="soon box">
+        <h3 class="mini-title">ゲーム<span class="badge">準備中</span></h3>
+        <button type="button" class="gamescreen" id="gamescreen" data-nolang aria-label="準備中のゲーム画面">
+          <span class="gs-title">UNKO CITY</span>
+          <span class="gs-sub">― ゲーム版 ―</span>
+          <span class="gs-press" id="gs-press">PRESS START</span>
+        </button>
+        <p class="progress-line" data-nolang><span>進みぐあい：坂をつくっています</span><span class="meter"><span class="meter-bar" style="width:8%"></span></span><span>8%</span></p>
+      </div>
+    </div>
+
+    <div class="quiz box" id="quiz">
+      <h3 class="mini-title">うんこシティ検定（初級）</h3>
+      <div class="quiz-body" id="quiz-body" data-nolang>
+        <p>このホームページの内容から、5問出題します。4問以上の正解で合格です。</p>
+        <p class="btn-row"><button type="button" class="btn btn-civic" id="quiz-start">検定をはじめる</button></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== よくある質問・市民の声 ===== -->
+<section class="page" id="faq" aria-labelledby="faq-title" data-floor="g" data-guide="faq">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="crumbs">ホーム <span aria-hidden="true">›</span> よくある質問・市民の声</p>
+      <h2 id="faq-title">よくある質問・市民の声</h2>
+      <p class="page-no">ページ番号 1007</p>
+    </header>
+    <div class="faq-layout">
+      <div class="faq-list">
+        <details class="faq-item"><summary>市の名前の由来を教えてください。</summary><p>現在、調査中です。調査を始めてから、かなりの年月がたっています。</p></details>
+        <details class="faq-item"><summary>市長の名字が市の名前と同じなのは、なぜですか。</summary><p>偶然です。</p></details>
+        <details class="faq-item"><summary>住民は、どのような方々ですか。</summary><p>うんこや動物など、さまざまです。みなさん、人間のような暮らしをしています。動物のみなさんは、ふつうの動物の姿のまま、服を着ていたりします。</p></details>
+        <details class="faq-item"><summary>一角種とは、何ですか。</summary><p>おでこから一本の角が生えた方々です。どの種類の動物にも、たまに現れます。才能や超能力に満ちあふれています。</p></details>
+        <details class="faq-item"><summary>冬は、どのくらい雪が降りますか。</summary><p>たくさん降ります。雪の日は、地下街（B1）のご利用をおすすめします。</p></details>
+        <details class="faq-item"><summary>一角アルパカは、何を成し遂げたのですか。</summary><p>記録が残っていません。名言だけが残っています。</p></details>
+        <details class="faq-item" id="faq-b2"><summary>地下2階より下には、何がありますか。</summary><p>何もありません。未開発です。<span class="scribble" aria-hidden="true">（あるよ）</span></p></details>
+      </div>
+      <div class="voice box" id="voice">
+        <h3 class="mini-title">市民の声（ご意見箱）</h3>
+        <form id="voice-form" class="voice-form">
+          <label for="voice-text">ご意見・ご感想</label>
+          <textarea id="voice-text" rows="4" maxlength="200" placeholder="例：焼き鳥が大きすぎます。"></textarea>
+          <p class="note">このご意見箱は演出です。入力した内容は、どこにも送信・保存されません。</p>
+          <button type="submit" class="btn btn-civic">紙ひこうきで届ける</button>
+        </form>
+        <p class="result" id="voice-reply" role="status" data-nolang></p>
+      </div>
+    </div>
+    <div class="feedback" id="feedback">
+      <p class="feedback-q">このホームページの情報は、役に立ちましたか。</p>
+      <div class="chip-row">
+        <button type="button" class="chip chip-q" data-fb="yes">役に立った</button>
+        <button type="button" class="chip chip-q" data-fb="mid">どちらともいえない</button>
+        <button type="button" class="chip chip-q" data-fb="no">役に立たなかった</button>
+      </div>
+      <p class="result" id="feedback-reply" role="status" data-nolang></p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 地上と地下の境目（道路と土の断面） ===== -->
+<section class="ground" id="ground" aria-label="地上から地下へ" data-live data-floor="g" data-guide="ground">
+  <div class="street">
+    <div class="walkers" aria-hidden="true">
+      <span class="walker w1"><svg viewBox="0 0 64 60" style="--fur:#fbfbf8"><use href="#chr-rabbit"/></svg></span>
+      <span class="walker w2"><svg viewBox="0 0 64 72"><use href="#chr-unko"/></svg></span>
+      <span class="walker w3"><svg viewBox="0 0 72 84" style="--fur:#f3e6cf;--cloth:#3f7fae"><use href="#chr-alpaca"/></svg></span>
+      <span class="walker w4"><svg viewBox="0 0 64 60" style="--fur:#d9c2a6;--cloth:#5a9a6a"><use href="#chr-rabbit"/></svg></span>
+      <span class="walker w5"><svg viewBox="0 0 64 72" style="--cloth:#e9a61c"><use href="#chr-unko"/></svg></span>
+    </div>
+    <a class="entrance" href="#b1" aria-label="地下街入口。B1へ降りる。">
+      <svg viewBox="0 0 150 96" aria-hidden="true">
+        <path fill="#9fb9d1" opacity=".55" d="M8 34h134v62H8z"/>
+        <path fill="#1d3a4f" d="M0 26h150v12H0z"/>
+        <path fill="#5c6a76" d="M8 38h6v58H8zM136 38h6v58h-6z"/>
+        <rect fill="#e9a61c" x="30" y="2" width="90" height="24" rx="3"/>
+        <text x="75" y="19" text-anchor="middle" font-size="13" font-weight="700" fill="#18222d" style="font-family:var(--font-body)">地下街入口</text>
+        <g fill="#18222d" opacity=".75"><path d="M24 96V58h20v38zM44 96V68h20v28zM64 96V78h20v18zM84 96v-8h20v8z"/></g>
+        <text x="118" y="74" text-anchor="middle" font-size="22" font-weight="700" fill="#18222d" style="font-family:var(--font-body)">B1</text>
+        <path d="M118 80v10m-5-5l5 5 5-5" fill="none" stroke="#18222d" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </div>
+  <div class="strata" id="strata">
+    <svg class="strata-bg" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+      <rect width="1000" height="600" fill="#8a6646"/>
+      <path fill="#775739" d="M0 96q125-26 250-4t250-12 250 14 250-10V600H0z"/>
+      <path fill="#644a33" d="M0 214q125 22 250 2t250 14 250-16 250 8V600H0z"/>
+      <path fill="#523d2d" d="M0 338q125-20 250-2t250-10 250 12 250-14V600H0z"/>
+      <path fill="#3f3028" d="M0 468q125 18 250 4t250 8 250-12 250 6V600H0z"/>
+      <g fill="#00000022"><ellipse cx="120" cy="130" rx="16" ry="9"/><ellipse cx="420" cy="170" rx="12" ry="7"/><ellipse cx="560" cy="260" rx="18" ry="9"/><ellipse cx="260" cy="300" rx="12" ry="6"/><ellipse cx="840" cy="250" rx="14" ry="8"/><ellipse cx="660" cy="420" rx="18" ry="9"/><ellipse cx="180" cy="430" rx="14" ry="7"/><ellipse cx="460" cy="520" rx="18" ry="8"/><ellipse cx="90" cy="540" rx="14" ry="7"/></g>
+      <g fill="none" stroke="#5a3f2a" stroke-width="3" stroke-linecap="round"><path d="M150 0q-6 30 8 50t-4 44M158 50q18 8 22 30M320 0q8 22-2 40t6 34M520 0q-8 26 4 48"/></g>
+      <path d="M700 0v30h12v30h12v30h12v30h12v30h12v30h12v30h12v30h12v30h12v30h12v30h12v30h12v30h12v30h12v30h12v30h12v30h12v30h12v30h12v30h12" fill="none" stroke="#d9c7a8" stroke-width="2.500" opacity=".7"/>
+    </svg>
+    <ol class="depth-ruler" aria-hidden="true"><li>地上</li><li>−2m</li><li>−4m</li><li>−6m</li><li>B1</li></ol>
+    <span class="stair-walker" id="stair-walker" aria-hidden="true"><svg viewBox="0 0 64 72"><use href="#chr-unko"/></svg></span>
+
+    <button type="button" class="buried" data-buried="fossil" style="left:12%;top:20%" aria-label="土の中のもの（化石）">
+      <svg viewBox="0 0 80 80" aria-hidden="true"><circle fill="#d9c7a8" cx="40" cy="40" r="30"/><path d="M40 40m0-22a22 22 0 110 44 17 17 0 110-34 12 12 0 110 24 7.500 7.500 0 110-15" fill="none" stroke="#8a6646" stroke-width="3.500" stroke-linecap="round"/><path d="M40 10v8M61 19l-5 6M70 40h-8M61 61l-5-6M40 70v-8M19 61l5-6M10 40h8M19 19l5 6" stroke="#8a6646" stroke-width="2.500" stroke-linecap="round"/></svg>
+    </button>
+    <button type="button" class="buried" data-buried="capsule" style="left:36%;top:38%" aria-label="土の中のもの（金属の筒）">
+      <svg viewBox="0 0 110 60" aria-hidden="true"><g transform="rotate(-12 55 30)"><rect class="cap-lid" fill="#9fb0bd" x="62" y="14" width="38" height="32" rx="14"/><rect fill="#c9d3da" x="10" y="12" width="66" height="36" rx="16"/><rect fill="#8e9aa5" x="58" y="12" width="8" height="36"/><rect fill="#fbfbf8" x="22" y="22" width="26" height="14" rx="2"/><path stroke="#8e9aa5" stroke-width="2" d="M26 27h18M26 32h12"/></g></svg>
+    </button>
+    <button type="button" class="buried" data-buried="pipe" style="left:8%;top:62%" aria-label="土の中のもの（土管）">
+      <svg viewBox="0 0 120 80" aria-hidden="true"><rect fill="#a88a6a" x="20" y="14" width="100" height="52"/><ellipse fill="#b99b7a" cx="24" cy="40" rx="18" ry="28"/><ellipse fill="#241a14" cx="24" cy="40" rx="12" ry="21"/><g class="peek-eyes" fill="#f0e6b4"><circle cx="20" cy="38" r="2.400"/><circle cx="29" cy="38" r="2.400"/></g></svg>
+    </button>
+    <button type="button" class="buried" data-buried="stone" style="left:54%;top:74%" aria-label="土の中のもの（石）">
+      <svg viewBox="0 0 90 60" aria-hidden="true"><path fill="#8e9aa5" d="M10 40c0-16 14-30 36-30s34 12 34 28-14 16-34 16-36 0-36-14z"/><path fill="#a9b4be" d="M22 30c4-9 14-14 26-14" stroke="#b7c0c8" stroke-width="4" stroke-linecap="round"/><g class="peek-eyes" fill="#18222d"><circle cx="38" cy="36" r="3"/><circle cx="54" cy="36" r="3"/></g></svg>
+    </button>
+    <p class="buried-msg" id="buried-msg" role="status" hidden data-nolang></p>
+  </div>
+</section>
+
+<!-- ===== 地下街案内（B1） ===== -->
+<section class="b1" id="b1" aria-labelledby="b1-title" data-live data-floor="b1" data-guide="b1">
+  <div class="b1-lights" aria-hidden="true"></div>
+  <div class="wrap">
+    <header class="page-head page-head-dark">
+      <p class="crumbs">ホーム <span aria-hidden="true">›</span> 地下街案内</p>
+      <h2 id="b1-title">地下街案内（B1）</h2>
+      <p class="page-no">ページ番号 1008</p>
+    </header>
+    <div class="b1-intro">
+      <p class="lead">B1は、冬でも歩きやすいように発展した、公式の地下商店街です。商店や喫茶店などが並び、地上の天気にかかわらず、気温はおおむね18℃に保たれています。本市の公式の地下は、このB1だけです。</p>
+      <dl class="b1-board" data-nolang>
+        <div><dt>地上</dt><dd id="b1-up">—</dd></div>
+        <div><dt>B1</dt><dd>18℃</dd></div>
+      </dl>
+    </div>
+    <p class="task task-dark">シャッターを押すと、お店が開きます。</p>
+    <ul class="shops" id="shops">
+      <li class="shop" data-shop="cafe">
+        <p class="shop-sign">喫茶　ちかみち</p>
+        <div class="shop-front">
+          <div class="shop-inside">
+            <svg viewBox="0 0 220 150" aria-hidden="true"><rect fill="#f4e3c3" width="220" height="150"/><rect fill="#e7cfa2" width="220" height="12"/><g fill="#c9a06a"><rect x="18" y="26" width="56" height="6"/><rect x="18" y="52" width="56" height="6"/></g><g fill="#fbfbf8"><rect x="24" y="14" width="10" height="12" rx="2"/><rect x="40" y="14" width="10" height="12" rx="2"/><rect x="56" y="14" width="10" height="12" rx="2"/><rect x="28" y="40" width="10" height="12" rx="2"/><rect x="48" y="40" width="10" height="12" rx="2"/></g>
+              <svg x="104" y="28" width="82" height="96" viewBox="0 0 72 84" style="--fur:#f3e6cf;--cloth:#6a4526"><use href="#chr-alpaca"/></svg>
+              <rect fill="#6a4526" y="106" width="220" height="44"/><rect fill="#8a5a2c" y="106" width="220" height="7"/>
+              <g><path fill="#fbfbf8" d="M38 88h26l-3 18H41z"/><path fill="none" stroke="#fbfbf8" stroke-width="3" d="M64 92h6v8h-7"/><path class="steam" d="M46 82q3-5 0-10M56 82q3-5 0-10" fill="none" stroke="#9fb0bd" stroke-width="2" stroke-linecap="round"/></g></svg>
+            <p class="shop-line"><span class="only-winter">あたたかいミルク、あります。外の雪がやむまで、どうぞ。</span><span class="only-summer">つめたいコーヒー、はじめました。地下はいつも18℃ですが。</span></p>
+          </div>
+          <button type="button" class="shutter" aria-expanded="false" aria-label="喫茶 ちかみち のシャッターを開ける"><span>準備中</span></button>
+        </div>
+      </li>
+      <li class="shop" data-shop="glove">
+        <p class="shop-sign">手袋とえりまき　ぬくぬく</p>
+        <div class="shop-front">
+          <div class="shop-inside">
+            <svg viewBox="0 0 220 150" aria-hidden="true"><rect fill="#e6eef2" width="220" height="150"/><path stroke="#8e9aa5" stroke-width="2" d="M10 22h200"/><g><path fill="#c8372d" d="M24 22h12v34a6 6 0 01-12 0z"/><path fill="#3f7fae" d="M48 22h12v44a6 6 0 01-12 0z"/><path fill="#e9a61c" d="M72 22h12v28a6 6 0 01-12 0z"/><path fill="#5a9a6a" d="M150 22h12v40a6 6 0 01-12 0z"/><path fill="#c8372d" d="M176 22h14v22c4 0 6 3 6 6s-3 5-6 5h-14z"/></g>
+              <svg x="92" y="50" width="78" height="73" viewBox="0 0 64 60" style="--fur:#fbfbf8;--cloth:#e9a61c"><use href="#chr-rabbit"/></svg>
+              <rect fill="#5c6a76" y="112" width="220" height="38"/><rect fill="#7c8a96" y="112" width="220" height="6"/>
+              <g><path fill="#3f7fae" d="M30 112V96c0-4 6-4 6 0v-6c0-4 6-4 6 0v-2c0-4 6-4 6 0v24z"/><path fill="#fbfbf8" d="M30 108h18v4H30z"/></g></svg>
+            <p class="shop-line">片方だけの手袋が、たくさん届いています。落とした方は、お申し出ください。</p>
+          </div>
+          <button type="button" class="shutter" aria-expanded="false" aria-label="手袋とえりまき ぬくぬく のシャッターを開ける"><span>準備中</span></button>
+        </div>
+      </li>
+      <li class="shop" data-shop="book">
+        <p class="shop-sign">地下書房</p>
+        <div class="shop-front">
+          <div class="shop-inside">
+            <svg viewBox="0 0 220 150" aria-hidden="true"><rect fill="#efe6d4" width="220" height="150"/><g><rect fill="#6a4526" x="12" y="12" width="92" height="96"/><g fill="#efe6d4"><rect x="16" y="16" width="84" height="26"/><rect x="16" y="46" width="84" height="26"/><rect x="16" y="76" width="84" height="28"/></g>
+              <g><rect fill="#c8372d" x="20" y="18" width="8" height="24"/><rect fill="#3f7fae" x="30" y="20" width="7" height="22"/><rect fill="#e9a61c" x="39" y="17" width="9" height="25"/><rect fill="#5a9a6a" x="50" y="21" width="7" height="21"/><rect fill="#8e9aa5" x="59" y="18" width="8" height="24"/><rect fill="#c8372d" x="72" y="20" width="7" height="22"/><rect fill="#3f7fae" x="81" y="17" width="9" height="25"/>
+              <rect fill="#5a9a6a" x="20" y="49" width="9" height="23"/><rect fill="#e9a61c" x="31" y="51" width="7" height="21"/><rect fill="#fbfbf8" stroke="#8e9aa5" x="42" y="48" width="30" height="24"/><rect fill="#c8372d" x="76" y="50" width="8" height="22"/><rect fill="#8e9aa5" x="86" y="48" width="9" height="24"/>
+              <rect fill="#3f7fae" x="22" y="80" width="8" height="24"/><rect fill="#c8372d" x="32" y="82" width="9" height="22"/><rect fill="#e9a61c" x="60" y="80" width="8" height="24"/><rect fill="#5a9a6a" x="70" y="83" width="9" height="21"/></g></g>
+              <svg x="120" y="40" width="72" height="81" viewBox="0 0 64 72" style="--cloth:#3f7fae"><use href="#chr-unko"/></svg>
+              <rect fill="#6a4526" y="112" width="220" height="38"/><rect fill="#8a5a2c" y="112" width="220" height="6"/></svg>
+            <p class="shop-line">『一角アルパカ伝』全三巻、入荷しました。中身は、ほぼ白紙です。</p>
+          </div>
+          <button type="button" class="shutter" aria-expanded="false" aria-label="地下書房 のシャッターを開ける"><span>準備中</span></button>
+        </div>
+      </li>
+      <li class="shop" data-shop="sweets">
+        <p class="shop-sign">甘味　ゆきんこ</p>
+        <div class="shop-front">
+          <div class="shop-inside">
+            <svg viewBox="0 0 220 150" aria-hidden="true"><rect fill="#f6dfe0" width="220" height="150"/><path fill="#e0566b" d="M0 0h220v18q-11 10-22 0t-22 0-22 0-22 0-22 0-22 0-22 0-22 0-22 0-22 0z"/>
+              <svg x="30" y="44" width="80" height="75" viewBox="0 0 64 60" style="--fur:#8d6e57;--cloth:#fbfbf8"><use href="#chr-rabbit"/></svg>
+              <rect fill="#fbfbf8" stroke="#8e9aa5" x="128" y="34" width="76" height="50" rx="3"/><g font-size="12" fill="#18222d" style="font-family:var(--font-body)"><text x="136" y="52" class="only-winter">おしるこ</text><text x="136" y="72" class="only-winter">雪だんご</text><text x="136" y="52" class="only-summer">かき氷</text><text x="136" y="72" class="only-summer">ところてん</text></g>
+              <rect fill="#b9342a" y="112" width="220" height="38"/><rect fill="#d8574c" y="112" width="220" height="6"/>
+              <g><ellipse fill="#18222d" cx="150" cy="110" rx="20" ry="6"/><path fill="#6a3a2a" d="M132 108a18 9 0 0036 0z"/><circle fill="#fbfbf8" cx="144" cy="104" r="5"/><circle fill="#fbfbf8" cx="156" cy="105" r="5"/></g></svg>
+            <p class="shop-line"><span class="only-winter">おしるこ、あります。おもちは、のびます。</span><span class="only-summer">かき氷、あります。地上で食べるより、とけにくいと評判です。</span></p>
+          </div>
+          <button type="button" class="shutter" aria-expanded="false" aria-label="甘味 ゆきんこ のシャッターを開ける"><span>準備中</span></button>
+        </div>
+      </li>
+      <li class="shop" data-shop="game">
+        <p class="shop-sign">ゲームコーナー　ぴこぴこ</p>
+        <div class="shop-front">
+          <div class="shop-inside">
+            <svg viewBox="0 0 220 150" aria-hidden="true"><rect fill="#2a2f45" width="220" height="150"/>
+              <g><rect fill="#f4ead2" x="126" y="14" width="80" height="54" transform="rotate(3 166 41)"/><g fill="#18222d" font-size="15" font-weight="700" style="font-family:var(--font-pixel)" transform="rotate(3 166 41)"><text x="134" y="36">↑↑↓↓</text><text x="134" y="58">←→←→</text></g><path fill="#2a2f45" d="M186 52l24-8v30h-30z"/></g>
+              <g><rect fill="#c8372d" x="22" y="26" width="70" height="100" rx="6"/><rect fill="#18222d" x="30" y="34" width="54" height="40" rx="3"/><g fill="#7ee0a0"><rect x="38" y="42" width="6" height="6"/><rect x="50" y="52" width="6" height="6"/><rect x="62" y="44" width="6" height="6"/><rect x="44" y="62" width="18" height="4"/></g><rect fill="#8e2a22" x="30" y="82" width="54" height="16" rx="2"/><circle fill="#18222d" cx="44" cy="90" r="5"/><circle fill="#e9a61c" cx="64" cy="90" r="4"/><circle fill="#3f7fae" cx="76" cy="90" r="4"/></g>
+              <svg x="104" y="62" width="58" height="65" viewBox="0 0 64 72" style="--cloth:#7ee0a0"><use href="#chr-unko"/></svg>
+              <rect fill="#1c2033" y="124" width="220" height="26"/></svg>
+            <p class="shop-line">むかしのゲーム機があります。有名な裏技は、上、上、下、下、左、右、左、右……あとは、わすれました。</p>
+          </div>
+          <button type="button" class="shutter" aria-expanded="false" aria-label="ゲームコーナー ぴこぴこ のシャッターを開ける"><span>準備中</span></button>
+        </div>
+      </li>
+      <li class="shop" data-shop="info">
+        <p class="shop-sign">総合案内所</p>
+        <div class="shop-front">
+          <div class="shop-inside">
+            <svg viewBox="0 0 220 150" aria-hidden="true"><rect fill="#e3eef3" width="220" height="150"/><circle fill="#14506b" cx="52" cy="46" r="26"/><path stroke="#fbfbf8" stroke-width="7" stroke-linecap="round" d="M52 42v20M52 30v.500"/>
+              <svg x="104" y="26" width="84" height="98" viewBox="0 0 72 84" style="--fur:#b98d62;--cloth:#14506b"><use href="#chr-alpaca"/></svg>
+              <rect fill="#14506b" y="110" width="220" height="40"/><rect fill="#2a7391" y="110" width="220" height="6"/>
+              <g><rect fill="#fbfbf8" x="22" y="92" width="64" height="22" rx="2"/><text x="54" y="108" text-anchor="middle" font-size="11" font-weight="700" fill="#18222d" style="font-family:var(--font-body)">B2：なし</text></g></svg>
+            <p class="shop-line">B2ですか。ございません。エレベーターにも、ボタンはございません。</p>
+          </div>
+          <button type="button" class="shutter" aria-expanded="false" aria-label="総合案内所 のシャッターを開ける"><span>準備中</span></button>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- B1の一番下：看板 -->
+  <div class="deadend" id="deadend" data-guide="deadend">
+    <div class="wrap deadend-in">
+      <p class="deadend-note">これより下層（B2〜）は、未開発です。</p>
+      <div class="sign-wrap">
+        <button type="button" class="sign" id="sign" aria-label="看板：この先、未開発につき立入禁止">
+          <span class="sign-bolt sb1" aria-hidden="true"></span><span class="sign-bolt sb2" aria-hidden="true"></span><span class="sign-bolt sb3" aria-hidden="true"></span><span class="sign-bolt sb4" aria-hidden="true"></span>
+          <span class="sign-eyes" aria-hidden="true"><i></i><i></i></span>
+          <span class="sign-text">この先、未開発につき</span>
+          <strong class="sign-strong">立入禁止</strong>
+          <span class="sign-from">うんこシティ 地下街管理室</span>
+        </button>
+        <p class="sign-bubble" id="sign-bubble" role="status" hidden data-nolang></p>
+      </div>
+      <p class="deadend-small">※ 看板には、さわらないでください。</p>
+
+      <div class="pad" id="pad" hidden data-nolang>
+        <div class="pad-lcd" id="pad-lcd" aria-live="polite">……</div>
+        <div class="pad-body">
+          <div class="dpad" role="group" aria-label="十字キー">
+            <button type="button" class="dkey dk-u" data-k="U" aria-label="上">▲</button>
+            <button type="button" class="dkey dk-l" data-k="L" aria-label="左">◀</button>
+            <span class="dk-c" aria-hidden="true"></span>
+            <button type="button" class="dkey dk-r" data-k="R" aria-label="右">▶</button>
+            <button type="button" class="dkey dk-d" data-k="D" aria-label="下">▼</button>
+          </div>
+          <div class="ab" role="group" aria-label="ボタン">
+            <button type="button" class="abkey ab-b" data-k="B" aria-label="Bボタン">B</button>
+            <button type="button" class="abkey ab-a" data-k="A" aria-label="Aボタン">A</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <svg class="floor-cracks" id="floor-cracks" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
+      <path class="crack c1" d="M480 0l-14 26 22 18-30 30 16 46" fill="none"/>
+      <path class="crack c1" d="M468 26l-60 22-30-10" fill="none"/>
+      <path class="crack c2" d="M520 0l20 34-12 26 40 24-10 36" fill="none"/>
+      <path class="crack c2" d="M540 34l70 10 40 30M458 74l-90 20-40 26M300 60l40 40" fill="none"/>
+      <path class="crack c2" d="M700 20l-30 40 50 30-20 30M200 30l30 30-40 40" fill="none"/>
+    </svg>
+  </div>
+</section>
+
+</main>
+
+<!-- ===== フッター（公式ホームページの底） ===== -->
+<footer class="site-footer" id="footer" data-floor="b1">
+  <div class="wrap footer-in">
+    <div class="footer-brand">
+      <p class="footer-name"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#emblem"/></svg>うんこシティ役所</p>
+      <address>〒000-0000　うんこシティ中央1丁目1番地（ふんばり坂下）<br>開庁時間：平日 8時45分から17時15分まで（雪の日も開いています）</address>
+    </div>
+    <ul class="footer-links">
+      <li><button type="button" data-info="about">このサイトについて</button></li>
+      <li><button type="button" data-info="emblem">市章について</button></li>
+      <li><button type="button" data-info="access">アクセシビリティ</button></li>
+      <li><button type="button" data-info="privacy">個人情報の取り扱い</button></li>
+      <li><button type="button" id="reset-link">訪問の記録を消す</button></li>
+    </ul>
+    <div class="counter-box" data-nolang>
+      <p>あなたは <span class="counter" id="counter">000000</span> 人目の来庁者です。</p>
+      <p class="note" id="kiriban"></p>
+    </div>
+  </div>
+  <p class="copyright">© うんこシティ　｜　このサイトは、架空の自治体「うんこシティ」の公式ホームページです。実在の自治体・団体とは関係ありません。</p>
+  <button type="button" class="footer-hole" id="footer-hole" hidden data-nolang>床に穴があいています（下へ降りる）</button>
+</footer>
+
+<!-- ===== ここから下は、公式ホームページには出てこない ===== -->
+<div class="deep" id="deep" hidden data-nolang>
+  <div class="shaft" id="shaft" aria-hidden="true"><span>B1</span><span>……</span><span>B2</span></div>
+
+  <section class="b2" id="b2" aria-labelledby="b2-title" data-live data-floor="b2" data-guide="b2">
+    <div class="wrap">
+      <p class="deep-tag">ここは、公式ホームページではありません。</p>
+      <h2 class="deep-title" id="b2-title"><span class="deep-floor">B2</span>地下で暮らす人たちの商店街</h2>
+
+      <div class="fallen">
+        <button type="button" class="fallen-sign" id="fallen-sign" aria-label="落ちてきた看板。押すと話します。">
+          <span class="sign-eyes" aria-hidden="true"><i></i><i></i></span>
+          <span class="sign-text">この先、未開発につき</span>
+          <strong class="sign-strong">立入禁止</strong>
+        </button>
+        <p class="deep-say" id="fallen-say" role="status">「……だから、やめろと言った。」</p>
+      </div>
+
+      <div class="lore">
+        <h3 class="deep-h3">地下のあらまし</h3>
+        <ul>
+          <li>われわれの文明は、地上よりずっと昔からある。</li>
+          <li>昔の文明は地下に降り、地上の文明はなくなった。いまの地上の文化は、そのあと新しく進化した種族が育てたものだ。</li>
+          <li>地上の人たちは、地上が一番だと思っている。地下に何かがいることは、知らない。それでいい。</li>
+          <li>われわれに角はない。見た目は地味だ。ぱっと見では、地上の住民と見分けがつかない。</li>
+          <li>ちからは、地上の一角種と同じくらいある。</li>
+          <li>ここでは、無機物も感情を持って暮らしている。無機物がいるのは、地下だけだ。</li>
+        </ul>
+      </div>
+
+      <h3 class="deep-h3">商店街のひとびと</h3>
+      <ul class="objs" id="objs">
+        <li><button type="button" class="obj" data-obj="vending" aria-label="自動販売機のジハン">
+          <svg viewBox="0 0 100 140" aria-hidden="true"><rect fill="#2b7a9a" x="14" y="6" width="72" height="128" rx="6"/><rect fill="#0b1e2b" x="22" y="14" width="56" height="42" rx="3"/><g><rect fill="#f0b429" x="27" y="20" width="9" height="16" rx="2"/><rect fill="#e0566b" x="40" y="20" width="9" height="16" rx="2"/><rect fill="#7ee0a0" x="53" y="20" width="9" height="16" rx="2"/><rect fill="#c9d3da" x="66" y="20" width="9" height="16" rx="2"/><rect fill="#7ee0a0" x="27" y="39" width="9" height="13" rx="2"/><rect fill="#f0b429" x="40" y="39" width="9" height="13" rx="2"/><rect fill="#c9d3da" x="53" y="39" width="9" height="13" rx="2"/><rect fill="#e0566b" x="66" y="39" width="9" height="13" rx="2"/></g>
+            <g class="obj-face"><circle fill="#e8fbff" cx="38" cy="76" r="4.500"/><circle fill="#e8fbff" cx="62" cy="76" r="4.500"/><ellipse fill="#e0566b" opacity=".7" cx="30" cy="85" rx="5" ry="3"/><ellipse fill="#e0566b" opacity=".7" cx="70" cy="85" rx="5" ry="3"/><path d="M44 88q6 3 12 0" stroke="#e8fbff" stroke-width="2.500" fill="none" stroke-linecap="round"/></g>
+            <rect fill="#0b1e2b" x="32" y="104" width="36" height="16" rx="3"/><rect class="can" fill="#f0b429" x="42" y="107" width="16" height="10" rx="3"/></svg>
+          <span class="obj-name">自動販売機の<b>ジハン</b></span><span class="obj-mood">はずかしがり</span></button></li>
+        <li><button type="button" class="obj" data-obj="lamp" aria-label="街灯のアカリ">
+          <svg viewBox="0 0 100 140" aria-hidden="true"><circle class="lamp-glow" cx="50" cy="34" r="34"/><rect fill="#5c6a76" x="46" y="52" width="8" height="78"/><rect fill="#3f4a55" x="34" y="126" width="32" height="8" rx="3"/><path fill="#3f4a55" d="M30 16h40l-6-10H36z"/><rect fill="#fde9a8" x="30" y="16" width="40" height="38" rx="6"/>
+            <g class="obj-face"><path d="M36 26l9 3M64 26l-9 3" stroke="#18222d" stroke-width="2.500" stroke-linecap="round"/><circle fill="#18222d" cx="41" cy="34" r="3"/><circle fill="#18222d" cx="59" cy="34" r="3"/><path d="M43 44q7 5 14 0" stroke="#18222d" stroke-width="2.500" fill="none" stroke-linecap="round"/></g></svg>
+          <span class="obj-name">街灯の<b>アカリ</b></span><span class="obj-mood">ほこらしげ</span></button></li>
+        <li><button type="button" class="obj" data-obj="kettle" aria-label="やかんのピー">
+          <svg viewBox="0 0 100 140" aria-hidden="true"><g class="kettle-steam" fill="none" stroke="#e8fbff" stroke-width="3" stroke-linecap="round"><path d="M84 52q6-8 0-16t0-16"/><path d="M92 60q6-8 0-16"/></g><path d="M30 62c0-22 40-22 40 0" fill="none" stroke="#3f4a55" stroke-width="6" stroke-linecap="round"/><path fill="#c9d3da" d="M70 84l18-22 6 4-16 30z"/><ellipse fill="#c9d3da" cx="50" cy="98" rx="32" ry="30"/><ellipse fill="#9fb0bd" cx="50" cy="70" rx="18" ry="5"/><circle fill="#3f4a55" cx="50" cy="64" r="5"/>
+            <g class="obj-face"><path d="M34 86l10 4M66 86l-10 4" stroke="#18222d" stroke-width="3" stroke-linecap="round"/><circle fill="#18222d" cx="40" cy="96" r="3.200"/><circle fill="#18222d" cx="60" cy="96" r="3.200"/><path d="M43 110q7-5 14 0" stroke="#18222d" stroke-width="2.500" fill="none" stroke-linecap="round"/></g></svg>
+          <span class="obj-name">やかんの<b>ピー</b></span><span class="obj-mood">おこりっぽい</span></button></li>
+        <li><button type="button" class="obj" data-obj="clock" aria-label="時計のコチ">
+          <svg viewBox="0 0 100 140" aria-hidden="true"><rect fill="#5c6a76" x="46" y="84" width="8" height="46"/><rect fill="#3f4a55" x="32" y="126" width="36" height="8" rx="3"/><circle fill="#3f4a55" cx="50" cy="50" r="42"/><circle fill="#f4ead2" cx="50" cy="50" r="35"/><g stroke="#18222d" stroke-width="2.500" stroke-linecap="round"><path d="M50 19v6M50 75v6M19 50h6M75 50h6"/></g>
+            <path id="clock-h" d="M50 50V32" stroke="#18222d" stroke-width="4" stroke-linecap="round"/><path id="clock-m" d="M50 50V24" stroke="#c8372d" stroke-width="2.500" stroke-linecap="round"/><circle fill="#18222d" cx="50" cy="50" r="3"/>
+            <g class="obj-face"><path d="M33 58l8-3M67 58l-8-3" stroke="#18222d" stroke-width="2.200" stroke-linecap="round"/><circle fill="#18222d" cx="39" cy="64" r="2.600"/><circle fill="#18222d" cx="61" cy="64" r="2.600"/><path d="M45 73q5-3 10 0" stroke="#18222d" stroke-width="2.200" fill="none" stroke-linecap="round"/></g></svg>
+          <span class="obj-name">時計の<b>コチ</b></span><span class="obj-mood">しんぱい性</span></button></li>
+        <li><button type="button" class="obj" data-obj="chair" aria-label="いすのスワル">
+          <svg viewBox="0 0 100 140" aria-hidden="true"><g fill="#6a4526"><rect x="22" y="82" width="8" height="52" rx="2"/><rect x="70" y="82" width="8" height="52" rx="2"/></g><rect fill="#8a5a2c" x="22" y="14" width="56" height="62" rx="8"/><rect fill="#a9753f" x="16" y="76" width="68" height="14" rx="5"/>
+            <g class="obj-face"><path d="M34 42h12M54 42h12" stroke="#18222d" stroke-width="3" stroke-linecap="round"/><path d="M36 48q4 3 8 0M56 48q4 3 8 0" stroke="#18222d" stroke-width="1.600" fill="none" opacity=".6"/><path d="M44 60h12" stroke="#18222d" stroke-width="2.500" stroke-linecap="round"/></g></svg>
+          <span class="obj-name">いすの<b>スワル</b></span><span class="obj-mood">つかれぎみ</span></button></li>
+        <li><button type="button" class="obj obj-folk" data-obj="folk" aria-label="地下で暮らす人">
+          <svg viewBox="0 0 100 140" aria-hidden="true"><svg x="4" y="58" width="58" height="54" viewBox="0 0 64 60" style="--fur:#aeb7bf;--cloth:#6b7783"><use href="#chr-rabbit"/></svg><svg x="42" y="34" width="56" height="65" viewBox="0 0 72 84" style="--fur:#b7b0a6;--cloth:#6b7783"><use href="#chr-alpaca"/></svg><svg x="26" y="86" width="42" height="48" viewBox="0 0 64 72" style="--unko:#7a6a5c;--cloth:#6b7783"><use href="#chr-unko"/></svg></svg>
+          <span class="obj-name">地下で暮らす<b>人たち</b></span><span class="obj-mood">見た目は地味</span></button></li>
+      </ul>
+      <p class="deep-say deep-say-wide" id="obj-say" role="status">押すと、話しかけられます。</p>
+    </div>
+  </section>
+
+  <section class="b3" id="b3" aria-labelledby="b3-title" data-live data-floor="b3">
+    <div class="wrap">
+      <h2 class="deep-title" id="b3-title"><span class="deep-floor">B3</span>ここから下は、生活空間</h2>
+      <p class="deep-lead">B3から下では、地下で暮らす人たちが暮らしている。ここから先は、みんなの家だ。静かに見ていけ。</p>
+      <div class="windows" id="b3-windows"></div>
+      <p class="deep-say deep-say-wide" id="win-say" role="status">窓を押すと、暮らしの気配がします。</p>
+
+      <div class="mirror-wrap">
+        <button type="button" class="mirror" id="mirror" aria-label="古い鏡">
+          <svg viewBox="0 0 120 160" aria-hidden="true"><ellipse fill="#8a7a4a" cx="60" cy="74" rx="52" ry="68"/><ellipse fill="#1c2a44" cx="60" cy="74" rx="43" ry="59"/><ellipse fill="#2c4066" cx="60" cy="74" rx="43" ry="59" opacity=".6"/><path fill="#e8fbff" opacity=".12" d="M30 40l22-14-26 70z"/><rect fill="#8a7a4a" x="52" y="140" width="16" height="16" rx="2"/></svg>
+          <span class="mirror-ref" id="mirror-ref" aria-hidden="true"></span>
+        </button>
+        <p class="deep-say" id="mirror-say" role="status">古い鏡がある。</p>
+      </div>
+
+      <div class="ending" id="ending">
+        <p class="ending-main">つづきは、漫画とゲームで。</p>
+        <p class="ending-sub">このことは、地上では、ご内密に。</p>
+        <p class="btn-row">
+          <button type="button" class="btn btn-deep" id="deep-return">地上へ戻る</button>
+          <button type="button" class="btn btn-deep-ghost" id="deep-forget">何も見なかったことにする</button>
+        </p>
+      </div>
+    </div>
+  </section>
+</div>
+
+</div><!-- /#world -->
+
+<!-- ===== 画面に固定の部品 ===== -->
+<div class="dock" data-nolang>
+  <button type="button" class="stampbtn" id="stampbtn" aria-label="スタンプ帳を開く">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-stamp"/></svg>
+    <span class="stampbtn-label">スタンプ帳</span>
+    <span class="stamp-count" id="stamp-count">0</span>
+  </button>
+  <div class="elevator" id="elevator">
+    <div class="elev-panel" id="elev-panel" hidden>
+      <p class="elev-title">エレベーター</p>
+      <button type="button" class="elev-key" data-floor-go="g">地上</button>
+      <button type="button" class="elev-key" data-floor-go="b1">B1</button>
+      <button type="button" class="elev-key is-sealed" data-floor-go="b2" aria-label="B2（ふさがれている）">B2</button>
+      <button type="button" class="elev-key is-sealed" data-floor-go="b3" aria-label="B3（ふさがれている）">B3</button>
+    </div>
+    <button type="button" class="elev-now" id="elev-now" aria-expanded="false" aria-controls="elev-panel" aria-label="エレベーター（階を移動する）"><span class="elev-cap">現在の階</span><span class="elev-floor" id="elev-floor">地上</span></button>
+  </div>
+</div>
+
+<div class="guide" id="guide" data-nolang>
+  <p class="guide-bubble" id="guide-bubble" role="status" hidden></p>
+  <button type="button" class="guide-btn" id="guide-btn" aria-label="案内係に聞く">
+    <svg viewBox="0 0 64 72" aria-hidden="true" style="--cloth:#14506b"><use href="#chr-unko"/></svg>
+    <span class="guide-band" aria-hidden="true">案内</span>
+  </button>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite" data-nolang></div>
+<div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+<div class="fall-overlay" id="fall-overlay" hidden aria-hidden="true">
+  <span class="fall-char" id="fall-char"><svg viewBox="0 0 64 72"><use href="#chr-unko"/></svg></span>
+  <span class="fall-sign">立入禁止</span>
+</div>
+
+<!-- ===== ダイアログ ===== -->
+<dialog class="dlg" id="dlg-stamps" aria-labelledby="dlg-stamps-t" data-nolang>
+  <header class="dlg-head"><h2 id="dlg-stamps-t">うんこシティめぐり　スタンプ帳</h2><button type="button" class="dlg-close" data-close>閉じる</button></header>
+  <div class="dlg-body">
+    <p class="stamp-progress" id="stamp-progress"></p>
+    <ul class="stamp-grid" id="stamp-grid"></ul>
+    <p class="btn-row"><button type="button" class="btn btn-gold" id="cert-btn" disabled>名誉市民証を受け取る</button></p>
+  </div>
+</dialog>
+
+<dialog class="dlg" id="dlg-resident" aria-labelledby="dlg-res-t" data-nolang>
+  <header class="dlg-head"><h2 id="dlg-res-t">住民登録（仮）</h2><button type="button" class="dlg-close" data-close>閉じる</button></header>
+  <div class="dlg-body">
+    <form id="resident-form" class="res-form">
+      <p>うんこシティの住民として、仮の登録ができます。登録すると、住民カード（仮）を発行します。内容は、この端末の中だけに保存されます。</p>
+      <p class="field"><label for="res-name">お名前（12文字まで）</label><input type="text" id="res-name" maxlength="12" autocomplete="off" placeholder="例：もふ山 もふ子"></p>
+      <fieldset class="field">
+        <legend>種族</legend>
+        <label class="radio" for="sp-random"><input type="radio" name="species" value="random" id="sp-random" checked> おまかせ（抽選）</label>
+        <label class="radio" for="sp-unko"><input type="radio" name="species" value="unko" id="sp-unko"> うんこ</label>
+        <label class="radio" for="sp-rabbit"><input type="radio" name="species" value="rabbit" id="sp-rabbit"> ウサギ</label>
+        <label class="radio" for="sp-alpaca"><input type="radio" name="species" value="alpaca" id="sp-alpaca"> アルパカ</label>
+      </fieldset>
+      <p class="btn-row"><button type="submit" class="btn btn-civic">届け出る</button></p>
+    </form>
+    <div class="res-card-wrap" id="res-card-wrap" hidden>
+      <div class="res-card" id="res-card"></div>
+      <p class="btn-row"><button type="button" class="btn btn-ghost" id="res-redo">届出を取り消す</button></p>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="dlg" id="dlg-fortune" aria-labelledby="dlg-fortune-t" data-nolang>
+  <header class="dlg-head"><h2 id="dlg-fortune-t">本日のうん勢</h2><button type="button" class="dlg-close" data-close>閉じる</button></header>
+  <div class="dlg-body" id="fortune-body"></div>
+</dialog>
+
+<dialog class="dlg" id="dlg-info" aria-labelledby="info-title" data-nolang>
+  <header class="dlg-head"><h2 id="info-title"></h2><button type="button" class="dlg-close" data-close>閉じる</button></header>
+  <div class="dlg-body" id="info-body"></div>
+</dialog>
+
+<dialog class="dlg dlg-cert" id="dlg-cert" aria-labelledby="cert-title" data-nolang>
+  <header class="dlg-head"><h2 id="cert-title">名誉市民証</h2><button type="button" class="dlg-close" data-close>閉じる</button></header>
+  <div class="dlg-body" id="cert-body"></div>
+</dialog>
+
+<script src="js/core.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/civic.js"></script>
+<script src="js/town.js"></script>
+<script src="js/play.js"></script>
+<script src="js/underground.js"></script>
+<script src="js/stamps.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
