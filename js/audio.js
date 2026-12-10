@@ -3,26 +3,39 @@
 const MUSIC_VOL = 0.36;
 let ac = null, master = null, musicG = null, sfxG = null, voiceG = null, soundOn = true;
 const SND = {};
-const SND_LIST = [
-  'bgm', 'jingle',
+// いつも使う音。ステージごとの曲やボイスは、そのステージを遊ぶ時に読む
+const COMMON_SND = [
+  'jingle',
   'title', 'melt1', 'melt2', 'melt3', 'march', 'clear', 'boss_in', 'boss_melt', 'bark',
   'v_nice', 'v_sugoi', 'v_saikou', 'v_yabai', 'v_fever', 'v_jackpot', 'v_hyaku', 'v_sen', 'v_perfect', 'v_muteki', 'v_kuro', 'v_again',
   'boss_half', 'boss_atk', 'g1_melt', 'g2_melt', 'g3_melt', 'g4_melt',
   's_coin', 's_sparkle', 's_pop', 's_gate', 's_bad', 's_melt', 's_fever', 's_whoosh', 's_boom', 's_cheer', 's_puppies', 's_stamp', 's_jackpot', 's_kyun',
 ];
+const COMMON_SND_SET = new Set(COMMON_SND);
 const decoder = (() => { try { return new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100); } catch (e) { return null; } })();
-(function loadSounds() {
-  const useFetch = location.protocol !== 'file:' && decoder && window.fetch;
-  for (const n of SND_LIST) {
-    const s = SND[n] = { buf: null, el: null, last: -9 }, url = 'audio/' + n + '.mp3';
-    const viaElement = () => { try { const a = new Audio(url); a.preload = 'auto'; s.el = a; } catch (e) { } };
+const useFetch = location.protocol !== 'file:' && decoder && window.fetch;
+function needSnd(list) {
+  for (const n of list) {
+    if (SND[n]) continue;
+    const s = SND[n] = { buf: null, el: null, last: -9, done: false }, url = 'audio/' + n + '.mp3';
+    const viaElement = () => { if (SND[n] !== s) return; try { const a = new Audio(url); a.preload = 'auto'; s.el = a; } catch (e) { } s.done = true; };
     if (useFetch) {
       fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject())
         .then(b => new Promise((res, rej) => decoder.decodeAudioData(b, res, rej)))
-        .then(d => { s.buf = d; }).catch(viaElement);
+        .then(d => { if (SND[n] === s) { s.buf = d; s.done = true; } }).catch(viaElement);
     } else viaElement();
   }
-})();
+}
+function sndProgress(list) { let d = 0; for (const n of list) { const s = SND[n]; if (s && s.done) d++; } return list.length ? d / list.length : 1; }
+// ほかのステージの曲は大きいので手放す
+function releaseSnd(keep) {
+  for (const n in SND) {
+    if (COMMON_SND_SET.has(n) || keep.has(n)) continue;
+    if (musicName === n) stopMusic(0);
+    delete SND[n];
+  }
+}
+needSnd(COMMON_SND);
 
 function initAudio() {
   if (ac) { if (ac.state === 'suspended' && !paused) ac.resume(); return; }
@@ -170,11 +183,11 @@ function synthBgm(fast) {
 // 毎フレーム呼ぶ：場面に合った曲を流す
 function musicTick() {
   if (!ac || paused) return;
-  const want = (state === 'play' || state === 'finale') ? 'bgm' : state === 'clear' ? 'jingle' : '';
+  const bg = ST.bgm, want = (state === 'play' || state === 'finale') ? bg : state === 'clear' ? 'jingle' : '';
   if (!want) { if (musicName) stopMusic(0.3); return; }
   if (musicName !== want && !startMusic(want)) {
     if (musicName) stopMusic(0.3);
-    if (want === 'bgm') synthBgm(feverT > 0);
+    if (want === bg) synthBgm(feverT > 0);
   }
-  if (musicName === 'bgm') setMusicRate(feverT > 0 ? 1.1 : 1);
+  if (musicName === bg) setMusicRate(feverT > 0 ? 1.1 : 1);
 }

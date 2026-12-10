@@ -174,13 +174,12 @@ const FLAG = (() => {
   return cvs;
 })();
 
-// ───────────── イラスト素材の読み込み ─────────────
+// ───────────── イラスト素材の読み込み（必要なぶんだけ読む） ─────────────
 const ART = {}, WHITE = {}, DOGS = {};
-const ART_LIST = ['sky', 'tree_a', 'tree_b', 'mascot_0', 'mascot_1', 'mascot_2', 'boss_0', 'boss_1', 'boss_2'];
-for (let i = 1; i <= 4; i++) for (let s = 0; s < 3; s++) ART_LIST.push('g' + i + '_' + s);
 const DOG_KINDS = ['leader', 'green', 'blue', 'cream', 'black', 'pup'];
-for (const k of DOG_KINDS) ART_LIST.push('dog_' + k, 'dogx_' + k);
-let artDone = 0;
+// タイトルとステージえらびで使う、いつも持っておく絵
+const COMMON_ART = ['sky', 'tree_a', 'tree_b', 'mascot_0', 'mascot_1', 'mascot_2', 'g1_2', 'g2_2', 'g3_2', 'g4_2', 'thumb_1', 'thumb_2', 'thumb_3', 'thumb_4', 'thumb_5'];
+for (const k of DOG_KINDS) COMMON_ART.push('dog_' + k, 'dogx_' + k);
 const art = n => { const a = ART[n]; return a && a.ok ? a : null; };
 
 // 絵が無くても動くように、豆柴はまずベクター版で埋めておく
@@ -190,7 +189,7 @@ for (const k of DOG_KINDS) {
 }
 function prepArt(n, a) {
   const img = a.img;
-  if (/^(g\d|boss)_/.test(n)) {       // ヒット時に白く光らせるためのシルエット
+  if (/^(?:[gnpcm]\d|boss\d?)_\d$/.test(n)) {   // ヒット時に白く光らせるためのシルエット
     const [cvs, g] = mk(a.w, a.h, 1);
     g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, a.w, a.h);
     WHITE[n] = cvs;
@@ -200,53 +199,50 @@ function prepArt(n, a) {
     const [s1, g1] = mk(w, h, 1); g1.translate(w, 0); g1.scale(-1, 1); g1.drawImage(s0, 0, 0);
     DOGS[key] = { spr: [s0, s1], ar: w / h, oy: 1, vec: false };
   } else { const [, g] = mk(2, 2, 1); g.drawImage(img, 0, 0, 2, 2); }   // デコードを先に済ませる
-  if (n === 'sky') buildBG();
 }
-function loadArt() {
-  for (const n of ART_LIST) {
-    const img = new Image(), a = ART[n] = { img, ok: false, w: 0, h: 0 };
-    img.onload = () => { a.w = img.naturalWidth; a.h = img.naturalHeight; a.ok = true; try { prepArt(n, a); } catch (e) { } artDone++; };
-    img.onerror = () => { artDone++; };
+function needArt(list) {
+  for (const n of list) {
+    if (ART[n]) continue;
+    const img = new Image(), a = ART[n] = { img, ok: false, done: false, w: 0, h: 0 };
+    img.onload = () => { if (ART[n] !== a) return; a.w = img.naturalWidth; a.h = img.naturalHeight; a.ok = true; try { prepArt(n, a); } catch (e) { } a.done = true; };
+    img.onerror = () => { a.done = true; };
     img.src = 'img/' + n + '.webp';
   }
 }
+function artProgress(list) { let d = 0; for (const n of list) { const a = ART[n]; if (a && a.done) d++; } return list.length ? d / list.length : 1; }
+// いま要らないステージの絵を手放す（スマホのメモリ対策）
+function releaseArt(keep) {
+  for (const n in ART) {
+    if (keep.has(n)) continue;
+    const w = WHITE[n]; if (w) { w.width = w.height = 0; delete WHITE[n]; }
+    delete ART[n];
+  }
+}
 
-// ───────────── 背景（空＋草原）を1枚にまとめる ─────────────
-let BGC = null;
-const SKY_H = 300;                    // 空の絵を置く高さ。絵の地平線(60%)が HOR に来る
-function buildBG() {
-  const [cvs, g] = mk(W, H, 2), sky = art('sky');
+// ───────────── 背景（空＋地面）を1枚にまとめる ─────────────
+let BGC = null, bgFor = '';
+function buildBG(th) {
+  const [cvs, g] = mk(W, H, 2), sky = art(th.sky);
   let gr = g.createLinearGradient(0, HOR, 0, H);
-  gr.addColorStop(0, '#c4e89a'); gr.addColorStop(0.35, '#a9dd80'); gr.addColorStop(1, '#8fd272');
+  gr.addColorStop(0, th.ground[0]); gr.addColorStop(0.35, th.ground[1]); gr.addColorStop(1, th.ground[2]);
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  if (sky) {
-    const w = SKY_H * sky.w / sky.h;
-    g.drawImage(sky.img, (W - w) / 2, 0, w, SKY_H);
-    gr = g.createLinearGradient(0, SKY_H - 76, 0, SKY_H);
-    gr.addColorStop(0, 'rgba(182,226,141,0)'); gr.addColorStop(1, 'rgba(182,226,141,1)');
-    g.fillStyle = gr; g.fillRect(0, SKY_H - 76, W, 77);
+  if (sky) {                          // 絵の地平線が HOR に来るように置いて、下は地面の色へぼかす
+    const w = th.skyH * sky.w / sky.h, bot = th.skyY + th.skyH, f = th.fade.join(','), fh = Math.min(76, bot - HOR - 6);
+    g.drawImage(sky.img, (W - w) / 2, th.skyY, w, th.skyH);
+    gr = g.createLinearGradient(0, bot - fh, 0, bot);
+    gr.addColorStop(0, 'rgba(' + f + ',0)'); gr.addColorStop(1, 'rgba(' + f + ',1)');
+    g.fillStyle = gr; g.fillRect(0, bot - fh, W, fh + 1);
+    gr = g.createLinearGradient(0, bot, 0, bot + 90);
+    gr.addColorStop(0, 'rgba(' + f + ',1)'); gr.addColorStop(1, 'rgba(' + f + ',0)');
+    g.fillStyle = gr; g.fillRect(0, bot, W, 90);
   } else {
     gr = g.createLinearGradient(0, 0, 0, HOR + 30);
-    gr.addColorStop(0, '#6fc3ff'); gr.addColorStop(0.6, '#bfe6ff'); gr.addColorStop(1, '#ffe9f3');
+    gr.addColorStop(0, th.skyFb[0]); gr.addColorStop(0.6, th.skyFb[1]); gr.addColorStop(1, th.skyFb[2]);
     g.fillStyle = gr; g.fillRect(0, 0, W, HOR + 18);
-    g.globalAlpha = 0.55; g.lineWidth = 5;
-    RAINBOW_COLS.forEach((col, i) => { g.strokeStyle = col; g.beginPath(); g.arc(330, HOR + 40, 150 - i * 5, Math.PI * 1.05, Math.PI * 1.95); g.stroke(); });
-    g.globalAlpha = 1;
-    g.fillStyle = 'rgba(255,255,255,.92)';
+    g.fillStyle = 'rgba(255,255,255,.9)';
     [[70, 100, 1.1], [385, 112, 0.9], [190, 134, 0.6]].forEach(p => [[0, 0, 22], [22, 4, 17], [-22, 5, 16], [8, -10, 16]].forEach(b => { ell(g, p[0] + b[0] * p[2], p[1] + b[1] * p[2], b[2] * p[2], b[2] * p[2] * 0.75); g.fill(); }));
-    g.fillStyle = '#9fdcc0'; ell(g, 60, HOR + 12, 150, 38); g.fill(); ell(g, 400, HOR + 14, 160, 40); g.fill();
-    g.save(); g.translate(225, HOR - 30);
-    g.fillStyle = 'rgba(255,255,255,.9)'; ell(g, 0, 22, 54, 10); g.fill();
-    g.fillStyle = '#c8b3ee'; g.fillRect(-26, -8, 52, 26);
-    g.fillStyle = '#d9c8f6'; g.fillRect(-34, -18, 13, 36); g.fillRect(21, -18, 13, 36); g.fillRect(-8, -30, 16, 48);
-    g.fillStyle = '#ff8fb8';
-    [[-27.5, -18, 9, 16], [27.5, -18, 9, 16], [0, -30, 11, 20]].forEach(t => { g.beginPath(); g.moveTo(t[0] - t[2], t[1]); g.lineTo(t[0], t[1] - t[3]); g.lineTo(t[0] + t[2], t[1]); g.closePath(); g.fill(); });
-    g.restore();
-    gr = g.createLinearGradient(0, HOR, 0, H);
-    gr.addColorStop(0, '#c4e89a'); gr.addColorStop(1, '#8fd272');
-    g.fillStyle = gr; g.fillRect(0, HOR + 18, W, H - HOR);
   }
-  BGC = cvs;
+  if (BGC) BGC.width = BGC.height = 0;
+  BGC = cvs; bgFor = th.sky + (sky ? '' : '?');
 }
-buildBG();
-loadArt();
+needArt(COMMON_ART);
