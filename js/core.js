@@ -178,7 +178,7 @@ const FLAG = (() => {
 const ART = {}, WHITE = {}, DOGS = {};
 const DOG_KINDS = ['leader', 'green', 'blue', 'cream', 'black', 'pup'];
 // タイトルとステージえらびで使う、いつも持っておく絵
-const COMMON_ART = ['sky', 'tree_a', 'tree_b', 'mascot_0', 'mascot_1', 'mascot_2', 'g1_2', 'g2_2', 'g3_2', 'g4_2', 'thumb_1', 'thumb_2', 'thumb_3', 'thumb_4', 'thumb_5'];
+const COMMON_ART = ['sky', 'tree_a', 'tree_b', 'mascot_0', 'mascot_1', 'mascot_2', 'g1_2', 'g2_2', 'g3_2', 'g4_2', 'thumb_1', 'thumb_2', 'thumb_3', 'thumb_4', 'thumb_5', 'thumb_6', 'thumb_7', 'thumb_8', 'thumb_9', 'thumb_10'];
 for (const k of DOG_KINDS) COMMON_ART.push('dog_' + k, 'dogx_' + k);
 const art = n => { const a = ART[n]; return a && a.ok ? a : null; };
 
@@ -189,7 +189,7 @@ for (const k of DOG_KINDS) {
 }
 function prepArt(n, a) {
   const img = a.img;
-  if (/^(?:[gnpcm]\d|boss\d?)_\d$/.test(n)) {   // ヒット時に白く光らせるためのシルエット
+  if (/^(?:[gnpcmhykwt]\d|boss\d*)_\d$/.test(n)) {   // ヒット時に白く光らせるためのシルエット
     const [cvs, g] = mk(a.w, a.h, 1);
     g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, a.w, a.h);
     WHITE[n] = cvs;

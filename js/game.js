@@ -12,6 +12,7 @@ const FEVER_SEC = 7, COMBO_SEC = 3.6;
 let state = 'boot', paused = false, T = 0, realT = 0, dist = 0, loadT = 0;
 let stageIdx = 0, ST = STAGES[0], B = ST.boss, selT = 0, secretTap = 0;
 let winds = [], beams = [], windDir = 0, gustT = 0, gustDir = 0, gacha = null, tips = {}, unlockedNow = 0, firstClear = false;
+let ices = [], onIce = false, candyN = 0, candyT = 0, selPage = 0;
 let N = 1, shown = 1, nDisp = 1, packX = 0, packTX = 0, packR = 0, blacks = 0, inv = 0, pupOut = 0;
 let ents = [], hearts = [];
 let love = 0, loveShown = 0, coins = 0, bank = 0, emitAcc = 0, countPulse = 0;
@@ -52,14 +53,23 @@ function reset() {
   boss = null; bossGateT = 3; bossAtkT = 2.4; bossChunk = 0; bossAtkN = 0; bossTX = 0; bossStepT = 0; finT = 0; finGo = false;
   clearT = 0; stars = 0; newRec = false; hintT = 4; mileIdx = 0; barkT = 1;
   winds = []; beams = []; windDir = 0; gustT = 0; gacha = null; tips = {}; unlockedNow = 0;
+  ices = []; onIce = false; candyN = 0; candyT = 0;
   for (let i = 0; i < shown; i++) { dogX[i] = slots[i].x; born[i] = -9; }
   LOVE_TOTAL = BOSS_W;
   for (const l of ST.level) {
-    if (l.gate) ents.push({ k: 'gate', d: l.d, L: parseOp(l.gate[0]), R: parseOp(l.gate[1]), done: false, dt: 0, z: 9999 });
-    if (l.en) for (const e of l.en) { LOVE_TOTAL++; ents.push({ k: 'en', d: l.d + e.dz, x: e.x, x0: e.x, mv: e.mv, type: e.type, hp: e.hp, exp: l.exp, love: 0, r: 54, melted: false, mt: 0, hit: 0, touched: false, seen: false, st: 0, pop: 0, dmgAcc: 0, dmgT: 0, crit: false, ph: rnd(0, TAU), z: 9999 }); }
+    if (l.gate) {
+      const g = { k: 'gate', d: l.d, L: parseOp(l.gate[0]), R: parseOp(l.gate[1]), done: false, dt: 0, z: 9999 };
+      if (l.alt) { g.alt = [parseOp(l.alt[0]), parseOp(l.alt[1])]; g.gA = [g.L, g.R]; g.gp = 0; g.gf = 0; g.lock = false; }   // チカチカ入れかわるゲート
+      ents.push(g);
+    }
+    if (l.en) for (const e of l.en) { LOVE_TOTAL++; ents.push({ k: 'en', d: l.d + e.dz, x: e.x, x0: e.x, mv: e.mv, tp: e.tp, tpT: rnd(1.2, 2.4), type: e.type, hp: e.hp, exp: l.exp, love: 0, r: 54, melted: false, mt: 0, hit: 0, touched: false, seen: false, st: 0, pop: 0, dmgAcc: 0, dmgT: 0, crit: false, ph: rnd(0, TAU), z: 9999 }); }
     if (l.item) ents.push({ k: 'item', d: l.d, x: l.x, it: l.item, done: false, z: 9999 });
     if (l.car) for (const x of l.car) ents.push({ k: 'car', d: l.d + CAR_RUN, x, vz: CAR_VZ, on: false, done: false, born: -9, z: 9999 });   // l.d のあたりで群れとすれ違う
     if (l.wind) winds.push({ d0: l.d, d1: l.d + l.len, dir: l.wind, on: false });
+    if (l.wisp) for (const x of l.wisp) ents.push({ k: 'proj', d: l.d, x, x0: x, wob: 76, ws: 1.5, vz: 0, spr: 'wisp', frac: 0.06, done: false, born: -rnd(0, 9), ph: rnd(0, TAU), z: 9999 });   // ゆらゆら ひとだま
+    if (l.candy) for (let i = 0, n = l.candy[2]; i < n; i++) ents.push({ k: 'item', d: l.d + i * 85, x: n > 1 ? lerp(l.candy[0], l.candy[1], i / (n - 1)) : l.candy[0], it: 'candy', ci: i, done: false, z: 9999 });
+    if (l.ice) ices.push({ d0: l.d, d1: l.d + l.ice, on: false });
+    if (l.wave != null) ents.push({ k: 'wave', d: l.d, gap: l.wave, done: false, seen: false, z: 9999 });
   }
 }
 const CAR_ON_Z = 1500, CAR_VZ = 260, CAR_RUN = CAR_ON_Z * CAR_VZ / (SPEED + CAR_VZ);
@@ -71,7 +81,12 @@ function goStage(i) {
   fxReset(); state = 'load'; loadT = 0; paused = false;
 }
 const stageProgress = () => (artProgress(ST.art) + sndProgress(ST.snd)) / 2;
-function toSelect() { fxReset(); state = 'select'; selT = 0; paused = false; feverT = 0; }
+function toSelect() {
+  const at = state === 'title' || state === 'boot' ? Math.min(save.unlocked, STAGES.length) - 1 : unlockedNow ? unlockedNow - 1 : stageIdx;
+  selPage = clamp(Math.floor(at / 5), 0, PAGES - 1);
+  fxReset(); state = 'select'; selT = 0; paused = false; feverT = 0;
+}
+const PAGES = Math.ceil(STAGES.length / 5);
 function start() {
   reset(); buildBG(ST.th); state = 'play'; paused = false;
   if (!sfx('bark', 0.6)) SYN.bark();
@@ -292,6 +307,17 @@ function contact(e) {
 }
 function pickup(e) {
   e.done = true; proj(e.x, e.z); const sx = px, sy = py - 60;
+  if (e.it === 'candy') {              // キャンディ：つづけて拾うと音が高くなる
+    candyN = candyT > 0 ? candyN + 1 : 1; candyT = 1.3;
+    const old = N, add = clamp(Math.round(N * 0.03), 1, 30);
+    setCount(N + add); coins += 2; addFever(0.012);
+    pop('+' + add, sx, sy - 20, CANDY_COLS[e.ci % 4][0], 22, 0.7);
+    burst(sx, sy, 6, [SPARK_Y, SPARK_W], 220, { size: 15, add: true });
+    if (!sfx('s_candy', 0.6, 1 + Math.min(candyN, 12) * 0.05, 0.03)) SYN.item();
+    tip('candy', 'キャンディで なかまが ふえる！', '#ff5f9c');
+    checkMiles(old);
+    return;
+  }
   sfx('s_sparkle', 0.8); SYN.item(); burst(sx, sy, 16, [SPARK_Y, SPARK_W], 300, { size: 20, add: true });
   ring(sx, sy, '#fff', 150, 0.45, 7); flashIt('#fff6c0', 0.3); punch(0.04);
   if (e.it === 'black') {
@@ -347,11 +373,18 @@ function update(dt) {
     if (gustT > 0) { gustT -= wdt; windDir = gustDir; }
     packTX += windDir * 135 * wdt;
   }
+  // つるつる氷（北国）：思ったより ゆっくり曲がる
+  onIce = false;
+  if (state === 'play') for (const z of ices) if (dist >= z.d0 && dist < z.d1) {
+    onIce = true;
+    if (!z.on) { z.on = true; sfx('s_ice', 0.7, 1, 0.5); pop('つるつる こおり！', W / 2, 330, '#3a9ae0', 26, 1.6); tip('ice', 'こおりの上は すべるよ！ はやめに うごこう', '#3a9ae0'); }
+  }
+  if (candyT > 0) candyT -= wdt;
   if (keys.l) packTX -= 430 * dt; if (keys.r) packTX += 430 * dt;
   packR = 13.5 * Math.sqrt(shown);
   const lim = ROAD - 28;
   packTX = clamp(packTX, -lim, lim);
-  packX += (packTX - packX) * Math.min(1, wdt * 20);
+  packX += (packTX - packX) * Math.min(1, wdt * (onIce ? 2.6 : 20));
   for (let i = 0; i < shown; i++) {
     const tx = clamp(packX + slots[i].x, -ROAD + 8, ROAD - 8);
     dogX[i] += (tx - dogX[i]) * Math.min(1, wdt * (16 - Math.min(10, Math.sqrt(i))));
@@ -421,27 +454,66 @@ function update(dt) {
   for (let i = beams.length - 1; i >= 0; i--) {
     const b = beams[i], t0 = b.t; b.t += wdt;
     if (t0 < b.warn && b.t >= b.warn) { sfx('s_beam', 0.75, 1, 0.1); shakeIt(0.25); flashIt('#ffd0f0', 0.25); }
-    if (!b.hit && b.t >= b.warn && b.t < b.warn + b.fire && Math.abs(packX - b.x) < 38 + packHit()) { b.hit = true; hitPack(0.1, 'びりびり！'); }
+    if (!b.hit && b.t >= b.warn && b.t < b.warn + b.fire && Math.abs(packX - b.x) < (b.w || 42) - 4 + packHit()) { b.hit = true; hitPack(0.1, 'びりびり！'); }
     if (b.t > b.warn + b.fire + 0.25) beams.splice(i, 1);
   }
 
   // エンティティ
   for (let i = ents.length - 1; i >= 0; i--) {
     const e = ents[i];
-    if (e.k === 'proj') { e.d -= e.vz * wdt; if (e.wob) e.x = clamp(e.x0 + Math.sin((T - e.born) * 3.4) * e.wob, -170, 170); }
+    if (e.k === 'proj') {
+      e.d -= e.vz * wdt;
+      if (e.home) e.x0 += clamp(packX - e.x0, -1, 1) * e.home * wdt;          // じわっと追いかける
+      if (e.wob) e.x = clamp(e.x0 + Math.sin((T - e.born) * (e.ws || 3.4)) * e.wob, -170, 170); else e.x = e.x0;
+    }
     else if (e.k === 'car') {
       if (!e.on && e.d - dist < CAR_ON_Z) { e.on = true; sfx('s_siren', 0.7, 1, 0.4); tip('car', 'ミニパトだ！ よけて！', '#2f4fb0'); }
       if (e.on) e.d -= e.vz * wdt;
     }
     const z = e.z = e.d - dist;
     if (z > SPAWN_Z) continue;
-    if (e.k === 'gate') { if (!e.done && z <= 0) { e.done = true; e.dt = 0; applyGate(e); } if (e.done && !e.hold) e.dt += wdt; }
+    if (e.k === 'gate') {
+      if (e.alt && !e.done && !e.lock) {            // チカチカゲート：近づくまで中身が入れかわる
+        if (z <= 430) { e.lock = true; e.gf = 1; if (state === 'play') SYN.item(); }
+        else {
+          const ph = Math.floor(T / 0.62) & 1;
+          if (ph !== e.gp) {
+            e.gp = ph; e.gf = 1; e.L = ph ? e.alt[0] : e.gA[0]; e.R = ph ? e.alt[1] : e.gA[1];
+            if (z < 1500 && state === 'play') { sfx('s_glitch', 0.4, 1, 0.25); tip('glitch', 'チカチカゲートは とまってから えらぼう！', '#2a9fd0'); }
+          }
+        }
+      }
+      if (e.gf > 0) e.gf = Math.max(0, e.gf - wdt * 7);
+      if (!e.done && z <= 0) { e.done = true; e.dt = 0; applyGate(e); } if (e.done && !e.hold) e.dt += wdt;
+    }
+    else if (e.k === 'wave') {
+      if (!e.seen && z < 1400) { e.seen = true; if (state === 'play') { sfx('s_wave', 0.7, 1, 0.5); tip('wave', 'なみの すきまを とおりぬけよう！', '#2a9fd0'); } }
+      if (!e.done && z <= 10) {
+        e.done = true;
+        if (state === 'play') {
+          proj(packX, 0);
+          if (Math.abs(packX - e.gap) > WAVE_GAP - 12) { burst(px, py - 30, 14, [SPARK_B, SPARK_W], 300, { size: 18 }); hitPack(0.08, 'ざぶーん！'); }
+          else { pop('すいすい〜！', px, py - 100, '#2a9fd0', 22, 0.8); coins += 5; addFever(0.03); SYN.good(); }
+        }
+      }
+    }
     else if (e.k === 'en') {
       if (!e.seen && z < 1000) {
         e.seen = true; if (e.exp) e.hp = Math.max(20, e.hp * clamp(N / e.exp, 0.3, 1));
         if (!e.boss) { const G = ST.girls[e.type]; proj(e.x, z); pop(G.tsun, px, py - (G.h + 44) * ps, ST.th.dark ? '#c9a8f0' : '#8a6aa8', 12 + 8 * ps, 0.9); }
       }
       if (e.mv && !e.melted) e.x = clamp(e.x0 + Math.sin(T * 1.4 + e.ph) * e.mv, -165, 165);   // 横にうごく子
+      if (e.tp && !e.melted && e.seen && z > 260 && state === 'play') {                        // ドロン！と場所をかえる子
+        e.tpT -= wdt;
+        if (e.tpT <= 0) {
+          e.tpT = 2.3; proj(e.x, z); burst(px, py - 80 * ps, 6, PUFF, 150, { size: 24 + 34 * ps });
+          let nx; do nx = pick([-130, -65, 0, 65, 130]); while (Math.abs(nx - e.x) < 60);
+          e.x = e.x0 = nx; e.pop = 1; proj(nx, z); burst(px, py - 80 * ps, 6, PUFF, 150, { size: 24 + 34 * ps });
+          pop('ドロン！', px, py - 215 * ps, '#b58cff', 12 + 9 * ps, 0.6);
+          if (z < 1300) sfx('s_doron', 0.5, rnd(0.95, 1.1), 0.35);
+          tip('doron', 'ドロン！ でた先を ねらおう', '#8a5ad6');
+        }
+      }
       e.hit = Math.max(0, e.hit - wdt * 5); e.pop = Math.max(0, e.pop - wdt * 4);
       if (e.melted) e.mt += wdt;
       else {
@@ -455,9 +527,9 @@ function update(dt) {
     }
     else if (e.k === 'item') { if (!e.done && z < 40 && z > -60 && Math.abs(e.x - packX) < 50 + packR * 0.8) pickup(e); }
     else if (e.k === 'proj') {
-      if (!e.done && state === 'play' && z < 30 && z > -50 && Math.abs(e.x - packX) < 34 + packHit()) {
+      if (!e.done && state === 'play' && z < 30 && z > -50 && Math.abs(e.x - packX) < (e.r || 34) + packHit()) {
         e.done = true; proj(e.x, z); burst(px, py - 30, 8, SPARK_W, 200, { size: 14 });
-        hitPack(0.08);
+        hitPack(e.frac || 0.08);
       }
     }
     else if (e.k === 'car') {
@@ -519,18 +591,28 @@ function bossAttack() {
   bossAtkT = B.atkT * (hot ? 0.82 : 1);
   if (bossAtkN++ % 3 === 0) voice(B.a + '_atk', 2);
   const zd = dist + BOSS_Z - 30, tx = clamp(packX + rnd(-30, 30), -150, 150);
-  const drop = (x, wob) => ents.push({ k: 'proj', d: dist + BOSS_Z - 30, x, x0: x, wob: wob || 0, vz: 170, spr: wob ? 'plane' : B.proj, done: false, born: T, ph: rnd(0, TAU), z: 9999 });
+  const drop = (x, o) => { const e = { k: 'proj', d: zd, x, x0: x, wob: 0, vz: 170, spr: B.proj, done: false, born: T, ph: rnd(0, TAU), z: 9999 }; if (o) Object.assign(e, o); ents.push(e); };
   if (a === 'drop') drop(tx);
   else if (a === 'drop2') { drop(tx); drop(clamp(tx + (tx > 0 ? -170 : 170), -165, 165)); }
-  else if (a === 'plane') drop(clamp(tx, -110, 110), 58);          // ふらふら飛んでくる
+  else if (a === 'plane') drop(clamp(tx, -110, 110), { wob: 58, spr: 'plane' });   // ふらふら飛んでくる
+  else if (a === 'wisp') drop(clamp(boss.x * 0.7, -140, 140), { spr: 'wisp', home: 75, vz: 70 });   // じわっと追いかける ひとだま
+  else if (a === 'roll') { drop(clamp(tx, -120, 120), { spr: 'donut', r: 54, vz: 110, wob: 26, ws: 2.2, frac: 0.1 }); bossAtkT += 0.3; }   // 大きなドーナツ
+  else if (a === 'wave') {                                         // 大波。群れのいないレーンに すきま
+    const lanes = [-110, 0, 110], here = packX < -55 ? 0 : packX > 55 ? 2 : 1; let g; do g = (Math.random() * 3) | 0; while (g === here);
+    ents.push({ k: 'wave', d: zd + 260, gap: lanes[g], done: false, seen: false, z: 9999 }); bossAtkT += 0.7;
+  } else if (a === 'sweep') {                                      // 道の半分をなぎはらう太いビーム
+    proj(boss.x, BOSS_Z); pop(B.beamName || 'もえもえビーム！', px, py - 330 * ps, '#ff4fb0', 22, 1.2);
+    tip('beam', 'ひかる ところから にげて！', '#2a6fd0');
+    beams.push({ x: packX >= 0 ? 104 : -104, w: 100, t: 0, warn: 1.5, fire: 0.5, hit: false }); bossAtkT += 0.5;
+  }
   else if (a === 'car') {                                          // 群れのいる側のレーンにミニパト
     ents.push({ k: 'car', d: zd, x: packX >= 0 ? 112 : -112, vz: 60, on: true, done: false, born: T, z: 9999 });
     sfx('s_siren', 0.6, 1, 0.4); bossAtkT += 0.4;
   } else if (a === 'gust') {                                       // 突風で流して、流された先におとしもの
-    gustDir = packX > 20 ? -1 : packX < -20 ? 1 : Math.random() < 0.5 ? -1 : 1; gustT = 2.3; windStart(gustDir, 'とっぷう！');
+    gustDir = packX > 20 ? -1 : packX < -20 ? 1 : Math.random() < 0.5 ? -1 : 1; gustT = 2.3; windStart(gustDir, B.gustName || 'とっぷう！');
     after(0.9, () => { if (state === 'play' && boss && !boss.melted) drop(gustDir * 125); });
   } else {                                                         // beam / beam2
-    proj(boss.x, BOSS_Z); pop('もえもえビーム！', px, py - 330 * ps, '#ff4fb0', 22, 1.2);
+    proj(boss.x, BOSS_Z); pop(B.beamName || 'もえもえビーム！', px, py - 330 * ps, '#ff4fb0', 22, 1.2);
     tip('beam', 'ひかる レーンから にげて！', '#e04fb0');
     if (a === 'beam') beams.push({ x: clamp(packX, -140, 140), t: 0, warn: 1.15, fire: 0.42, hit: false });
     else { const lanes = [-115, 0, 115], here = packX < -57 ? 0 : packX > 57 ? 2 : 1; let safe; do safe = (Math.random() * 3) | 0; while (safe === here); lanes.forEach((x, i) => { if (i !== safe) beams.push({ x, t: 0, warn: 1.3, fire: 0.42, hit: false }); }); bossAtkT += 0.5; }
@@ -571,7 +653,7 @@ function drawGirl(e) {
   if (!a) { drawGirlVec(e); if (!m && !e.boss && e.z < 1500) drawGauge(e, -150); return; }
   const base = art(name + '_0') || a, sc = Hh / base.h, w = a.w * sc, h = a.h * sc, ph = T * 3 + e.ph;
   let fl = 0;                        // ボスは足場のぶんだけ上に立つ
-  if (e.boss) { drawStand(B.stand); fl = B.stand === 'podium' ? 31 : B.stand === 'stage' ? 12 : 22 + (m ? 0 : Math.sin(T * 1.7) * 6); }
+  if (e.boss) { drawStand(B.stand); fl = STAND_FL[B.stand] != null ? STAND_FL[B.stand] : 22 + (m ? 0 : Math.sin(T * 1.7) * 6); }
   else if (!m) { c.fillStyle = 'rgba(120,60,100,.2)'; ell(c, 0, 0, w * 0.3, 9); c.fill(); }
   let y = 0, rot = 0, sx = 1, sy = 1, al = 1;
   if (m && e.boss) { y = -fl - Math.abs(Math.sin(e.mt * 5)) * 34; rot = Math.sin(e.mt * 5) * 0.06; }
@@ -624,6 +706,7 @@ function drawGatePanel(o, cx, picked, fade) {
   c.restore();
 }
 function drawItem(e) {
+  if (e.it === 'candy') { drawCandy(e); return; }
   c.fillStyle = 'rgba(120,60,100,.18)'; ell(c, 0, 0, 28, 8); c.fill();
   c.save(); c.translate(0, -60 + Math.sin(T * 4 + e.x) * 6);
   const col = e.it === 'black' ? '#b497ff' : e.it === 'pup' ? '#ffd24d' : '#ff8fc0';
@@ -643,6 +726,7 @@ function drawItem(e) {
 }
 
 // ───────────── 描画 ─────────────
+const ICE_ROAD = ['#8fd6ff', '#aee4ff'];
 const ROAD_RAINBOW = ['#ffd3dc', '#ffe3c4', '#fff6c4', '#d6f3cc', '#cdeaff', '#e4d4ff'];
 const dl = [];
 function drawRoad(fv) {
@@ -654,9 +738,14 @@ function drawRoad(fv) {
     const z0 = Math.max(k * band - dist, -170), z1 = (k + 1) * band - dist;
     proj(ROAD, z1); const x1 = px - W / 2, y1 = py; proj(ROAD, z0); const x0 = px - W / 2, y0 = py;
     if ((k & 1) && y1 > bandY) { c.fillStyle = th.band; c.fillRect(0, y1, W, y0 - y1); }
-    c.fillStyle = fv ? ROAD_RAINBOW[((k % 6) + 6) % 6] : th.road[k & 1];
+    const ic = ices.length && !fv && ices.some(q => (k + 0.5) * band >= q.d0 && (k + 0.5) * band < q.d1);
+    c.fillStyle = fv ? ROAD_RAINBOW[((k % 6) + 6) % 6] : ic ? ICE_ROAD[k & 1] : th.road[k & 1];
     c.beginPath(); c.moveTo(W / 2 - x1, y1); c.lineTo(W / 2 + x1, y1); c.lineTo(W / 2 + x0, y0); c.lineTo(W / 2 - x0, y0); c.closePath(); c.fill();
     if (z1 >= 1500) continue;
+    if (ic) {                         // 氷のてかり
+      c.fillStyle = 'rgba(255,255,255,.55)'; const hx = (hash(k) - 0.5) * 260; c.beginPath();
+      c.moveTo(W / 2 + hx * x1 / ROAD, y1); c.lineTo(W / 2 + (hx + 46) * x1 / ROAD, y1); c.lineTo(W / 2 + (hx + 16) * x0 / ROAD, y0); c.lineTo(W / 2 + (hx - 30) * x0 / ROAD, y0); c.closePath(); c.fill();
+    }
     if (dash) {                       // 車線の破線
       if (!(k & 1)) continue;
       c.fillStyle = th.line; c.beginPath();
@@ -689,12 +778,16 @@ function drawWarn() {                 // 「ここは あぶないよ」の予�
   for (const e of ents) if (e.k === 'car' && e.on && !e.done && e.z > 40 && e.z < SPAWN_Z) {
     c.fillStyle = 'rgba(255,70,100,' + (0.14 + bl * 0.2) + ')'; lane(e.x, 58, -170, e.z); c.fill();
   }
+  for (const e of ents) if (e.k === 'wave' && !e.done && e.z > 0 && e.z < 1500) {     // 波のすきま＝あんぜんな道
+    c.fillStyle = 'rgba(255,240,110,' + (0.2 + bl * 0.16) + ')'; lane(e.gap, WAVE_GAP - 8, -170, e.z); c.fill();
+  }
+  const bc = (B.beamRGB || [255, 90, 200]).join(',');
   for (const b of beams) if (b.t < b.warn) {
-    const k = b.t / b.warn;
-    c.fillStyle = 'rgba(255,90,200,' + (0.2 + bl * 0.2 + k * 0.25) + ')'; lane(b.x, 42, -170, 1500); c.fill();
+    const k = b.t / b.warn, bw = b.w || 42;
+    c.fillStyle = 'rgba(' + bc + ',' + (0.2 + bl * 0.2 + k * 0.25) + ')'; lane(b.x, bw, -170, 1500); c.fill();
     c.strokeStyle = 'rgba(255,255,255,' + (0.5 + bl * 0.5) + ')'; c.lineWidth = 2.5; c.stroke();
     c.fillStyle = 'rgba(255,255,255,' + (0.25 + bl * 0.25) + ')';     // 手前に流れてくるしましま
-    for (let i = 0; i < 7; i++) { const z = 1400 - ((realT * 1500 + i * 220) % 1540); lane(b.x, 42, z, z + 50); c.fill(); }
+    for (let i = 0; i < 7; i++) { const z = 1400 - ((realT * 1500 + i * 220) % 1540); lane(b.x, bw, z, z + 50); c.fill(); }
   }
   c.globalCompositeOperation = 'source-over';
 }
@@ -702,16 +795,18 @@ function drawWarnMarks() {            // 予告の「！」は群れの上に重
   const bl = 0.5 + Math.sin(realT * 22) * 0.5;
   for (const e of ents) if (e.k === 'car' && e.on && !e.done && e.z > 140 && e.z < SPAWN_Z) { proj(e.x, 40); txt(c, '！', px, py - 150 - bl * 8, 40, '#fff', '#e0304f', 8); }
   for (const b of beams) if (b.t < b.warn) { proj(b.x, 40); txt(c, '！', px, py - 150 - bl * 8, 40, '#fff', '#e04fb0', 8); }
+  for (const e of ents) if (e.k === 'wave' && !e.done && e.z > 500 && e.z < 1500) { proj(e.gap, 40); txt(c, '▲', px, py - 132 - bl * 8, 30, '#fff36e', '#e07a00', 6); }
 }
 function drawBeams() {
+  const bc = (B.beamRGB || [255, 90, 200]).join(','), pink = !B.beamRGB;
   for (const b of beams) if (b.t >= b.warn) {
-    const u = (b.t - b.warn) / b.fire, k = u < 1 ? 1 : clamp(1 - (u - 1) * b.fire / 0.25, 0, 1), w = 44 * Math.min(1, u / 0.12) * (0.4 + 0.6 * k), fl = 0.85 + Math.sin(realT * 60) * 0.15;
+    const bw = b.w || 42, u = (b.t - b.warn) / b.fire, k = u < 1 ? 1 : clamp(1 - (u - 1) * b.fire / 0.25, 0, 1), w = (bw + 2) * Math.min(1, u / 0.12) * (0.4 + 0.6 * k), fl = 0.85 + Math.sin(realT * 60) * 0.15;
     c.globalCompositeOperation = 'lighter';
-    c.fillStyle = 'rgba(255,60,190,' + 0.4 * k + ')'; lane(b.x, w * 1.35, -170, 1500); c.fill();
-    c.fillStyle = 'rgba(255,130,225,' + 0.5 * k * fl + ')'; lane(b.x, w * 0.9, -170, 1500); c.fill();
+    c.fillStyle = 'rgba(' + bc + ',' + 0.4 * k + ')'; lane(b.x, w * (bw > 60 ? 1.08 : 1.35), -170, 1500); c.fill();
+    c.fillStyle = 'rgba(' + bc + ',' + 0.5 * k * fl + ')'; lane(b.x, w * 0.9, -170, 1500); c.fill();
     c.fillStyle = 'rgba(255,255,255,' + 0.75 * k * fl + ')'; lane(b.x, w * 0.4, -170, 1500); c.fill();
     c.globalCompositeOperation = 'source-over'; c.globalAlpha = k;
-    for (let i = 0; i < 7; i++) { proj(b.x + Math.sin(i * 2.4 + realT * 9) * 26, 1400 - ((realT * 2600 + i * 230) % 1560)); const sz = 34 * ps; c.drawImage(i % 3 ? HEART_PINK : SPARK_W, px - sz / 2, py - 30 * ps - sz / 2, sz, sz); }
+    for (let i = 0; i < 7; i++) { proj(b.x + Math.sin(i * 2.4 + realT * 9) * (bw - 16), 1400 - ((realT * 2600 + i * 230) % 1560)); const sz = 34 * ps; c.drawImage(i % 3 ? (pink ? HEART_PINK : SPARK_B) : SPARK_W, px - sz / 2, py - 30 * ps - sz / 2, sz, sz); }
     c.globalAlpha = 1;
   }
 }
@@ -722,7 +817,8 @@ function drawAmbient() {
     c.globalCompositeOperation = 'lighter';
     petals.forEach((p, i) => { c.globalAlpha = 0.4 + Math.sin(p.a + i) * 0.3; c.fillStyle = am.cols[i % am.cols.length]; c.fillRect(p.x, p.y, p.s, p.s); });
     c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
-  } else { c.fillStyle = am.col; for (const p of petals) { ell(c, p.x, p.y, p.s, p.s * 0.55, p.a); c.fill(); } }
+  } else if (am.cols) petals.forEach((p, i) => { c.fillStyle = am.cols[i % am.cols.length]; ell(c, p.x, p.y, p.s, p.s * 0.55, p.a); c.fill(); });
+  else { c.fillStyle = am.col; for (const p of petals) { ell(c, p.x, p.y, p.s, p.s * 0.55, p.a); c.fill(); } }
   if (windDir) {                      // 風のすじと矢印
     c.strokeStyle = 'rgba(255,255,255,.62)'; c.lineCap = 'round';
     for (let i = 0; i < 16; i++) {
@@ -814,15 +910,25 @@ function draw() {
       c.save(); c.translate(px, py - hop); c.rotate(Math.sin(T * 9) * 0.16);
       c.drawImage(dg.spr[0], -hg * dg.ar / 2, -hg * dg.oy, hg * dg.ar, hg); c.restore();
     } else if (kind === 0) {
-      proj(o.k === 'gate' ? 0 : o.x, o.z);
+      proj(o.k === 'gate' || o.k === 'wave' ? 0 : o.x, o.z);
       c.save(); c.translate(px, py); c.scale(ps, ps);
       c.globalAlpha = clamp((SPAWN_Z - o.z) / 300, 0, 1);
       if (o.k === 'en') drawGirl(o);
       else if (o.k === 'gate') {
         const f = o.done ? clamp(1 - o.dt / 0.4, 0, 1) : 1;
+        if (o.gf > 0) c.translate(Math.sin(realT * 90) * 9 * o.gf, 0);
         drawGatePanel(o.L, -102, o.picked === 'L', o.picked === 'L' ? f : f * f);
         drawGatePanel(o.R, 102, o.picked === 'R', o.picked === 'R' ? f : f * f);
+        if (o.alt && !o.done) {
+          txt(c, o.lock ? 'ロック！' : 'チカチカ…', 0, -190, 24, o.lock ? '#fff36e' : '#aef4ff', '#1f3a8a', 6);
+          if (o.gf > 0) {                 // 入れかわる瞬間のノイズ
+            c.globalCompositeOperation = 'lighter';
+            for (let i = 0; i < 5; i++) { c.fillStyle = (i & 1 ? 'rgba(255,110,210,' : 'rgba(110,235,255,') + 0.55 * o.gf + ')'; c.fillRect(-196 + hash(i + ((realT * 30) | 0)) * 40, -150 + hash(i * 7 + ((realT * 30) | 0)) * 140, 352, 7); }
+            c.globalCompositeOperation = 'source-over';
+          }
+        }
       } else if (o.k === 'item') drawItem(o);
+      else if (o.k === 'wave') { if (o.z < 0) c.globalAlpha *= clamp(1 + o.z / 110, 0, 1); drawWave(o); }
       else if (o.k === 'car') { const bt = (T - o.born) / 0.3; if (bt < 1) { const q = easeBack(Math.max(0.05, bt)); c.scale(q, q); } drawCar(o); }
       else drawProj(o);
       c.restore(); c.globalAlpha = 1;
@@ -957,6 +1063,7 @@ function drawBossHUD(fv) {
     y = 140;
   }
   if (windDir) { chip(windDir > 0 ? 'かぜ →→' : '←← かぜ', y, '#3a9ae0'); y += 28; }
+  if (onIce) { chip('つるつる！', y, '#4ab6e8'); y += 28; }
   if (inv > 0) { chip('むてき ' + Math.ceil(inv), y, '#ffb02e'); y += 28; }
   if (fv) chip('フィーバー ' + Math.ceil(feverT), y, '#ff5f9c');
 }
@@ -996,13 +1103,20 @@ function drawSelect() {
   pinkBG();
   for (let i = 0; i < 9; i++) { const s = 30 + hash(i) * 40, y = ((hash(i + 20) * 900 - realT * (14 + hash(i + 3) * 16)) % 900 + 900) % 900 - 50; c.globalAlpha = 0.22; c.drawImage(HEART_PINK, hash(i + 9) * W - s / 2, y, s, s); }
   c.globalAlpha = 1;
-  c.save(); c.translate(W / 2 - 20, 50); gradText('ステージをえらんでね', 27, '#ff9ec9', '#ff4f93', '#e0407f', false); c.restore();
+  c.save(); c.translate(W / 2 - 20, 40); gradText('ステージをえらんでね', 27, '#ff9ec9', '#ff4f93', '#e0407f', false); c.restore();
   roundBtn(416, soundOn ? '♪' : '×');
-  let total = 0;
-  for (let i = 0; i < STAGES.length; i++) {
-    const st = STAGES[i], y = 92 + i * 120, open = i < save.unlocked, rec = save.st[st.id], isNew = open && !rec;
-    if (rec) total += rec.s;
-    const u = easeOut(clamp((selT - i * 0.07) / 0.32, 0, 1)), sc = isNew ? 1 + Math.sin(realT * 5) * 0.012 : 1;
+  let total = 0; const wst = [];
+  for (let i = 0; i < STAGES.length; i++) { const r = save.st[STAGES[i].id], n = r ? r.s : 0; total += n; wst[(i / 5) | 0] = (wst[(i / 5) | 0] || 0) + n; }
+  for (let p = 0; p < PAGES; p++) {     // ワールドのタブ
+    const on = p === selPage, x = 20 + p * 210, hot = !on && save.unlocked > p * 5 && !save.st[STAGES[p * 5].id];
+    c.fillStyle = on ? '#ff5f9c' : 'rgba(255,255,255,.8)'; c.strokeStyle = hot ? '#ffcf3e' : '#fff'; c.lineWidth = hot ? 4 : 3; rr(c, x, 72, 200, 34, 17); c.fill(); c.stroke();
+    txt(c, 'ワールド' + (p + 1), x + 70, 90, 18, on ? '#fff' : '#b05ad6', null, 0);
+    txt(c, '★' + (wst[p] || 0) + '/' + Math.min(5, STAGES.length - p * 5) * 3, x + 158, 90, 14, on ? '#fff6a8' : '#e09a12', null, 0);
+  }
+  for (let j = 0; j < 5; j++) {
+    const i = selPage * 5 + j; if (i >= STAGES.length) break;
+    const st = STAGES[i], y = 118 + j * 116, open = i < save.unlocked, rec = save.st[st.id], isNew = open && !rec;
+    const u = easeOut(clamp((selT - j * 0.07) / 0.32, 0, 1)), sc = isNew ? 1 + Math.sin(realT * 5) * 0.012 : 1;
     c.save(); c.translate(W / 2 + (1 - u) * W, y + 52); c.scale(sc, sc); c.translate(-W / 2, -y - 52);
     stageCard(i, y);
     if (open) for (let j = 0; j < 3; j++) { c.fillStyle = rec && j < rec.s ? '#ffcf3e' : '#e6d6e0'; c.strokeStyle = rec && j < rec.s ? '#e09a12' : '#cbb8c6'; c.lineWidth = 2; c.lineJoin = 'round'; star(c, 52 + j * 27, y + 83, 11.5); c.fill(); c.stroke(); }
@@ -1154,9 +1268,10 @@ cv.addEventListener('pointerdown', ev => {
   if (paused) { setPause(false); if (x > 115 && x < 335 && y > 470 && y < 530) toSelect(); return; }
   if (state === 'title') { toSelect(); SYN.good(); return; }
   if (state === 'select') {
-    if (y < 80 && x < 380) { if (++secretTap >= 7) { secretTap = 0; save.unlocked = STAGES.length; persist(); SYN.item(); } return; }   // ひみつ：見出しを7回タップで全ステージかいほう
-    const i = Math.floor((y - 86) / 120);
-    if (i >= 0 && i < STAGES.length && y - 86 - i * 120 < 116 && selT > 0.3) { if (i < save.unlocked) { SYN.good(); goStage(i); } else SYN.bad(); }
+    if (y < 66 && x < 380) { if (++secretTap >= 7) { secretTap = 0; save.unlocked = STAGES.length; persist(); SYN.item(); } return; }   // ひみつ：見出しを7回タップで全ステージかいほう
+    if (y >= 68 && y < 110) { setPage(x < W / 2 ? 0 : 1); return; }
+    const j = Math.floor((y - 112) / 116), i = selPage * 5 + j;
+    if (j >= 0 && j < 5 && i < STAGES.length && y - 112 - j * 116 < 112 && selT > 0.3) { if (i < save.unlocked) { SYN.good(); goStage(i); } else SYN.bad(); }
     return;
   }
   if (state === 'clear') { clearTap(x, y); return; }
@@ -1165,10 +1280,11 @@ cv.addEventListener('pointerdown', ev => {
 });
 cv.addEventListener('pointermove', ev => { if (!dragging) return; const [x] = pos(ev); packTX += (x - lastX) * 1.2; lastX = x; });
 const pointerUp = () => { dragging = false; };
+function setPage(p) { p = clamp(p, 0, PAGES - 1); if (p === selPage) return; selPage = p; selT = 0; SYN.tick(4); }
 cv.addEventListener('pointerup', pointerUp); cv.addEventListener('pointercancel', pointerUp);
 addEventListener('keydown', ev => {
-  if (ev.key === 'ArrowLeft' || ev.key === 'a') keys.l = true;
-  else if (ev.key === 'ArrowRight' || ev.key === 'd') keys.r = true;
+  if (ev.key === 'ArrowLeft' || ev.key === 'a') { keys.l = true; if (state === 'select') setPage(selPage - 1); }
+  else if (ev.key === 'ArrowRight' || ev.key === 'd') { keys.r = true; if (state === 'select') setPage(selPage + 1); }
   else if (ev.key === ' ' || ev.key === 'Enter') {
     initAudio(); ev.preventDefault();
     if (state === 'title') toSelect();
@@ -1176,7 +1292,7 @@ addEventListener('keydown', ev => {
     else if (state === 'clear' && clearT > 3) { if (STAGES[stageIdx + 1]) goStage(stageIdx + 1); else toSelect(); }
     else if (state === 'play') setPause(!paused);
   }
-  else if (state === 'select' && ev.key >= '1' && ev.key <= '5' && +ev.key <= save.unlocked) { initAudio(); goStage(+ev.key - 1); }
+  else if (state === 'select' && /^[0-9]$/.test(ev.key)) { const i = ev.key === '0' ? 9 : +ev.key - 1; if (i < STAGES.length && i < save.unlocked) { initAudio(); goStage(i); } }
   else if (ev.key === 'r' && state === 'clear' && clearT > 3) start();
   else if (ev.key === 'Escape' && (state === 'play' || state === 'clear')) { setPause(false); toSelect(); }
 });
@@ -1199,8 +1315,8 @@ requestAnimationFrame(frame);
 
 // テスト用フック
 window.__game = {
-  get s() { return { state, stage: ST.id, unlocked: save.unlocked, N, dist, love, total: LOVE_TOTAL, stars, rank, packX, packR, combo, maxCombo, coins, fever, feverT, Q, windDir, beams, gacha: !!gacha, cutin: !!cutin, boss: boss && { arrived: boss.arrived, love: boss.love, hp: boss.hp, x: boss.x }, ents, bossD: ST.bossD }; },
+  get s() { return { state, stage: ST.id, unlocked: save.unlocked, N, dist, love, total: LOVE_TOTAL, stars, rank, packX, packR, combo, maxCombo, coins, fever, feverT, Q, windDir, beams, gacha: !!gacha, cutin: !!cutin, boss: boss && { arrived: boss.arrived, love: boss.love, hp: boss.hp, x: boss.x }, ents, bossD: ST.bossD, onIce, selPage }; },
   steer(x) { packTX = x; }, step(dt) { update(dt); }, draw,
   lock() { lockQ = true; Q = 1; }, manual(v) { manual = v; }, art() { return Object.keys(ART).length; }, snd() { return Object.keys(SND).length; },
-  go(i) { goStage(i); }, select() { toSelect(); }, progress: () => stageProgress(), clearTap,
+  go(i) { goStage(i); }, page(p) { setPage(p); }, select() { toSelect(); }, progress: () => stageProgress(), clearTap,
 };
