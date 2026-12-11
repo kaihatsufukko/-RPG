@@ -801,3 +801,14 @@ const STAGES = [
     ],
   },
 ];
+
+// ───────────── むずかしさ ─────────────
+// hp:相手の体力（ステージの前半は手かげんして、だんだんこの倍率に近づく） / floor:群れが小さい時の手かげんの下限 / bhp:ボスの体力 / atk:ボスのこうげき間隔 / dmg:あぶないものに当たった時にへる割合
+// cap:女の子にぶつかった時にへる上限 / sway:相手が横にうごく幅 / swSp:そのはやさ / spd:進むはやさ
+// fail:なかまが0匹で失敗 / lim:ボス戦の制限時間 [倍率, たす秒] / coin:もらえるコインの倍率
+const DIFFS = [
+  { name: 'イージー', sub: 'のんびり あそべる。しっぱいなし！', col: ['#9fe6bf', '#3fbf86', '#1f8a5a'], hp: 1, floor: 0.3, bhp: 1, atk: 1, dmg: 1, cap: 0.1, sway: 0, swSp: 1, spd: 1, fail: false, lim: null, coin: 1 },
+  { name: 'ノーマル', sub: 'あいてが ちょっと てごわい', col: ['#a8d6ff', '#4d9cf0', '#2a5fc0'], hp: 1.35, floor: 0.35, bhp: 1.4, atk: 0.85, dmg: 1.5, cap: 0.15, sway: 15, swSp: 1.15, spd: 1.05, fail: true, lim: [1.6, 22], coin: 1.5 },
+  { name: 'ハード', sub: 'よけないと どんどん へっちゃう', col: ['#ffc48a', '#ff8a3d', '#c0501a'], hp: 1.8, floor: 0.45, bhp: 1.9, atk: 0.72, dmg: 2, cap: 0.25, sway: 30, swSp: 1.3, spd: 1.1, fail: true, lim: [1.4, 16], coin: 2 },
+  { name: 'ベリーハード', sub: 'メロメロマスターへの みち', col: ['#e6a8ff', '#b05ad6', '#6a2a9a'], hp: 2.4, floor: 0.6, bhp: 2.5, atk: 0.6, dmg: 2.5, cap: 0.4, sway: 45, swSp: 1.5, spd: 1.18, fail: true, lim: [1.25, 12], coin: 3 },
+];

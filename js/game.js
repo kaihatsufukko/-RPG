@@ -21,21 +21,30 @@ let fever = 0, feverT = 0, feverN = 0;
 let boss = null, bossGateT = 0, bossAtkT = 0, bossChunk = 0, bossAtkN = 0, bossTX = 0, bossStepT = 0, finT = 0, finGo = false;
 let clearT = 0, stars = 0, rank = 'C', newRec = false, tickT = 0;
 let hintT = 0, mileIdx = 0, barkT = 1, lockQ = false, manual = false;
-// セーブ：コイン・どこまで進んだか・ステージごとのベスト {s:星, r:ランク, n:頭数, c:コンボ}
-let save = { coins: 0, unlocked: 1, st: {} };
+// セーブ：コイン・むずかしさごとに「どこまで進んだか u」と「ステージごとのベスト st {s:星, r:ランク, n:頭数, c:コンボ}」
+// save.unlocked / save.st は、いま選んでいる むずかしさ のぶんを指す
+const save = {
+  coins: 0, diff: 0, dmax: 0, d: DIFFS.map(() => ({ u: 1, st: {} })),
+  get unlocked() { return this.d[this.diff].u; }, set unlocked(v) { this.d[this.diff].u = v; },
+  get st() { return this.d[this.diff].st; }, set st(v) { this.d[this.diff].st = v; },
+};
+function unlockAll() { save.dmax = DIFFS.length - 1; for (const r of save.d) r.u = STAGES.length; }
 try {
   const s = JSON.parse(localStorage.getItem('mameshiba_meromero') || 'null');
   if (s) {
     save.coins = s.coins || 0; save.unlocked = clamp(s.unlocked || 1, 1, STAGES.length); save.st = s.st || {};
     if (!s.st && s.best > 0) { save.st[1] = { s: s.best, r: s.bestRank || 'C', n: s.bestN || 0, c: s.bestCombo || 0 }; save.unlocked = 2; }   // 1面だけだった頃の記録
+    if (Array.isArray(s.hd)) s.hd.forEach((r, i) => { if (r && save.d[i + 1]) save.d[i + 1] = { u: clamp(r.u || 1, 1, STAGES.length), st: r.st || {} }; });   // ノーマル以上の記録
+    save.dmax = clamp(s.dmax || 0, 0, DIFFS.length - 1); save.diff = clamp(s.diff || 0, 0, save.dmax);
   }
-  if (/[?&]all\b/.test(location.search)) save.unlocked = STAGES.length;
+  if (/[?&]all\b/.test(location.search)) unlockAll();
 } catch (e) { }
+let DF = DIFFS[save.diff], failT = 0, failWhy = '', diffNew = 0, diffNewAt = 0, allDone = false;
 // わんこレベル：ためたコインに応じて、スタート時の仲間が増える（最大 +9匹）
 const lvNeed = L => 600 * L * (L + 1) / 2;
 function levelOf(t) { let L = 0; while (L < 9 && t >= lvNeed(L + 1)) L++; return L; }
 let lvCoins = 0, lvShown = 0;
-function persist() { try { localStorage.setItem('mameshiba_meromero', JSON.stringify(save)); } catch (e) { } }
+function persist() { try { localStorage.setItem('mameshiba_meromero', JSON.stringify({ coins: save.coins, unlocked: save.d[0].u, st: save.d[0].st, diff: save.diff, dmax: save.dmax, hd: save.d.slice(1) })); } catch (e) { } }
 
 const petals = [];
 for (let i = 0; i < 26; i++) petals.push({ x: rnd(0, W), y: rnd(0, H), v: rnd(25, 60), a: rnd(0, TAU), s: rnd(3, 6), w: rnd(1, 3) });
@@ -53,7 +62,7 @@ function reset() {
   boss = null; bossGateT = 3; bossAtkT = 2.4; bossChunk = 0; bossAtkN = 0; bossTX = 0; bossStepT = 0; finT = 0; finGo = false;
   clearT = 0; stars = 0; newRec = false; hintT = 4; mileIdx = 0; barkT = 1;
   winds = []; beams = []; windDir = 0; gustT = 0; gacha = null; tips = {}; unlockedNow = 0;
-  ices = []; onIce = false; candyN = 0; candyT = 0;
+  ices = []; onIce = false; candyN = 0; candyT = 0; diffNew = 0; failT = 0; allDone = false;
   for (let i = 0; i < shown; i++) { dogX[i] = slots[i].x; born[i] = -9; }
   LOVE_TOTAL = BOSS_W;
   for (const l of ST.level) {
@@ -62,7 +71,7 @@ function reset() {
       if (l.alt) { g.alt = [parseOp(l.alt[0]), parseOp(l.alt[1])]; g.gA = [g.L, g.R]; g.gp = 0; g.gf = 0; g.lock = false; }   // チカチカ入れかわるゲート
       ents.push(g);
     }
-    if (l.en) for (const e of l.en) { LOVE_TOTAL++; ents.push({ k: 'en', d: l.d + e.dz, x: e.x, x0: e.x, mv: e.mv, tp: e.tp, tpT: rnd(1.2, 2.4), type: e.type, hp: e.hp, exp: l.exp, love: 0, r: 54, melted: false, mt: 0, hit: 0, touched: false, seen: false, st: 0, pop: 0, dmgAcc: 0, dmgT: 0, crit: false, ph: rnd(0, TAU), z: 9999 }); }
+    if (l.en) for (const e of l.en) { LOVE_TOTAL++; ents.push({ k: 'en', d: l.d + e.dz, x: e.x, x0: e.x, mv: Math.max(e.mv, DF.sway), tp: e.tp, tpT: rnd(1.2, 2.4), type: e.type, hp: e.hp * (1 + (DF.hp - 1) * clamp((l.d - 1500) / 6000, 0, 1)), exp: l.exp, love: 0, r: 54, melted: false, mt: 0, hit: 0, touched: false, seen: false, st: 0, pop: 0, dmgAcc: 0, dmgT: 0, crit: false, ph: rnd(0, TAU), z: 9999 }); }
     if (l.item) ents.push({ k: 'item', d: l.d, x: l.x, it: l.item, done: false, z: 9999 });
     if (l.car) for (const x of l.car) ents.push({ k: 'car', d: l.d + CAR_RUN, x, vz: CAR_VZ, on: false, done: false, born: -9, z: 9999 });   // l.d のあたりで群れとすれ違う
     if (l.wind) winds.push({ d0: l.d, d1: l.d + l.len, dir: l.wind, on: false });
@@ -75,24 +84,34 @@ function reset() {
 const CAR_ON_Z = 1500, CAR_VZ = 260, CAR_RUN = CAR_ON_Z * CAR_VZ / (SPEED + CAR_VZ);
 // ステージを切り替えて読み込み画面へ。ほかのステージの素材は手放す
 function goStage(i) {
-  stageIdx = i; ST = STAGES[i]; B = ST.boss;
+  stageIdx = i; ST = STAGES[i]; B = ST.boss; DF = DIFFS[save.diff];
   releaseArt(new Set(COMMON_ART.concat(ST.art))); releaseSnd(new Set(ST.snd));
   needArt(ST.art); needSnd(ST.snd);
   fxReset(); state = 'load'; loadT = 0; paused = false;
 }
 const stageProgress = () => (artProgress(ST.art) + sndProgress(ST.snd)) / 2;
 function toSelect() {
-  const at = state === 'title' || state === 'boot' ? Math.min(save.unlocked, STAGES.length) - 1 : unlockedNow ? unlockedNow - 1 : stageIdx;
+  const at = state === 'title' || state === 'boot' || state === 'diff' ? Math.min(save.unlocked, STAGES.length) - 1 : unlockedNow ? unlockedNow - 1 : stageIdx;
   selPage = clamp(Math.floor(at / 5), 0, PAGES - 1);
   fxReset(); state = 'select'; selT = 0; paused = false; feverT = 0;
 }
 const PAGES = Math.ceil(STAGES.length / 5);
+function toDiff() { fxReset(); state = 'diff'; selT = 0; paused = false; feverT = 0; }
+// しっぱい（ノーマル以上）：なかまが0匹 / ボス戦の時間ぎれ。コインは半分もらえる
+function failStage(why) {
+  if (state !== 'play') return;
+  state = 'fail'; failT = 0; failWhy = why; paused = false;
+  hearts.length = 0; beams.length = 0; gustT = 0; feverT = 0; fever = 0; combo = 0; comboT = 0; inv = 0; gacha = null;
+  coins = Math.floor(coins / 2); save.coins = bank + coins; coinDisp = coins; coinsFx.length = 0; persist();
+  shakeIt(0.5); flashIt('#cdbcf5', 0.5); SYN.bad();
+  after(1.2, () => { if (state === 'fail') voice('v_again', 3); });
+}
 function start() {
   reset(); buildBG(ST.th); state = 'play'; paused = false;
   if (!sfx('bark', 0.6)) SYN.bark();
   voice(ST.intro, 5); flashIt('#fff', 0.5); punch(0.06);
   confetti(W / 2, 360, 50, 520);
-  slam('スタート！', { size: 56, y: 300, dur: 1.3, colA: '#ffffff', colB: '#ffc2dc', stroke: '#e0407f', shake: 0.1, sub: 'ステージ' + ST.id + '  ' + ST.name });
+  slam('スタート！', { size: 56, y: 300, dur: 1.3, colA: '#ffffff', colB: '#ffc2dc', stroke: '#e0407f', shake: 0.1, sub: 'ステージ' + ST.id + '  ' + ST.name + (save.diff ? '  ・' + DF.name : '') });
 }
 function tip(k, text, col) { if (tips[k]) return; tips[k] = 1; pop(text, W / 2, 500, col || '#ff7a1a', 22, 2.2); }
 // 群れの当たり判定の広がり。大群でもよけられるように上限つき
@@ -100,7 +119,8 @@ const packHit = () => Math.min(packR, 80) * 0.6;
 function hitPack(frac, word) {
   proj(packX, 0);
   if (inv > 0) { pop('へっちゃら！', px, py - 80, '#ffb02e', 24); return; }
-  if (N > 1) { const d = setCount(N - Math.max(1, Math.ceil(N * frac))); pop(d + '匹…', px, py - 90, '#7c6a9c', 26); shakeIt(0.3); if (!sfx('s_bad', 0.6)) SYN.bad(); }
+  frac = Math.min(0.6, frac * DF.dmg);
+  if (N > 1 || DF.fail) { const d = setCount(N - Math.max(1, Math.ceil(N * frac))); pop(d + '匹…', px, py - 90, '#7c6a9c', 26); shakeIt(0.3); if (!sfx('s_bad', 0.6)) SYN.bad(); }
   else { pop(word || 'ぷんぷん！', px, py - 80, '#7c6a9c', 22); shakeIt(0.2); SYN.bad(); }
 }
 function windStart(dir, word) {
@@ -110,7 +130,7 @@ function windStart(dir, word) {
 }
 
 function setCount(n) {
-  n = clamp(Math.round(n), 1, MAX_COUNT);
+  n = clamp(Math.round(n), DF.fail && state === 'play' ? 0 : 1, MAX_COUNT);
   const old = shown, diff = n - N;
   N = n; shown = Math.min(N, MAX_SHOWN);
   for (let i = old; i < shown; i++) { dogX[i] = packX + slots[i].x * 0.3; born[i] = T + (i - old) * 0.01; }
@@ -123,6 +143,7 @@ function setCount(n) {
     }
   }
   countPulse = 1;
+  if (N === 0) failStage('zero');
   return diff;
 }
 function checkMiles(old) {
@@ -274,6 +295,7 @@ function toClear() {
   rank = score >= 0.88 ? 'S' : score >= 0.68 ? 'A' : score >= 0.45 ? 'B' : 'C';
   const rec = save.st[ST.id] || (save.st[ST.id] = { s: 0, r: '', n: 0, c: 0 });
   firstClear = !rec.s; newRec = rec.n > 0 && (N > rec.n || maxCombo > rec.c);
+  coins = Math.round(coins * DF.coin);                 // むずかしいほど コインが多い
   save.coins = bank + coins; coinDisp = coins; coinsFx.length = 0; lvCoins = bank; lvShown = levelOf(bank);
   if (stars > rec.s) rec.s = stars;
   if (N > rec.n) rec.n = N;
@@ -284,7 +306,7 @@ function toClear() {
   if (nx) {
     if (save.unlocked < nx.id) { save.unlocked = nx.id; unlockedNow = nx.id; }
     needArt(nx.art); needSnd(nx.snd);            // つぎのステージを先に読んでおく
-  }
+  } else if (save.diff === save.dmax && save.dmax < DIFFS.length - 1) { save.dmax++; diffNew = save.dmax; }   // さいごの面をクリア → つぎの むずかしさ がひらく
   persist();
   voice('clear', 5);
   for (let i = 0; i < stars; i++) after(0.55 + i * 0.38, () => { if (!sfx('s_stamp', 0.9)) SYN.star(i); shakeIt(0.28); const x = W / 2 + (i - 1) * 88, y = 240 - (i === 1 ? 12 : 0); ring(x, y, '#ffe36e', 90, 0.4, 6); burst(x, y, 12, [SPARK_Y, STAR5], 330, { size: 20, add: false }); });
@@ -292,6 +314,9 @@ function toClear() {
   if (stars === 3) after(2.6, () => voice('v_perfect', 5));
   if (unlockedNow) after(4.3, () => { if (state !== 'clear') return; pop('ステージ' + unlockedNow + ' かいほう！', W / 2, 640, '#ff7a1a', 30, 2.4); sfx('s_gate', 0.8); SYN.good(); confetti(W / 2, 600, 50, 480); });
   if (!nx) after(stars === 3 ? 4.6 : 2.8, () => { if (state !== 'clear') return; voice('v_allclear', 5); slam('ぜんぶクリア！', { rainbow: true, size: 46, y: 96, dur: 2.6, shake: 0.4 }); for (let i = 0; i < 6; i++) after(i * 0.2, () => firework(rnd(40, W - 40), rnd(120, 520), true)); });
+  diffNewAt = stars === 3 ? 5.8 : 4;
+  allDone = !nx && save.diff === DIFFS.length - 1;      // いちばん むずかしいモードの さいごの面
+  if (diffNew || allDone) after(diffNewAt, () => { if (state !== 'clear') return; sfx('s_gate', 0.8); SYN.good(); confetti(W / 2, 600, 60, 480); ring(W / 2, 614, '#fff', 200, 0.5, 8); });
   else after(8, () => { if (state === 'clear') voice('v_again', 2); });
 }
 function contact(e) {
@@ -299,8 +324,8 @@ function contact(e) {
   if (inv > 0) { melt(e); return; }
   proj(packX, 0);
   combo = 0; comboT = 0;
-  if (N <= 1) { pop('ドンッ', px, py - 90, '#7c6a9c', 22); shakeIt(0.2); SYN.bad(); return; }
-  const lost = clamp(Math.ceil((e.hp - e.love) / 25), 1, Math.max(1, Math.ceil(N * 0.1)));
+  if (N <= 1 && !DF.fail) { pop('ドンッ', px, py - 90, '#7c6a9c', 22); shakeIt(0.2); SYN.bad(); return; }
+  const lost = clamp(Math.ceil((e.hp - e.love) / 25), 1, Math.max(1, Math.ceil(N * DF.cap)));
   const d = setCount(N - lost);
   pop(d + '匹…', px, py - 110, '#7c6a9c', 28); shakeIt(0.3);
   if (!sfx('s_bad', 0.6)) SYN.bad();
@@ -355,8 +380,9 @@ function update(dt) {
     }
     return;
   }
-  if (state === 'select') { selT += dt; return; }
+  if (state === 'select' || state === 'diff') { selT += dt; return; }
   if (state === 'load') { loadT += dt; if ((loadT > 1.5 && stageProgress() >= 1) || loadT > 15) start(); return; }
+  if (state === 'fail') { failT += dt; return; }
   if (gacha) gacha.t += dt;
   if (bgFor !== ST.th.sky && art(ST.th.sky)) buildBG(ST.th);   // 空の絵があとから届いた時
 
@@ -412,7 +438,7 @@ function update(dt) {
     }
   }
   const fv = feverT > 0;
-  dist += SPEED * (fv ? 1.15 : 1) * wdt;
+  dist += SPEED * DF.spd * (fv ? 1.15 : 1) * wdt;
   if (hintT > 0) hintT -= dt;
   if (inv > 0) { inv -= wdt; if (inv <= 2) pupOut += wdt; if (inv <= 0) { inv = 0; proj(packX, -120); pop('またね〜', px, Math.min(py - 40, H - 60), '#ff9a1a', 20, 1.3); } }
   if (fv) {
@@ -429,7 +455,8 @@ function update(dt) {
   }
   if (boss) {
     if (!boss.arrived && boss.d - dist <= BOSS_Z) {
-      boss.arrived = true; boss.hp = B.hp[0] + N * B.hp[1]; boss.love = 0; boss.t0 = T;
+      boss.arrived = true; boss.hp = (B.hp[0] + N * B.hp[1]) * DF.bhp; boss.love = 0; boss.t0 = T;
+      boss.tl = boss.tl0 = DF.lim ? Math.round(DF.lim[0] * B.hp[1] * DF.bhp / 10 + DF.lim[1]) : 0;   // ボス戦の制限時間（ノーマル以上）
       startCutin({ img: B.a + '_0', title: B.cutName, sub: 'ボス とうじょう！', dur: 1.75, freeze: true, y: 400, colA: B.cut[0], colB: B.cut[1], stroke: B.cut[2], rim: '#ffd24d', size: B.cutName.indexOf('\n') > 0 ? 42 : 48 });
       voice(B.a + '_in', 5); shakeIt(0.4); SYN.bad(); flashIt('#e0b0ff', 0.4);
     }
@@ -442,6 +469,11 @@ function update(dt) {
           boss.x += (bossTX - boss.x) * Math.min(1, wdt * 5);
         } else boss.x = Math.sin((T - boss.t0) * B.sway[0]) * B.sway[1];
         bossGateT -= wdt; bossAtkT -= wdt;
+        if (boss.tl0) {
+          const t0 = boss.tl; boss.tl -= wdt;
+          if (t0 > 10 && boss.tl <= 10) { pop('あと 10びょう！', W / 2, 300, '#e0405f', 30, 1.4); SYN.bad(); }
+          if (boss.tl <= 0) { boss.tl = 0; failStage('time'); return; }
+        }
         if (bossGateT <= 0) {
           bossGateT = 7; const flip = Math.random() < 0.5;
           ents.push({ k: 'gate', d: dist + BOSS_Z - 40, L: parseOp(B.gates[flip ? 0 : 1]), R: parseOp(B.gates[flip ? 1 : 0]), done: false, dt: 0, z: 9999 });
@@ -499,10 +531,10 @@ function update(dt) {
     }
     else if (e.k === 'en') {
       if (!e.seen && z < 1000) {
-        e.seen = true; if (e.exp) e.hp = Math.max(20, e.hp * clamp(N / e.exp, 0.3, 1));
+        e.seen = true; if (e.exp) e.hp = Math.max(20, e.hp * clamp(N / e.exp, DF.floor, 1));
         if (!e.boss) { const G = ST.girls[e.type]; proj(e.x, z); pop(G.tsun, px, py - (G.h + 44) * ps, ST.th.dark ? '#c9a8f0' : '#8a6aa8', 12 + 8 * ps, 0.9); }
       }
-      if (e.mv && !e.melted) e.x = clamp(e.x0 + Math.sin(T * 1.4 + e.ph) * e.mv, -165, 165);   // 横にうごく子
+      if (e.mv && !e.melted) e.x = clamp(e.x0 + Math.sin(T * 1.4 * DF.swSp + e.ph) * e.mv, -165, 165);   // 横にうごく子
       if (e.tp && !e.melted && e.seen && z > 260 && state === 'play') {                        // ドロン！と場所をかえる子
         e.tpT -= wdt;
         if (e.tpT <= 0) {
@@ -588,7 +620,7 @@ function update(dt) {
 // ボスのこうげき。B.atk の順番にくりかえす
 function bossAttack() {
   const a = B.atk[bossAtkN % B.atk.length], hot = boss.love >= boss.hp * 0.5;
-  bossAtkT = B.atkT * (hot ? 0.82 : 1);
+  bossAtkT = B.atkT * (hot ? 0.82 : 1) * DF.atk;
   if (bossAtkN++ % 3 === 0) voice(B.a + '_atk', 2);
   const zd = dist + BOSS_Z - 30, tx = clamp(packX + rnd(-30, 30), -150, 150);
   const drop = (x, o) => { const e = { k: 'proj', d: zd, x, x0: x, wob: 0, vz: 170, spr: B.proj, done: false, born: T, ph: rnd(0, TAU), z: 9999 }; if (o) Object.assign(e, o); ents.push(e); };
@@ -848,6 +880,7 @@ function draw() {
   c.setTransform(K, 0, 0, K, 0, 0);
   if (state === 'boot') { drawLoading(); return; }
   if (state === 'select') { drawSelect(); return; }
+  if (state === 'diff') { drawDiff(); return; }
   if (state === 'load') { drawStageLoad(); return; }
   const fv = feverT > 0 && state === 'play', fk = fv ? Math.min(1, feverT / 0.5) : 0;
   if (shake > 0 || zoom > 0.001) c.drawImage(BGC, 0, 0, W, H);
@@ -985,6 +1018,7 @@ function draw() {
     c.globalAlpha = 1;
   }
   if (state === 'clear') drawClear();
+  if (state === 'fail') drawFail();
   drawCutin();
   if (paused) {
     c.fillStyle = 'rgba(120,40,90,.55)'; c.fillRect(0, 0, W, H);
@@ -1005,10 +1039,10 @@ function drawHUD(fv) {
   c.save(); c.translate(COIN_X, COIN_Y); c.scale(cp, cp); c.fillStyle = '#ffcf3e'; c.strokeStyle = '#e09a12'; c.lineWidth = 2.5; ell(c, 0, 0, 16, 16); c.fill(); c.stroke(); paw(c, 0, 0, 8, '#fff6c8'); c.restore();
   txt(c, fmt(bank + coinDisp), 122, 32, 18, coinPulse > 0.2 ? '#fff3a0' : '#fff', null, 0, 'right');
   // ステージ
-  c.fillStyle = '#ff5f9c'; c.strokeStyle = '#fff'; c.lineWidth = 3;
+  c.fillStyle = save.diff ? DF.col[1] : '#ff5f9c'; c.strokeStyle = '#fff'; c.lineWidth = 3;
   c.beginPath(); c.moveTo(140, 14); c.lineTo(334, 14); c.lineTo(324, 31); c.lineTo(334, 48); c.lineTo(140, 48); c.lineTo(150, 31); c.closePath(); c.fill(); c.stroke();
   const lab = 'ステージ' + ST.id + ' ' + ST.name; c.font = '800 17px ' + F;
-  c.save(); c.translate(237, 32); const lf = Math.min(1, 162 / c.measureText(lab).width); c.scale(lf, lf); txt(c, lab, 0, 0, 17, '#fff', '#c93a78', 4); c.restore();
+  c.save(); c.translate(237, 32); const lf = Math.min(1, 162 / c.measureText(lab).width); c.scale(lf, lf); txt(c, lab, 0, 0, 17, '#fff', save.diff ? DF.col[2] : '#c93a78', 4); c.restore();
   roundBtn(366, soundOn ? '♪' : '×'); roundBtn(416, paused ? '▶' : 'II');
   // LOVE
   const p = clamp(loveShown / LOVE_TOTAL, 0, 1);
@@ -1061,6 +1095,7 @@ function drawBossHUD(fv) {
     c.fillStyle = '#ff4f93'; c.strokeStyle = '#fff'; c.lineWidth = 2.5; heartPath(c, 92, 121, 14); c.fill(); c.stroke();
     txt(c, B.name, W / 2, 104, 14, '#fff', '#b03a78', 4);
     y = 140;
+    if (boss.tl0) { const hot = boss.tl <= 10; chip('のこり ' + Math.ceil(boss.tl) + 'びょう', y, hot && Math.sin(realT * 14) > 0 ? '#ff3d5f' : hot ? '#e0405f' : '#7a5ad6'); y += 28; }
   }
   if (windDir) { chip(windDir > 0 ? 'かぜ →→' : '←← かぜ', y, '#3a9ae0'); y += 28; }
   if (onIce) { chip('つるつる！', y, '#4ab6e8'); y += 28; }
@@ -1103,7 +1138,11 @@ function drawSelect() {
   pinkBG();
   for (let i = 0; i < 9; i++) { const s = 30 + hash(i) * 40, y = ((hash(i + 20) * 900 - realT * (14 + hash(i + 3) * 16)) % 900 + 900) % 900 - 50; c.globalAlpha = 0.22; c.drawImage(HEART_PINK, hash(i + 9) * W - s / 2, y, s, s); }
   c.globalAlpha = 1;
-  c.save(); c.translate(W / 2 - 20, 40); gradText('ステージをえらんでね', 27, '#ff9ec9', '#ff4f93', '#e0407f', false); c.restore();
+  c.save(); c.translate(W / 2 + 37, 41); gradText('ステージをえらんでね', 21, '#ff9ec9', '#ff4f93', '#e0407f', false); c.restore();
+  const D = DIFFS[save.diff], dp = save.dmax > save.diff ? 1 + Math.sin(realT * 5) * 0.04 : 1;   // むずかしさ（タップで えらびなおす）
+  c.save(); c.translate(70, 40); c.scale(dp, dp);
+  c.fillStyle = D.col[1]; c.strokeStyle = '#fff'; c.lineWidth = 3; rr(c, -58, -18, 116, 36, 18); c.fill(); c.stroke();
+  txt(c, '◀ ' + D.name, 0, 1, D.name.length > 4 ? 13 : 16, '#fff', D.col[2], 3.5); c.restore();
   roundBtn(416, soundOn ? '♪' : '×');
   let total = 0; const wst = [];
   for (let i = 0; i < STAGES.length; i++) { const r = save.st[STAGES[i].id], n = r ? r.s : 0; total += n; wst[(i / 5) | 0] = (wst[(i / 5) | 0] || 0) + n; }
@@ -1139,11 +1178,82 @@ function drawSelect() {
   txt(c, 'わんこLv.' + L, 414, 731, 17, '#b05ad6', null, 0, 'right');
   txt(c, 'スタートのなかま ' + (1 + L) + '匹  ・  コインをためると ふえるよ', W / 2, 762, 13, '#b06a8c', null, 0);
 }
+// むずかしさえらび
+function drawDiff() {
+  pinkBG();
+  for (let i = 0; i < 9; i++) { const s = 30 + hash(i) * 40, y = ((hash(i + 20) * 900 - realT * (14 + hash(i + 3) * 16)) % 900 + 900) % 900 - 50; c.globalAlpha = 0.22; c.drawImage(HEART_PINK, hash(i + 9) * W - s / 2, y, s, s); }
+  c.globalAlpha = 1;
+  c.save(); c.translate(W / 2 - 20, 44); gradText('むずかしさをえらんでね', 25, '#ff9ec9', '#ff4f93', '#e0407f', false); c.restore();
+  roundBtn(416, soundOn ? '♪' : '×');
+  for (let i = 0; i < DIFFS.length; i++) {
+    const D = DIFFS[i], y = 92 + i * 150, h = 134, open = i <= save.dmax, rec = save.d[i], cur = i === save.diff;
+    let st = 0, cl = 0; for (const k in rec.st) { st += rec.st[k].s || 0; if (rec.st[k].s) cl++; }
+    const isNew = open && i > 0 && !cl, u = easeOut(clamp((selT - i * 0.07) / 0.32, 0, 1)), sc = isNew ? 1 + Math.sin(realT * 5) * 0.012 : 1;
+    c.save(); c.translate(W / 2 + (1 - u) * W, y + h / 2); c.scale(sc, sc); c.translate(-W / 2, -y - h / 2);
+    c.fillStyle = 'rgba(200,60,120,.22)'; rr(c, 20, y + 6, 410, h, 24); c.fill();
+    const gr = c.createLinearGradient(20, y, 430, y + h); gr.addColorStop(0, D.col[0]); gr.addColorStop(1, D.col[1]);
+    c.fillStyle = gr; rr(c, 20, y, 410, h, 24); c.fill();
+    c.save(); rr(c, 20, y, 410, h, 24); c.clip(); c.globalAlpha = 0.16; paw(c, 372, y + 96, 62, '#fff'); c.globalAlpha = 1; c.restore();
+    for (let k = 0; k <= i; k++) paw(c, 46 + k * 25, y + 28, 9.5, '#fff');
+    txt(c, D.name, 36, y + (open ? 70 : 66), 34, '#fff', D.col[2], 7, 'left');
+    if (open) txt(c, D.sub, 38, y + 108, 15, '#fff', D.col[2], 4, 'left');
+    if (open) {
+      c.drawImage(STAR5, 318, y + 14, 26, 26); txt(c, st + ' / ' + STAGES.length * 3, 416, y + 28, 18, '#fff', D.col[2], 4, 'right');
+      txt(c, D.coin > 1 ? 'コイン ×' + D.coin : 'コイン ×1', 416, y + 56, 15, '#fff6a8', D.col[2], 4, 'right');
+      if (isNew) { c.save(); c.translate(378, y + 86); c.rotate(-0.06); c.fillStyle = '#ff7a1a'; c.strokeStyle = '#fff'; c.lineWidth = 2.5; rr(c, -32, -12, 64, 24, 12); c.fill(); c.stroke(); txt(c, 'NEW!', 0, 1, 15, '#fff', null, 0); c.restore(); }
+      else if (cl >= STAGES.length) txt(c, 'ぜんぶクリア！', 416, y + 86, 15, '#fff', D.col[2], 4, 'right');
+      else if (cl) txt(c, 'クリア ' + cl + ' / ' + STAGES.length, 416, y + 86, 14, '#fff', D.col[2], 4, 'right');
+    }
+    c.strokeStyle = cur && open ? '#ffcf3e' : '#fff'; c.lineWidth = cur && open ? 6 : 4; rr(c, 20, y, 410, h, 24); c.stroke();
+    if (cur && open) { c.fillStyle = '#ffcf3e'; c.strokeStyle = '#fff'; c.lineWidth = 2.5; rr(c, 300, y - 12, 116, 24, 12); c.fill(); c.stroke(); txt(c, 'えらびちゅう', 358, y + 1, 13, '#a06a10', null, 0); }
+    if (!open) {
+      c.fillStyle = 'rgba(70,35,85,.7)'; rr(c, 20, y, 410, h, 24); c.fill();
+      c.strokeStyle = '#fff'; c.lineWidth = 5; c.beginPath(); c.arc(378, y + 40, 12, Math.PI, 0); c.stroke();
+      c.fillStyle = '#ffcf3e'; c.strokeStyle = '#fff'; c.lineWidth = 3; rr(c, 359, y + 39, 38, 30, 8); c.fill(); c.stroke();
+      c.fillStyle = '#a06a10'; ell(c, 378, y + 53, 4.5, 4.5); c.fill();
+      txt(c, DIFFS[i - 1].name + 'を ぜんぶクリアすると ひらくよ', W / 2, y + 108, 16, '#fff', 'rgba(70,35,85,.8)', 4);
+    }
+    c.restore();
+  }
+  c.fillStyle = 'rgba(255,255,255,.75)'; rr(c, 20, 706, 410, 76, 22); c.fill();
+  txt(c, 'ノーマルからは なかまが 0匹になると しっぱい！', W / 2, 731, 15, '#b0507f', null, 0);
+  txt(c, 'ボス戦には じかんせいげんも あるよ  ・  コインは たくさん', W / 2, 760, 13, '#b06a8c', null, 0);
+}
+function drawFail() {
+  const t = failT, a = clamp((t - 0.35) / 0.4, 0, 1); if (a <= 0) return;
+  c.fillStyle = 'rgba(70,50,110,' + 0.62 * a + ')'; c.fillRect(0, 0, W, H);
+  drawArt('mascot_0', W / 2, 212 + Math.sin(realT * 3) * 4 + (1 - a) * 40, 124, Math.sin(realT * 3) * 0.04);
+  c.save(); c.translate(W / 2, 382); const s = easeBack(a); c.scale(s, s);
+  c.fillStyle = 'rgba(60,30,100,.25)'; rr(c, -175, -152, 350, 320, 32); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.97)'; c.strokeStyle = '#b9a6e0'; c.lineWidth = 6; rr(c, -175, -160, 350, 320, 32); c.fill(); c.stroke();
+  c.save(); c.translate(0, -112); gradText('ざんねん…', 40, '#cdbcf5', '#8a6ad6', '#5a3aa0', false); c.restore();
+  const zero = failWhy === 'zero';
+  txt(c, zero ? 'なかまが いなくなっちゃった' : 'じかんぎれ！ボスは かえっちゃった', 0, -58, 19, '#7a5aa8', null, 0);
+  txt(c, zero ? 'ゲートで なかまを ふやして、' : 'ゲートで なかまを ふやして、', 0, -22, 15, '#a08ab8', null, 0);
+  txt(c, zero ? 'あぶないものは しっかり よけよう！' : 'こうげきを よけながら ハートを あてよう！', 0, 0, 15, '#a08ab8', null, 0);
+  { const s2 = '+' + fmt(coins) + '（はんぶん もらえたよ）'; c.font = '800 16px ' + F; const w2 = c.measureText(s2).width; c.drawImage(COIN, -(w2 + 28) / 2, 27, 24, 24); txt(c, s2, -(w2 + 28) / 2 + 28, 39, 16, '#e09a12', null, 0, 'left'); }
+  if (t > 1) {
+    const bs = 1 + Math.sin(realT * 5) * 0.04;
+    c.fillStyle = '#fff'; c.strokeStyle = '#d6a8e8'; c.lineWidth = 4; rr(c, -162, 78, 150, 56, 28); c.fill(); c.stroke();
+    txt(c, 'ステージえらび', -87, 108, 18, '#b05ad6', null, 0);
+    c.save(); c.translate(87, 106); c.scale(bs, bs);
+    const gr = c.createLinearGradient(0, -28, 0, 28); gr.addColorStop(0, '#ff8fc0'); gr.addColorStop(1, '#ff4f93');
+    c.fillStyle = gr; c.strokeStyle = '#ffd0e2'; c.lineWidth = 4; rr(c, -75, -28, 150, 56, 28); c.fill(); c.stroke();
+    txt(c, 'もういっかい', 0, 2, 21, '#fff', '#c93a78', 5); c.restore();
+  }
+  c.restore();
+}
+function failTap(x, y) {              // しっぱい画面のボタン
+  if (failT <= 1 || y < 452 || y > 524) return;
+  if (x > 56 && x < 220) toSelect(); else if (x > 230 && x < 394) start();
+}
+function pickDiff(i) { if (i > save.dmax) { SYN.bad(); return; } save.diff = i; DF = DIFFS[i]; persist(); SYN.good(); toSelect(); }
 function drawStageLoad() {
   pinkBG();
   const y = 172, a = clamp(loadT / 0.3, 0, 1);
   c.globalAlpha = a;
-  c.save(); c.translate(W / 2, 110); gradText('ステージ ' + ST.id, 34, '#ff9ec9', '#ff4f93', '#e0407f', false); c.restore();
+  c.save(); c.translate(W / 2, save.diff ? 96 : 110); gradText('ステージ ' + ST.id, 34, '#ff9ec9', '#ff4f93', '#e0407f', false); c.restore();
+  if (save.diff) { c.fillStyle = DF.col[1]; c.strokeStyle = '#fff'; c.lineWidth = 3; rr(c, W / 2 - 74, 124, 148, 30, 15); c.fill(); c.stroke(); txt(c, DF.name + 'モード', W / 2, 140, 16, '#fff', DF.col[2], 3.5); }
   stageCard(stageIdx, y);
   c.strokeStyle = '#fff'; c.lineWidth = 4; rr(c, 20, y, 410, 104, 22); c.stroke();
   txt(c, 'ボス：' + B.name, W / 2, 316, 20, '#fff', B.cut[1], 6);
@@ -1180,7 +1290,7 @@ function drawTitle() {
   txt(c, 'タップでスタート', 0, 2, 27, '#fff', '#c93a78', 5);
   c.restore();
   let ts = 0; for (const k in save.st) ts += save.st[k].s || 0;
-  if (ts > 0) txt(c, '★ ' + ts + ' / ' + STAGES.length * 3 + '   ステージ' + Math.min(save.unlocked, STAGES.length) + 'まで かいほう', W / 2, 456, 17, '#fff', '#b05ad6', 5);
+  if (ts > 0) txt(c, (save.dmax ? DIFFS[save.diff].name + '  ' : '') + '★ ' + ts + ' / ' + STAGES.length * 3 + '   ステージ' + Math.min(save.unlocked, STAGES.length) + 'まで かいほう', W / 2, 456, save.dmax ? 15 : 17, '#fff', '#b05ad6', 5);
   const L = levelOf(save.coins); if (L > 0) txt(c, 'わんこLv.' + L + '  スタート ' + (1 + L) + '匹', W / 2, 482, 16, '#fff', '#e0407f', 5);
   roundBtn(416, soundOn ? '♪' : '×');
 }
@@ -1205,7 +1315,7 @@ function drawClear() {
     if (on && st > 0) { const q = lerp(2.6, 1, easeOut(st)); c.scale(q, q); c.globalAlpha = st; c.fillStyle = '#ffcf3e'; c.strokeStyle = '#e09a12'; c.lineWidth = 4; c.lineJoin = 'round'; star(c, 0, 0, 38); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,.7)'; star(c, -6, -8, 9); c.fill(); }
     c.restore();
   }
-  const rows = [['なかま', fmt(N) + ' 匹', '#ff7a1a', N], ['LOVE', Math.round(love / LOVE_TOTAL * 100) + ' %', '#ff4f93', love / LOVE_TOTAL * 100], ['さいだいコンボ', String(maxCombo), '#b05ad6', maxCombo], ['コイン', '+' + fmt(coins), '#e09a12', coins]];
+  const rows = [['なかま', fmt(N) + ' 匹', '#ff7a1a', N], ['LOVE', Math.round(love / LOVE_TOTAL * 100) + ' %', '#ff4f93', love / LOVE_TOTAL * 100], ['さいだいコンボ', String(maxCombo), '#b05ad6', maxCombo], [DF.coin > 1 ? 'コイン ×' + DF.coin : 'コイン', '+' + fmt(coins), '#e09a12', coins]];
   rows.forEach((r, i) => {
     const f = clamp((t - 2 - i * 0.24) / 0.45, 0, 1); if (f <= 0) return;
     const y = -32 + i * 39, v = r[3] * easeOut(f);
@@ -1231,8 +1341,16 @@ function drawClear() {
     c.save(); c.translate(84, 192); c.scale(bs, bs);
     const gr = c.createLinearGradient(0, -28, 0, 28); gr.addColorStop(0, '#ff8fc0'); gr.addColorStop(1, '#ff4f93');
     c.fillStyle = gr; c.strokeStyle = '#ffd0e2'; c.lineWidth = 4; rr(c, -88, -28, 176, 56, 28); c.fill(); c.stroke();
-    txt(c, nx ? 'つぎへ ▶' : 'ステージえらび', 0, 2, nx ? 25 : 20, '#fff', '#c93a78', 5); c.restore();
+    txt(c, nx ? 'つぎへ ▶' : diffNew ? 'つぎのモードへ ▶' : 'ステージえらび', 0, 2, nx ? 25 : diffNew ? 18 : 20, '#fff', '#c93a78', 5); c.restore();
     if (nx) { c.fillStyle = 'rgba(255,255,255,.94)'; c.strokeStyle = '#d6a8e8'; c.lineWidth = 3; rr(c, -84, 240, 168, 36, 18); c.fill(); c.stroke(); txt(c, 'ステージえらび', 0, 259, 16, '#b05ad6', null, 0); }
+  }
+  if ((diffNew || allDone) && t > diffNewAt) {     // つぎの むずかしさ が ひらいた！（さいごのモードなら おいわい）
+    const D = allDone ? { name: '', col: ['#ffe36e', '#ff9a1a', '#c96a00'] } : DIFFS[diffNew], q = easeBack(clamp((t - diffNewAt) / 0.35, 0, 1));
+    c.save(); c.translate(0, 264); c.rotate(Math.sin(realT * 3) * 0.018); c.scale(q, q);
+    const gr = c.createLinearGradient(-190, 0, 190, 0); gr.addColorStop(0, D.col[0]); gr.addColorStop(1, D.col[1]);
+    c.fillStyle = 'rgba(120,40,90,.25)'; rr(c, -190, -21, 380, 52, 26); c.fill();
+    c.fillStyle = gr; c.strokeStyle = '#fff'; c.lineWidth = 4; rr(c, -190, -26, 380, 52, 26); c.fill(); c.stroke();
+    txt(c, allDone ? 'メロメロマスター！おめでとう！' : D.name + 'モード かいほう！', 0, 1, 22, '#fff', D.col[2], 5); c.restore();
   }
   c.restore();
   if (a >= 1) drawArt('mascot_2', 50, 180 + Math.sin(realT * 4) * 4, 124, Math.sin(realT * 4) * 0.05);
@@ -1256,19 +1374,22 @@ function setPause(p) { if (paused === p) return; paused = p; audioPause(p); }
 function clearTap(x, y) {            // クリア画面のボタン
   if (clearT <= 3) return;
   const nx = STAGES[stageIdx + 1];
-  if (y > 510 && y < 578) { if (x > 50 && x < 210) start(); else if (x > 216 && x < 402) { if (nx) goStage(stageIdx + 1); else toSelect(); } }
+  if (y > 510 && y < 578) { if (x > 50 && x < 210) start(); else if (x > 216 && x < 402) { if (nx) goStage(stageIdx + 1); else if (diffNew) toDiff(); else toSelect(); } }
   else if (nx && y > 588 && y < 632 && x > 130 && x < 320) toSelect();
 }
 cv.addEventListener('pointerdown', ev => {
   ev.preventDefault(); initAudio();
   if (state === 'boot' || state === 'load') return;
   const [x, y] = pos(ev);
-  if (Math.hypot(x - 416, y - 31) < 24) { if (state === 'title' || state === 'select') toggleSound(); else if (state === 'play') setPause(!paused); return; }
-  if (state !== 'title' && state !== 'select' && Math.hypot(x - 366, y - 31) < 24) { toggleSound(); return; }
+  if (Math.hypot(x - 416, y - 31) < 24) { if (state === 'title' || state === 'select' || state === 'diff') toggleSound(); else if (state === 'play') setPause(!paused); return; }
+  if (state !== 'title' && state !== 'select' && state !== 'diff' && Math.hypot(x - 366, y - 31) < 24) { toggleSound(); return; }
   if (paused) { setPause(false); if (x > 115 && x < 335 && y > 470 && y < 530) toSelect(); return; }
-  if (state === 'title') { toSelect(); SYN.good(); return; }
+  if (state === 'title') { if (save.dmax > 0) toDiff(); else toSelect(); SYN.good(); return; }
+  if (state === 'diff') { const i = Math.floor((y - 86) / 150); if (selT > 0.3 && i >= 0 && i < DIFFS.length && y - 86 - i * 150 < 146) pickDiff(i); return; }
+  if (state === 'fail') { failTap(x, y); return; }
   if (state === 'select') {
-    if (y < 66 && x < 380) { if (++secretTap >= 7) { secretTap = 0; save.unlocked = STAGES.length; persist(); SYN.item(); } return; }   // ひみつ：見出しを7回タップで全ステージかいほう
+    if (y < 66 && x < 132) { toDiff(); SYN.tick(4); return; }   // むずかしさを えらびなおす
+    if (y < 66 && x < 380) { if (++secretTap >= 7) { secretTap = 0; unlockAll(); persist(); SYN.item(); } return; }   // ひみつ：見出しを7回タップで全ステージかいほう
     if (y >= 68 && y < 110) { setPage(x < W / 2 ? 0 : 1); return; }
     const j = Math.floor((y - 112) / 116), i = selPage * 5 + j;
     if (j >= 0 && j < 5 && i < STAGES.length && y - 112 - j * 116 < 112 && selT > 0.3) { if (i < save.unlocked) { SYN.good(); goStage(i); } else SYN.bad(); }
@@ -1287,14 +1408,18 @@ addEventListener('keydown', ev => {
   else if (ev.key === 'ArrowRight' || ev.key === 'd') { keys.r = true; if (state === 'select') setPage(selPage + 1); }
   else if (ev.key === ' ' || ev.key === 'Enter') {
     initAudio(); ev.preventDefault();
-    if (state === 'title') toSelect();
+    if (state === 'title') { if (save.dmax > 0) toDiff(); else toSelect(); }
+    else if (state === 'diff') toSelect();
+    else if (state === 'fail' && failT > 1) start();
     else if (state === 'select') goStage(Math.min(save.unlocked, STAGES.length) - 1);
-    else if (state === 'clear' && clearT > 3) { if (STAGES[stageIdx + 1]) goStage(stageIdx + 1); else toSelect(); }
+    else if (state === 'clear' && clearT > 3) { if (STAGES[stageIdx + 1]) goStage(stageIdx + 1); else if (diffNew) toDiff(); else toSelect(); }
     else if (state === 'play') setPause(!paused);
   }
   else if (state === 'select' && /^[0-9]$/.test(ev.key)) { const i = ev.key === '0' ? 9 : +ev.key - 1; if (i < STAGES.length && i < save.unlocked) { initAudio(); goStage(i); } }
-  else if (ev.key === 'r' && state === 'clear' && clearT > 3) start();
-  else if (ev.key === 'Escape' && (state === 'play' || state === 'clear')) { setPause(false); toSelect(); }
+  else if (state === 'diff' && ev.key >= '1' && ev.key <= '4') pickDiff(+ev.key - 1);
+  else if (ev.key === 'r' && ((state === 'clear' && clearT > 3) || (state === 'fail' && failT > 1))) start();
+  else if (ev.key === 'Escape' && (state === 'play' || state === 'clear' || state === 'fail')) { setPause(false); toSelect(); }
+  else if (ev.key === 'Escape' && state === 'select') toDiff();
 });
 addEventListener('keyup', ev => { if (ev.key === 'ArrowLeft' || ev.key === 'a') keys.l = false; if (ev.key === 'ArrowRight' || ev.key === 'd') keys.r = false; });
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') setPause(true); });
@@ -1315,8 +1440,8 @@ requestAnimationFrame(frame);
 
 // テスト用フック
 window.__game = {
-  get s() { return { state, stage: ST.id, unlocked: save.unlocked, N, dist, love, total: LOVE_TOTAL, stars, rank, packX, packR, combo, maxCombo, coins, fever, feverT, Q, windDir, beams, gacha: !!gacha, cutin: !!cutin, boss: boss && { arrived: boss.arrived, love: boss.love, hp: boss.hp, x: boss.x }, ents, bossD: ST.bossD, onIce, selPage }; },
+  get s() { return { state, stage: ST.id, unlocked: save.unlocked, N, dist, love, total: LOVE_TOTAL, stars, rank, packX, packR, combo, maxCombo, coins, fever, feverT, Q, windDir, beams, gacha: !!gacha, cutin: !!cutin, boss: boss && { arrived: boss.arrived, love: boss.love, hp: boss.hp, x: boss.x }, ents, bossD: ST.bossD, onIce, selPage, diff: save.diff, dmax: save.dmax, failWhy, tl: boss ? boss.tl : 0, tl0: boss ? boss.tl0 : 0 }; },
   steer(x) { packTX = x; }, step(dt) { update(dt); }, draw,
   lock() { lockQ = true; Q = 1; }, manual(v) { manual = v; }, art() { return Object.keys(ART).length; }, snd() { return Object.keys(SND).length; },
-  go(i) { goStage(i); }, page(p) { setPage(p); }, select() { toSelect(); }, progress: () => stageProgress(), clearTap,
+  go(i) { goStage(i); }, page(p) { setPage(p); }, setDiff(i) { save.dmax = Math.max(save.dmax, i); save.diff = i; DF = DIFFS[i]; }, failTap, toDiff, select() { toSelect(); }, progress: () => stageProgress(), clearTap,
 };
