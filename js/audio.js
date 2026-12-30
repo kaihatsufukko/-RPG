@@ -1,7 +1,7 @@
 'use strict';
 // ───────────── サウンド（audio/*.mp3 は ElevenLabs で生成。無くても合成音で動く） ─────────────
 const MUSIC_VOL = 0.36;
-let ac = null, master = null, musicG = null, sfxG = null, voiceG = null, soundOn = true;
+let ac = null, master = null, musicG = null, musicLP = null, sfxG = null, voiceG = null, soundOn = true;
 const SND = {};
 // いつも使う音。ステージごとの曲やボイスは、そのステージを遊ぶ時に読む
 const COMMON_SND = [
@@ -47,7 +47,8 @@ function initAudio() {
       comp.threshold.value = -12; comp.knee.value = 12; comp.ratio.value = 8; comp.attack.value = 0.003; comp.release.value = 0.2;
       master.connect(comp); comp.connect(ac.destination);
     } catch (e) { master.connect(ac.destination); }
-    musicG = ac.createGain(); musicG.gain.value = MUSIC_VOL; musicG.connect(master);
+    musicG = ac.createGain(); musicG.gain.value = MUSIC_VOL;
+    try { musicLP = ac.createBiquadFilter(); musicLP.type = 'lowpass'; musicLP.frequency.value = 20000; musicG.connect(musicLP); musicLP.connect(master); } catch (e) { musicLP = null; musicG.connect(master); }   // ひとやすみの時は こもった やさしい音にする
     sfxG = ac.createGain(); sfxG.gain.value = 0.85; sfxG.connect(master);
     voiceG = ac.createGain(); voiceG.gain.value = 1.05; voiceG.connect(master);
   } catch (e) { ac = null; }
@@ -189,5 +190,9 @@ function musicTick() {
     if (musicName) stopMusic(0.3);
     if (want === bg) synthBgm(feverT > 0);
   }
-  if (musicName === bg) setMusicRate(feverT > 0 ? 1.1 : 1);
+  // 緊張と休息：フィーバーと ボスの山場は速く、ひとやすみは ゆっくり
+  if (musicName === bg) setMusicRate(rest ? 0.88 : feverT > 0 ? 1.1 : state === 'play' && boss && boss.arrived && boss.love >= boss.hp * 0.66 ? 1.06 : 1);
+  setMusicCalm(!!rest || !!warp);
 }
+let musicCalm = false;
+function setMusicCalm(on) { if (on === musicCalm) return; musicCalm = on; try { if (musicLP) musicLP.frequency.setTargetAtTime(on ? 700 : 20000, ac.currentTime, on ? 0.12 : 0.3); } catch (e) { } }

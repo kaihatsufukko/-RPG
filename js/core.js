@@ -2,7 +2,7 @@
 // ───────────── 基本設定・描画の土台 ─────────────
 const W = 450, H = 800, HOR = 180, BASE = 660, D = 700, ROAD = 200;
 const SPEED = 300, SPAWN_Z = 2300, HEART_SPEED = 1050, HEART_RANGE = 960;
-const MAX_SHOWN = 120, MAX_COUNT = 9999, DPS_PER_DOG = 10, BOSS_Z = 620;
+const MAX_SHOWN = 120, MAX_COUNT = 99999, DPS_PER_DOG = 10, BOSS_Z = 620;
 const F = '"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Zen Maru Gothic","Yu Gothic UI","Meiryo",system-ui,sans-serif';
 const TAU = Math.PI * 2;
 const cv = document.getElementById('cv');

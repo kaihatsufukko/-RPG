@@ -351,7 +351,7 @@ const STAGES = [
     pole: FLAG, small: FLOWERS.map(s => ({ s })),
     girls: [{ a: 'g1', h: 186, tsun: 'ぷいっ' }, { a: 'g2', h: 186, tsun: 'ふふん♪' }, { a: 'g3', h: 216, tsun: '…ふーん' }, { a: 'g4', h: 186, tsun: 'ねむ…' }],
     boss: {
-      a: 'boss', h: 384, name: 'ツンツン姫', cutName: 'ツンツン姫', hp: [5000, 60], stand: 'cloud', move: 'sway', sway: [0.9, 105],
+      a: 'boss', h: 384, name: 'ツンツン姫', cutName: 'ツンツン姫', hp: [5000, 105], stand: 'cloud', move: 'sway', sway: [0.9, 105],
       cut: ['#d58be0', '#8a45c0', '#4a1f78'], atk: ['drop'], atkT: 2.3, proj: 'cloud', gates: ['×2', '+10'],
     },
     bossD: 17400,
@@ -391,7 +391,7 @@ const STAGES = [
     pole: POLE_HEART, small: [FLOWERS[0], FLOWERS[2], FLOWERS[0], FLOWERS[1]].map(s => ({ s })),
     girls: [{ a: 'n1', h: 186, tsun: 'しずかに！' }, { a: 'n2', h: 186, tsun: '…つぎのかた' }, { a: 'n3', h: 186, tsun: 'ふふーん' }],
     boss: {
-      a: 'boss2', h: 384, name: 'キビキビ婦長', cutName: 'キビキビ\n婦長', hp: [6000, 70], stand: 'heart', move: 'sway', sway: [1.1, 112],
+      a: 'boss2', h: 384, name: 'キビキビ婦長', cutName: 'キビキビ\n婦長', hp: [6000, 120], stand: 'heart', move: 'sway', sway: [1.1, 112],
       cut: ['#8fe0cf', '#3bb5a0', '#1f6f66'], atk: ['drop', 'drop2'], atkT: 2.3, proj: 'pill', gates: ['×2', '+20'],
     },
     bossD: 19200,
@@ -433,7 +433,7 @@ const STAGES = [
     pole: POLE_SIGNAL, small: [{ s: BUSH }, { s: BUSH }, { s: CONE, near: 1 }, { s: BUSH }],
     girls: [{ a: 'p1', h: 186, tsun: 'とまりなさい！' }, { a: 'p2', h: 186, tsun: '…あやしい' }, { a: 'p3', h: 186, tsun: 'こらーっ！' }],
     boss: {
-      a: 'boss3', h: 384, name: 'ビシバシ署長', cutName: 'ビシバシ\n署長', hp: [7000, 80], stand: 'podium', move: 'sway', sway: [1.0, 120],
+      a: 'boss3', h: 384, name: 'ビシバシ署長', cutName: 'ビシバシ\n署長', hp: [7000, 122], stand: 'podium', move: 'sway', sway: [1.0, 120],
       cut: ['#7fa6f0', '#2f4fb0', '#1a2a6a'], atk: ['car', 'drop', 'drop', 'car', 'drop2'], atkT: 2.4, proj: 'sign', gates: ['×2', '+30'],
     },
     bossD: 19900,
@@ -481,7 +481,7 @@ const STAGES = [
     pole: POLE_SOCK, small: [{ s: LAMP_B, near: 1, add: 1 }, { s: PUFF }, { s: LAMP_B, near: 1, add: 1 }, { s: PUFF }],
     girls: [{ a: 'c1', h: 186, tsun: 'こちらへどうぞ' }, { a: 'c2', h: 186, tsun: 'むぅ…' }, { a: 'c3', h: 186, tsun: 'ちっちっち' }],
     boss: {
-      a: 'boss4', h: 384, name: 'テキパキチーフ', cutName: 'テキパキ\nチーフ', hp: [8000, 90], stand: 'cloud2', move: 'sway', sway: [0.8, 125],
+      a: 'boss4', h: 384, minW: 166, name: 'テキパキチーフ', cutName: 'テキパキ\nチーフ', hp: [8000, 125], stand: 'cloud2', move: 'sway', sway: [0.8, 125],
       cut: ['#8fd8ff', '#3a9ae0', '#1f5aa0'], atk: ['plane', 'drop', 'gust', 'plane', 'drop2'], atkT: 2.3, proj: 'plane', gates: ['×2', '+50'],
     },
     bossD: 19400,
@@ -527,7 +527,7 @@ const STAGES = [
     pole: POLE_NEON, small: [{ s: LAMP_P, near: 1, add: 1 }, { s: LAMP_C, near: 1, add: 1 }, { s: LAMP_P, near: 1, add: 1 }, { s: LAMP_C, near: 1, add: 1 }],
     girls: [{ a: 'm1', h: 186, tsun: 'べ、べつに…' }, { a: 'm2', h: 186, tsun: '…いらっしゃいませ' }, { a: 'm3', h: 186, tsun: 'にゃふふ' }],
     boss: {
-      a: 'boss5', h: 384, name: 'カンペキメイド長', cutName: 'カンペキ\nメイド長', hp: [10000, 110], stand: 'stage', move: 'step',
+      a: 'boss5', h: 384, name: 'カンペキメイド長', cutName: 'カンペキ\nメイド長', hp: [10000, 134], stand: 'stage', move: 'step',
       cut: ['#c98bd0', '#6a2a7a', '#3a1048'], atk: ['beam', 'drop', 'beam2', 'drop2', 'beam'], atkT: 2.5, proj: 'omu', gates: ['×2', '？'],
     },
     bossD: 20100,
@@ -570,7 +570,7 @@ const STAGES = [
     pole: POLE_HOLO, small: [{ s: LAMP_C, near: 1, add: 1 }, { s: LAMP_P, near: 1, add: 1 }, { s: LAMP_C, near: 1, add: 1 }, { s: LAMP_B, near: 1, add: 1 }],
     girls: [{ a: 'h1', h: 186, tsun: 'アクセスきょひ！' }, { a: 'h2', h: 186, tsun: '…スキャンちゅう' }, { a: 'h3', h: 186, tsun: 'まだまだね♪' }],
     boss: {
-      a: 'boss6', h: 384, name: 'ピコピコ司令', cutName: 'ピコピコ\n司令', hp: [11000, 120], stand: 'holo', move: 'step',
+      a: 'boss6', h: 384, name: 'ピコピコ司令', cutName: 'ピコピコ\n司令', hp: [11000, 144], stand: 'holo', move: 'step',
       cut: ['#7fe6ff', '#2a6fd0', '#141a50'], atk: ['sweep', 'drop', 'beam2', 'drop2', 'sweep'], atkT: 2.5, proj: 'drone', gates: ['×2', '+60'],
       beamName: 'ピコピコレーザー！', beamRGB: [70, 200, 255],
     },
@@ -614,7 +614,7 @@ const STAGES = [
     pole: POLE_CHOCHIN, small: [{ s: LAMP_O, near: 1, add: 1 }, { s: MOMIJI }, { s: LAMP_O, near: 1, add: 1 }, { s: MOMIJI }],
     girls: [{ a: 'y1', h: 186, tsun: 'コンコン♪' }, { a: 'y2', h: 186, tsun: 'ばけてやるにゃ' }, { a: 'y3', h: 186, tsun: 'えっへん！' }],
     boss: {
-      a: 'boss7', h: 384, name: 'コンコン九尾姫', cutName: 'コンコン\n九尾姫', hp: [12000, 130], stand: 'kumo', move: 'sway', sway: [0.9, 112],
+      a: 'boss7', h: 384, name: 'コンコン九尾姫', cutName: 'コンコン\n九尾姫', hp: [12000, 158], stand: 'kumo', move: 'sway', sway: [0.9, 112],
       cut: ['#ffb08a', '#d0402f', '#6a1420'], atk: ['wisp', 'drop', 'wisp', 'drop2'], atkT: 2.4, proj: 'lantern', gates: ['×2', '+70'],
     },
     bossD: 20400,
@@ -663,7 +663,7 @@ const STAGES = [
     pole: POLE_CANE, small: [{ s: GUM_P }, { s: GUM_G }, { s: GUM_Y }, { s: GUM_P }],
     girls: [{ a: 'k1', h: 186, tsun: 'つまみぐい きんし！' }, { a: 'k2', h: 186, tsun: 'べ〜だ' }, { a: 'k3', h: 186, tsun: 'あまくないわよ' }],
     boss: {
-      a: 'boss8', h: 384, name: 'あまあまプリンセス', cutName: 'あまあま\nプリンセス', hp: [13000, 140], stand: 'cake', move: 'sway', sway: [1.0, 118],
+      a: 'boss8', h: 384, minW: 166, name: 'あまあまプリンセス', cutName: 'あまあま\nプリンセス', hp: [13000, 166], stand: 'cake', move: 'sway', sway: [1.0, 118],
       cut: ['#ffc2dc', '#ff6fa3', '#a02a5a'], atk: ['roll', 'drop', 'drop2', 'roll', 'drop'], atkT: 2.4, proj: 'macaron', gates: ['×2', '+80'],
     },
     bossD: 20300,
@@ -713,7 +713,7 @@ const STAGES = [
     pole: POLE_ICE, small: [{ s: PUFF }, { s: CRYSTAL }, { s: PUFF }, { s: LAMP_B, near: 1, add: 1 }],
     girls: [{ a: 'w1', h: 186, tsun: 'さ、さむくないもん' }, { a: 'w2', h: 186, tsun: 'ふふ、すべるわよ' }, { a: 'w3', h: 186, tsun: '…こおらせるわよ' }],
     boss: {
-      a: 'boss9', h: 384, name: 'ヒエヒエ女王', cutName: 'ヒエヒエ\n女王', hp: [14000, 150], stand: 'ice', move: 'step',
+      a: 'boss9', h: 384, name: 'ヒエヒエ女王', cutName: 'ヒエヒエ\n女王', hp: [14000, 176], stand: 'ice', move: 'step',
       cut: ['#bfe6ff', '#4a8fe0', '#1f3a8a'], atk: ['beam', 'drop', 'gust', 'drop2', 'beam2'], atkT: 2.5, proj: 'snow', gates: ['×2', '+90'],
       beamName: 'ヒエヒエブレス！', beamRGB: [120, 200, 255], gustName: 'ふぶき！',
     },
@@ -763,7 +763,7 @@ const STAGES = [
     pole: POLE_TIKI, small: [{ s: HIBI }, { s: SHELL }, { s: HIBI }, { s: LAMP_O, near: 1, add: 1 }],
     girls: [{ a: 't1', h: 186, tsun: 'アロハ〜…なんてね' }, { a: 't2', h: 186, tsun: 'のれるかな？' }, { a: 't3', h: 186, tsun: 'あつ〜い…' }],
     boss: {
-      a: 'boss10', h: 384, name: 'ギラギラ女神', cutName: 'ギラギラ\n女神', hp: [16000, 170], stand: 'surf', move: 'sway', sway: [0.9, 118],
+      a: 'boss10', h: 384, name: 'ギラギラ女神', cutName: 'ギラギラ\n女神', hp: [16000, 188], stand: 'surf', move: 'sway', sway: [0.9, 118],
       cut: ['#ffe36e', '#ff8a1a', '#b0401a'], atk: ['wave', 'drop', 'beam', 'drop2', 'wave', 'beam2'], atkT: 2.5, proj: 'coco', gates: ['×2', '？'],
       beamName: 'ギラギラサンシャイン！', beamRGB: [255, 190, 60],
     },
@@ -806,9 +806,10 @@ const STAGES = [
 // hp:相手の体力（ステージの前半は手かげんして、だんだんこの倍率に近づく） / floor:群れが小さい時の手かげんの下限 / bhp:ボスの体力 / atk:ボスのこうげき間隔 / dmg:あぶないものに当たった時にへる割合
 // cap:女の子にぶつかった時にへる上限 / sway:相手が横にうごく幅 / swSp:そのはやさ / spd:進むはやさ
 // fail:なかまが0匹で失敗 / lim:ボス戦の制限時間 [倍率, たす秒] / coin:もらえるコインの倍率
+// cast:ボスのこうげきの予告(秒) / open:こうげきのあとの スキ(秒) / just:きゅんショットの「ぴったり」の幅(±秒) / nar:ボス戦で せまくなる道の半分の幅 / lose:じゃんけんで まけた時のハートの強さ
 const DIFFS = [
-  { name: 'イージー', sub: 'のんびり あそべる。しっぱいなし！', col: ['#9fe6bf', '#3fbf86', '#1f8a5a'], hp: 1, floor: 0.3, bhp: 1, atk: 1, dmg: 1, cap: 0.1, sway: 0, swSp: 1, spd: 1, fail: false, lim: null, coin: 1 },
-  { name: 'ノーマル', sub: 'あいてが ちょっと てごわい', col: ['#a8d6ff', '#4d9cf0', '#2a5fc0'], hp: 1.35, floor: 0.35, bhp: 1.4, atk: 0.85, dmg: 1.5, cap: 0.15, sway: 15, swSp: 1.15, spd: 1.05, fail: true, lim: [1.6, 22], coin: 1.5 },
-  { name: 'ハード', sub: 'よけないと どんどん へっちゃう', col: ['#ffc48a', '#ff8a3d', '#c0501a'], hp: 1.8, floor: 0.45, bhp: 1.9, atk: 0.72, dmg: 2, cap: 0.25, sway: 30, swSp: 1.3, spd: 1.1, fail: true, lim: [1.4, 16], coin: 2 },
-  { name: 'ベリーハード', sub: 'メロメロマスターへの みち', col: ['#e6a8ff', '#b05ad6', '#6a2a9a'], hp: 2.4, floor: 0.6, bhp: 2.5, atk: 0.6, dmg: 2.5, cap: 0.4, sway: 45, swSp: 1.5, spd: 1.18, fail: true, lim: [1.25, 12], coin: 3 },
+  { name: 'イージー', sub: 'のんびり あそべる。しっぱいなし！', col: ['#9fe6bf', '#3fbf86', '#1f8a5a'], hp: 1, floor: 0.3, bhp: 1, atk: 1, dmg: 1, cap: 0.1, sway: 0, swSp: 1, spd: 1, fail: false, lim: null, coin: 1, cast: 0.85, open: 1.4, just: 0.12, nar: [185, 170], lose: 1 },
+  { name: 'ノーマル', sub: 'あいてが ちょっと てごわい', col: ['#a8d6ff', '#4d9cf0', '#2a5fc0'], hp: 1.5, floor: 0.4, bhp: 1.4, atk: 0.85, dmg: 1.5, cap: 0.15, sway: 15, swSp: 1.15, spd: 1.05, fail: true, lim: [0.72, 16], coin: 1.5, cast: 0.68, open: 1.25, just: 0.1, nar: [180, 164], lose: 0.75 },
+  { name: 'ハード', sub: 'よけないと どんどん へっちゃう', col: ['#ffc48a', '#ff8a3d', '#c0501a'], hp: 2.2, floor: 0.55, bhp: 1.9, atk: 0.72, dmg: 2, cap: 0.25, sway: 30, swSp: 1.3, spd: 1.1, fail: true, lim: [0.5, 11], coin: 2, cast: 0.6, open: 1.1, just: 0.085, nar: [176, 160, 150], lose: 0.75 },
+  { name: 'ベリーハード', sub: 'メロメロマスターへの みち', col: ['#e6a8ff', '#b05ad6', '#6a2a9a'], hp: 3.2, floor: 0.75, bhp: 2.5, atk: 0.6, dmg: 2.5, cap: 0.4, sway: 45, swSp: 1.5, spd: 1.18, fail: true, lim: [0.38, 7], coin: 3, cast: 0.55, open: 1, just: 0.07, nar: [172, 156, 145], lose: 0.7 },
 ];
