@@ -1054,7 +1054,8 @@ function draw() {
 
   // 頭数バッジ
   if (state !== 'title') {
-    proj(packX, packR * 0.62); const yy = Math.max(py - 78 * ps - packR * 0.1, 440), s = 1 + countPulse * 0.4;
+    proj(dogX[0], slots[0].z); const head = py - (hatSpr ? 111 : 77) * ps - 19;             // せんとうの犬の 頭（と ぼうし）に かぶらない高さ
+    proj(packX, packR * 0.62); const yy = Math.max(Math.min(py - 78 * ps - packR * 0.1, head), 440), s = 1 + countPulse * 0.4;
     c.save(); c.translate(px, yy); c.scale(s, s);
     const str = fmt(Math.round(nDisp)), w = 46 + str.length * 14;
     c.fillStyle = fv ? rainbowGrad(c, -w / 2, w / 2, (realT * 9) | 0) : inv > 0 ? '#ffb02e' : '#ff5f9c';

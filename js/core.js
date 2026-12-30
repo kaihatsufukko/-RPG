@@ -17,7 +17,7 @@ const easeOut = t => 1 - (1 - t) * (1 - t) * (1 - t);
 const hash = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 function resize() {
-  const sc = Math.min(innerWidth / W, innerHeight / H);
+  const box = cv.parentNode, sc = Math.min((box.clientWidth || innerWidth) / W, (box.clientHeight || innerHeight) / H);      // ノッチや アプリの上のバーを さけた広さ
   cv.style.width = Math.floor(W * sc) + 'px';
   cv.style.height = Math.floor(H * sc) + 'px';
   K = Math.min(maxK, Math.max(1, sc * (window.devicePixelRatio || 1)));

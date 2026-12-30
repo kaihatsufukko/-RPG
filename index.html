@@ -10,7 +10,7 @@
   html,body{margin:0;height:100%;overflow:hidden;background:#ffd3e2;
     background-image:radial-gradient(circle at 20% 15%,#fff3f8 0,transparent 40%),radial-gradient(circle at 80% 85%,#ffe9c9 0,transparent 45%);
     touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #wrap{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);display:flex;align-items:center;justify-content:center}
   canvas{display:block;border-radius:14px;box-shadow:0 8px 40px rgba(200,80,130,.35);touch-action:none;cursor:pointer}
 </style>
 </head>
