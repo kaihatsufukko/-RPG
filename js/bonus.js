@@ -30,6 +30,7 @@ function drawHat(x, y, h) { if (hatSpr) { const s = h * 0.8; c.drawImage(hatSpr,
 // ちぢむ輪が ハートに ぴったり重なった瞬間が満点。重なる時こくは音でも知らせる
 function newRing(dur, x, y, okw) { return { t: 0, dur, x, y, okw, tap: null, n: 0 }; }
 function ringTick(r, dt) { r.t += dt; const beat = r.dur / 3; while (r.n < 3 && r.t >= beat * (r.n + 1)) { r.n++; if (r.n < 3) tone(660, 0.09, 'triangle', 0.12); else tone(1320, 0.16, 'triangle', 0.13); } }
+// パーフェクト（ぴったり）は、ふつうの せいこうの 3ばい
 const ringJudge = (r, t) => { const e = Math.abs(t - r.dur); return e <= DF.just ? 2 : e <= r.okw ? 1 : 0; };
 function drawRing(r, label) {
   const R0 = 62, k = r.t / r.dur, rad = Math.max(8, R0 + (1 - k) * 170), near = Math.abs(r.t - r.dur) <= DF.just;
@@ -49,12 +50,12 @@ function drawRing(r, label) {
 // 必ず何か出る。大あたりは 約20回に1回、30回めまでには必ず出る。お金はいっさい使わない
 const BOX_BIG = 0.05, BOX_MID = 0.25, BOX_PITY = 30;
 let box = null;
-function newBox() { box = { ph: 'wait', t: 0, tier: 0, pot: 0, base: 0, wear: null, round: 0, ring: null, res: 0, tick: 0 }; sfx('s_sparkle', 0.8); }
+function newBox() { box = { ph: 'wait', t: 0, tier: 0, pot: 0, base: 0, wear: null, round: 0, ring: null, res: 0, tick: 0, pk: pocketEnd }; sfx('s_sparkle', 0.8); }
 function rollBox() {
   const q = save.x.ch, r = Math.random(); q[0]++; q[1]++;
   box.tier = q[1] >= BOX_PITY || r < BOX_BIG ? 2 : r < BOX_BIG + BOX_MID ? 1 : 0;
   if (box.tier === 2) { q[1] = 0; box.wear = giveWear(); }
-  box.base = box.pot = Math.round((box.tier === 2 ? (box.wear ? 4000 : 9000) : box.tier === 1 ? rnd(900, 1500) : rnd(200, 420)) * (1 + ST.id * 0.06) * DF.coin / 10) * 10;
+  box.base = box.pot = Math.round((box.tier === 2 ? (box.wear ? 4000 : 9000) : box.tier === 1 ? rnd(900, 1500) : rnd(200, 420)) * (1 + ST.id * 0.06) * DF.coin / 10) * 10 + box.pk;
   persist();
 }
 function openBox() { box.ph = 'open'; box.t = 0; const T3 = box.tier === 2, y = 400; flashIt(T3 ? '#fff3b0' : '#ffe3f0', T3 ? 0.8 : 0.45); shakeIt(T3 ? 0.6 : 0.25); punch(T3 ? 0.1 : 0.04); ring(W / 2, y, '#fff', 260, 0.6, 9); burst(W / 2, y, T3 ? 50 : 22, [SPARK_Y, STAR5, SPARK_W], 460, { size: 22, add: false }); confetti(W / 2, y, T3 ? 130 : 40, 560); if (T3) { sfx('s_jackpot', 0.9); voice('v_jackpot', 5); for (let i = 0; i < 6; i++) after(i * 0.18, () => firework(rnd(50, W - 50), rnd(160, 420), true)); } else { sfx('s_puppies', 0.6); SYN.good(); } }
@@ -73,7 +74,7 @@ function boxUpdate(dt) {
 }
 function boxJudge(r) {
   const b = box; b.res = r; b.ph = 'res'; b.t = 0;
-  if (r) { b.pot = Math.round(b.pot * (r === 2 ? 2 : 1.5) / 10) * 10; b.round++; flashIt(r === 2 ? '#fff3b0' : '#ffd0e4', 0.5); shakeIt(0.25); ring(W / 2, 330, '#fff', 260, 0.5, 9); burst(W / 2, 330, 26, HEART_RAINBOW, 420, { size: 26 }); if (r === 2) { sfx('s_jackpot', 0.7); confetti(W / 2, 330, 70, 520); } SYN.good(); }
+  if (r) { b.pot = Math.round(b.pot * (r === 2 ? 2.5 : 1.5) / 10) * 10; b.round++; flashIt(r === 2 ? '#fff3b0' : '#ffd0e4', 0.5); shakeIt(0.25); ring(W / 2, 330, '#fff', 260, 0.5, 9); burst(W / 2, 330, 26, HEART_RAINBOW, 420, { size: 26 }); if (r === 2) { sfx('s_jackpot', 0.7); SYN.perfect(); confetti(W / 2, 330, 70, 520); } else SYN.good(); }
   else { b.pot = 0; shakeIt(0.4); sfx('s_bad', 0.7) || SYN.bad(); }
 }
 const BOX_ROUNDS = 3;
@@ -120,6 +121,7 @@ function drawBoxScene() {
     c.save(); c.translate(W / 2, 360); c.rotate(realT * 0.4); c.globalAlpha = 0.4 * a; c.drawImage(BURST, -300, -300, 600, 600); c.restore(); c.globalAlpha = a;
     drawBox(W / 2, 440 - hop - (1 - u) * 400, 1.25, 0, 0, Math.sin(b.t * 8) * 0.03);
     c.save(); c.translate(W / 2, 208); gradText('クリアの ごほうび！', 34, '#fff9c0', '#ffb02e', '#c04a10', false); c.restore();
+    if (b.pk) { c.fillStyle = 'rgba(255,255,255,.94)'; c.strokeStyle = '#ffb02e'; c.lineWidth = 3; rr(c, W / 2 - 160, 590, 320, 38, 19); c.fill(); c.stroke(); txt(c, 'ポケットの おたから ' + fmt(b.pk) + ' も 入ったよ', W / 2, 610, 15, '#b8640a', null, 0); }
     txt(c, 'タップで あけよう', W / 2, 520, 24, '#fff', '#c93a78', 7);
     txt(c, 'かならず なにか でるよ ・ ' + (save.x.ch[1] >= BOX_PITY - 1 ? 'つぎは ぜったい 大あたり！' : '大あたりは あと ' + (BOX_PITY - save.x.ch[1]) + 'かいまでに かならず'), W / 2, 556, 14, '#ffe3f0', 'rgba(90,20,60,.8)', 4);
   } else if (b.ph === 'shake') {
@@ -139,28 +141,44 @@ function drawBoxScene() {
       if (b.round < BOX_ROUNDS) {
         txt(c, b.round ? 'まだ いけるかも…？ いま もらうのも あり！' : 'コインは まだ もらっていないよ。どうする？', W / 2, 528, 14.5, '#fff', 'rgba(90,20,60,.85)', 5);
         bigBtn(34, 556, 182, 68, '#7be0a0', '#35b26a', 'もらう！', '+' + fmt(b.pot) + ' かくてい');
-        bigBtn(234, 556, 182, 68, '#ffb36b', '#ff6a3d', 'チャレンジ！', 'せいこうで 1.5〜2ばい', true);
+        bigBtn(234, 556, 182, 68, '#ffb36b', '#ff6a3d', 'チャレンジ！', 'せいこうで 1.5〜2.5ばい', true);
         txt(c, 'しっぱいすると この コインは なくなるよ（' + (b.round + 1) + ' / ' + BOX_ROUNDS + 'かいめ）', W / 2, 648, 13, '#ffd6e6', 'rgba(90,20,60,.85)', 4);
       } else { txt(c, 'チャレンジ だいせいこう！', W / 2, 528, 17, '#fff', 'rgba(90,20,60,.85)', 5); bigBtn(110, 556, 230, 68, '#7be0a0', '#35b26a', 'もらう！', '+' + fmt(b.pot), true); }
     }
-  } else if (b.ph === 'ring') { drawRing(b.ring, 'きゅんチャレンジ！'); c.drawImage(COIN, W / 2 - 78, 118, 34, 34); txt(c, fmt(b.pot) + ' → ×2', W / 2 - 36, 136, 26, '#ffe36e', '#a85c00', 6, 'left'); }
+  } else if (b.ph === 'ring') { drawRing(b.ring, 'きゅんチャレンジ！'); c.drawImage(COIN, W / 2 - 78, 118, 34, 34); txt(c, fmt(b.pot) + ' → ×2.5', W / 2 - 36, 136, 26, '#ffe36e', '#a85c00', 6, 'left'); }
   else if (b.ph === 'res') {
     c.save(); c.translate(W / 2, 300); const s = easeBack(clamp(b.t / 0.25, 0, 1)); c.scale(s, s);
     gradText(b.res === 2 ? 'パーフェクト！！' : b.res ? 'せいこう！' : 'あ〜っ！', b.res === 2 ? 46 : 44, b.res ? '#fff9c0' : '#e8def8', b.res ? '#ffb02e' : '#a08ad0', b.res ? '#c04a10' : '#5a3aa0', b.res === 2); c.restore();
-    txt(c, b.res ? (b.res === 2 ? '×2' : '×1.5') + '   +' + fmt(b.pot) : 'コインは にげちゃった…', W / 2, 372, b.res ? 30 : 21, b.res ? '#ffe36e' : '#fff', b.res ? '#a85c00' : '#5a3aa0', 7);
+    txt(c, b.res ? (b.res === 2 ? '×2.5' : '×1.5') + '   +' + fmt(b.pot) : 'コインは にげちゃった…', W / 2, 372, b.res ? 30 : 21, b.res ? '#ffe36e' : '#fff', b.res ? '#a85c00' : '#5a3aa0', 7);
     if (!b.res) txt(c, b.wear ? 'きせかえ「' + b.wear.n + '」は ちゃんと もらえたよ' : 'ステージで あつめたコインは そのままだよ', W / 2, 410, 14.5, '#fff', '#5a3aa0', 5);
   }
   c.restore(); c.globalAlpha = 1;
 }
 
 // ───────────── ゴースト（自分のベストプレイ） ─────────────
-// 150 すすむごとに「横の位置と 頭数」、ボス戦は 1/10 ごとの時こくを 短い文字列にしてとっておく
+// いちばん はやく クリアした時の きろく。150 すすむごとに「横の位置・かかった時間・頭数」、ボス戦は 1/10 ごとの時こくを 短い文字列にしてとっておく
 const GH_STEP = 150;
-function packGhost(a, b) { let p = -1; return a.map(q => { const s = clamp(Math.round((q[0] + 175) / 10), 0, 35).toString(36); const r = q[1] === p ? s : s + q[1].toString(36); p = q[1]; return r; }).join(',') + ';' + b.map(t => Math.round(t * 10).toString(36)).join(','); }
-function openGhost(s) { if (!s) return null; try { let n = 1; const [a, b] = s.split(';'); return { a: a.split(',').map(q => { if (q.length > 1) n = parseInt(q.slice(1), 36); return [parseInt(q[0], 36) * 10 - 175, n]; }), b: (b || '').split(',').filter(Boolean).map(t => parseInt(t, 36) / 10) }; } catch (e) { return null; } }
-function ghostAt(d) { const a = gho.a, i = d / GH_STEP, k = Math.floor(i); if (k < 0 || k >= a.length - 1) return null; return { x: lerp(a[k][0], a[k + 1][0], i - k), n: a[k][1] }; }
-function ghostTime(p) { const b = gho.b, i = p * b.length, k = Math.min(b.length - 1, Math.floor(i)), t0 = k ? b[k - 1] : 0; return lerp(t0, b[k], Math.min(1, i - k)); }      // ベストの時に ゲージが p まで すすんだ時間
-function ghostBoss(t) { const b = gho.b; if (!b.length) return 0; for (let i = 0; i < b.length; i++) if (t < b[i]) { const t0 = i ? b[i - 1] : 0; return (i + (t - t0) / Math.max(0.1, b[i] - t0)) / b.length; } return 1; }
+function packGhost(a, b) {                                // 時間は 0.05秒きざみ
+  let pn = -1, pt = 0; const T0 = 20, z = v => { v = Math.max(0, Math.min(1295, Math.round(v))); return (v < 36 ? '0' : '') + v.toString(36); };
+  return a.map(q => { const x = clamp(Math.round((q[0] + 175) / 10), 0, 35).toString(36), dt = Math.round(q[2] * T0) - pt, s = x + z(dt) + (q[1] === pn ? '' : q[1].toString(36)); pt += Math.max(0, Math.min(1295, dt)); pn = q[1]; return s; }).join(',') + ';' + b.map(t => Math.round(t * T0).toString(36)).join(',');
+}
+function openGhost(g) {                                   // 道の長さが 変わっていたら（ステージを 作りなおした時）つかわない
+  if (!g || g[2] !== Math.round(BOSS_D)) return null;
+  try {
+    let n = 1, t = 0; const [a, b] = g[1].split(';'), A = a.split(',').map(q => { if (q.length > 3) n = parseInt(q.slice(3), 36); t += parseInt(q.slice(1, 3), 36); return [parseInt(q[0], 36) * 10 - 175, n, t / 20]; }), Bt = (b || '').split(',').filter(Boolean).map(v => parseInt(v, 36) / 20);
+    return A.length > 2 && !A.concat(Bt.map(v => [v, v, v])).some(q => q.some(v => !(v >= -200))) ? { a: A, b: Bt, t: g[0] } : null;
+  } catch (e) { return null; }
+}
+function ghostNow() {                                     // ベストの自分が、いまと おなじ時間に いた場所
+  const a = gho.a; if (runT >= a[a.length - 1][2]) return null; ghI = clamp(ghI, 0, a.length - 2);
+  while (ghI > 0 && a[ghI][2] > runT) ghI--; while (ghI < a.length - 2 && a[ghI + 1][2] <= runT) ghI++;
+  const p = a[ghI], q = a[ghI + 1], u = clamp((runT - p[2]) / Math.max(0.01, q[2] - p[2]), 0, 1); return { x: lerp(p[0], q[0], u), n: p[1], d: (ghI + u) * GH_STEP };
+}
+function ghostRoad(d) { const a = gho.a, i = clamp(d / GH_STEP, 0, a.length - 1.001), k = Math.floor(i); return lerp(a[k][2], a[k + 1][2], i - k); }                  // ベストの時、道のりが d の所を 通った時こく
+function ghostBossAt(p) { const b = gho.b, i = clamp(p, 0, 1) * (b.length - 1), k = Math.min(b.length - 2, Math.floor(i)); return lerp(b[k], b[k + 1], i - k); }          // ベストの時、ボスのゲージが p まで すすんだ時こく（b[0] は ボスに 会った時）
+function ghostBoss(t) { const b = gho.b; if (b.length < 2 || t <= b[0]) return 0; for (let i = 1; i < b.length; i++) if (t < b[i]) return (i - 1 + (t - b[i - 1]) / Math.max(0.1, b[i] - b[i - 1])) / (b.length - 1); return 1; }
+const ghostGap = () => boss && boss.arrived ? (gho.b.length > 1 ? ghostBossAt(boss.love / boss.hp) - runT : null) : ghostRoad(dist) - runT;        // ＋なら いまの方が はやい
+const fmtT = s => { s = Math.max(0, Math.round(s * 10) / 10); const m = Math.floor(s / 60), r = (s - m * 60).toFixed(1); return m + ':' + (r.length < 4 ? '0' : '') + r; };
 
 // ───────────── きせかえの画面 ─────────────
 let dTab = 0, dBuy = '';

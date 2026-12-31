@@ -19,15 +19,20 @@ function forkSign(x, w, a, b, c1, c2, c3) {
 function drawFork(e) {
   if (e.z < 0) c.globalAlpha *= clamp(1 + e.z / 120, 0, 1);
   forkSign(-e.s * 125, 138, 'あんぜん', 'のんびり', '#8fe8b0', '#35b26a', '#146a3c');
-  forkSign(e.s * 75, 238, 'キケン！', 'コイン どっさり', '#ffb36b', '#f0452f', '#8a1a14');
+  forkSign(e.s * 75, 238, 'キケン！', 'はやい・ごほうび 3ばい', '#ffb36b', '#f0452f', '#8a1a14');
 }
 function drawForkFloor() {                      // キケンな道と あんぜんな道の 地面の色
   for (const e of ents) if (e.k === 'fork' && e.z < SPAWN_Z && e.z + e.len > -170) {
     const z0 = Math.max(-170, e.z), z1 = Math.min(SPAWN_Z, e.z + e.len);
     c.fillStyle = 'rgba(255,110,70,.2)'; lane(e.s * 75, 125, z0, z1); c.fill();
     c.fillStyle = 'rgba(90,225,140,.22)'; lane(-e.s * 125, 75, z0, z1); c.fill();
+    c.fillStyle = 'rgba(255,240,150,.42)';                                          // キケンな道は はやい：前へ ながれる やじるし
+    for (let k = 0; k < 9; k++) { const z = e.z + ((realT * 520 + k * 120) % e.len); if (z < -120 || z > 1500) continue; proj(e.s * 75, z + 46); const ax = px, ay = py; proj(e.s * 75 - 46, z); const bx = px, by = py; proj(e.s * 75 + 46, z); const dx = px; proj(e.s * 75, z + 18); c.beginPath(); c.moveTo(ax, ay); c.lineTo(dx, by); c.lineTo(px, py); c.lineTo(bx, by); c.closePath(); c.fill(); }
   }
   if (nar && nar.w < ROAD) for (let s = -1; s <= 1; s += 2) { c.fillStyle = 'rgba(80,40,110,.4)'; lane(s * (ROAD + nar.w) / 2, (ROAD - nar.w) / 2, -170, BOSS_Z); c.fill(); }
+  if (boss && boss.arrived && !boss.melted && !(nar && nar.t > 0)) {            // つぎに せまくなる線は、いつも うすく見せておく
+    const i = nar ? nar.i + 1 : 0; if (i < 5) { const w = narW(i); if (w < (nar ? nar.w : ROAD) - 1) { c.fillStyle = 'rgba(255,240,110,.5)'; for (let s = -1; s <= 1; s += 2) for (let k = 0; k < 9; k++) { lane(s * w, 2.2, -150 + k * 86, -110 + k * 86); c.fill(); } } }
+  }
   if (nar && nar.t > 0) {                       // もうすぐ せまくなる ところ
     const bl = 0.5 + Math.sin(realT * 20) * 0.5;
     for (let s = -1; s <= 1; s += 2) { c.fillStyle = 'rgba(255,70,90,' + (0.25 + bl * 0.35) + ')'; lane(s * (nar.w + nar.next) / 2, (nar.w - nar.next) / 2, -170, BOSS_Z); c.fill(); }
@@ -55,6 +60,12 @@ function drawMound(e) {
   c.fillStyle = '#a9714a'; c.strokeStyle = '#7a4a2c'; c.lineWidth = 3; c.beginPath(); c.moveTo(-44, 2); c.quadraticCurveTo(-30, -40, 0, -42); c.quadraticCurveTo(30, -40, 44, 2); c.quadraticCurveTo(0, 12, -44, 2); c.closePath(); c.fill(); c.stroke();
   c.fillStyle = '#c48d62'; ell(c, -12, -26, 13, 7, -0.4); c.fill(); c.fillStyle = '#7a4a2c'; ell(c, 16, -10, 4, 3); c.fill(); ell(c, -20, -6, 3.4, 2.6); c.fill();
   paw(c, 4, -16, 11, '#ffe6c0');
+  if (e.dash) {                                 // もぐれる土：スコップが ないうちは 石で かたい
+    if (!save.x.tool) { c.fillStyle = '#a7a2b4'; c.strokeStyle = '#75708a'; c.lineWidth = 2.5; for (const q of [[-19, -31, 13, 9], [14, -36, 15, 10], [-2, -22, 12, 8]]) { ell(c, q[0], q[1], q[2], q[3]); c.fill(); c.stroke(); } txt(c, 'カチカチ', 0, -66, 18, '#fff', '#75708a', 5); return; }
+    c.fillStyle = '#5a3521'; ell(c, 0, -22, 22, 12); c.fill();
+    for (let i = 0; i < 3; i++) { const u = (T * 1.6 + i / 3) % 1; txt(c, '▲', 0, -58 - u * 34, 17 + u * 6, 'rgba(255,240,130,' + Math.sin(u * Math.PI) + ')', 'rgba(168,103,47,' + Math.sin(u * Math.PI) + ')', 5); }
+    txt(c, 'もぐれ！', 0, -116, 22, '#fff', '#a8672f', 6); return;
+  }
   if (save.x.tool) { txt(c, 'ここほれ！', 0, -78 + Math.sin(T * 6) * 4, 21, '#fff', '#a8672f', 6); txt(c, '▼', 0, -56 + Math.sin(T * 6) * 4, 17, '#ffe36e', '#a8672f', 5); }
   else txt(c, '？', 0, -66, 26, '#fff', '#a8672f', 6);
 }
@@ -94,6 +105,7 @@ function drawCapsule(e) {                       // なかまカプセル / お�
   [[-15, 5, 'cream'], [15, 5, 'blue'], [0, 9, 'green']].forEach((q, i) => { const dg = DOGS[q[2]], hh = 42, ww = hh * dg.ar; c.drawImage(dg.spr[0], q[0] - ww / 2, q[1] - hh * 0.5 - Math.abs(Math.sin(T * 7 + i)) * 4, ww, hh); });
   c.restore();
   txt(c, (help ? 'おたすけ ' : 'なかま ') + '+' + fmt(capsuleN(e)), 0, -122, 22, '#fff', help ? '#14784a' : '#b0501a', 6);
+  if (help) { const t = helpTier(); if (t > 1) txt(c, t === 3 ? '＋リボン ＋こいぬ' : '＋まもりのリボン', 0, -148, 17, '#fff', t === 3 ? '#e07a00' : '#6a4ad0', 5); }
 }
 // ───────────── 予告と スキ（ボス戦） ─────────────
 const CAST_COL = { drop: '170,120,255', drop2: '170,120,255', plane: '120,190,255', wisp: '90,220,255', roll: '255,120,180', car: '255,70,100', wave: '255,240,110', gust: '120,190,255' };
@@ -126,13 +138,13 @@ function drawCastMark() {                       // ボスの頭の上の ふき�
 }
 // 群れの まんなかの「あたる ところ」。安全なら みどり、あぶない場所にいると 赤
 function drawCore() {
-  if (just || rest || warp || inv > 0) return;
+  if (just || rest || warp || burrow || mighty()) return;
   const hw = packHit(), far = x => Math.abs(packX - x); let on = false, bad = false;
   if (cast && !cast.beam) for (const l of cast.lanes) { on = true; if (cast.a === 'wave' ? far(l.x) > WAVE_GAP - 12 : far(l.x) < l.w + hw) bad = true; }
   for (const b of beams) if (b.t < b.warn + b.fire) { on = true; if (far(b.x) < (b.w || 42) - 4 + hw) bad = true; }
   for (const e of ents) {
     if (e.done || e.z < 0 || e.z > 760) continue;
-    if (e.k === 'proj') { on = true; if (far(e.x) < (e.r || 34) + hw) bad = true; } else if (e.k === 'car') { on = true; if (far(e.x) < 44 + hw) bad = true; } else if (e.k === 'wave') { on = true; if (far(e.gap) > WAVE_GAP - 12) bad = true; }
+    if (e.k === 'proj') { on = true; if (far(e.x) < (e.r || 34) + hw) bad = true; } else if (e.k === 'car') { on = true; if (far(e.x) < 44 + hw) bad = true; } else if (e.k === 'wave') { on = true; if (far(e.gap) > gapW(e) - 12) bad = true; }
   }
   if (!on) return; if (boss && boss.arrived) tip('core', 'まんなかの輪が みどりなら セーフ！', '#1f9a5a');
   proj(packX, 0); const bl = bad ? 0.7 + Math.sin(realT * 26) * 0.3 : 0.9, y = py - 22;
@@ -144,14 +156,48 @@ function drawOpening() {                        // スキ！ ハートが よく
   proj(boss.x, BOSS_Z); const y = py - 372 * ps, k = clamp(openT / 0.25, 0, 1);
   c.globalAlpha = k; for (let i = 0; i < 5; i++) { const a = realT * 5 + i * TAU / 5, s = 26 + Math.sin(a) * 6; c.drawImage(STAR5, px + Math.cos(a) * 56 - s / 2, y + Math.sin(a) * 15 - s / 2, s, s); }
   c.save(); c.translate(px, y - 44); c.rotate(-0.06); const b = 1 + Math.sin(realT * 14) * 0.07; c.scale(b, b); gradText('スキ！', 34, '#fffbd0', '#ffb02e', '#d04a1a', false); c.restore(); c.globalAlpha = 1;
+  if (tapR) {                                   // ちぢむ輪が ハートに かさなる しゅんかんに タップ！（どこを おしても いい）
+    const q = tapR, y2 = py - 190 * ps, R0 = 34, rad = Math.max(6, R0 + (1 - q.t / q.dur) * 92), near = Math.abs(q.t - q.dur) <= DF.just;
+    c.save(); c.translate(px, y2); c.globalAlpha = clamp(q.t / 0.12, 0, 1) * (q.t > q.dur ? clamp(1 - (q.t - q.dur) / 0.2, 0, 1) : 1);
+    const b = near ? 1.25 : 1, s2 = 78 * b; c.drawImage(near ? HEART_GOLD : HEART_PINK, -s2 / 2, -s2 / 2, s2, s2);
+    c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 5; ell(c, 0, 0, R0, R0); c.stroke(); c.strokeStyle = '#ff4f93'; c.lineWidth = 2.5; c.stroke();
+    c.strokeStyle = '#fff'; c.lineWidth = 9; ell(c, 0, 0, rad, rad); c.stroke(); c.strokeStyle = near ? '#ffcf3e' : '#5fb8ff'; c.lineWidth = 5; c.stroke();
+    txt(c, 'タップ！', 0, 62, near ? 25 : 20, '#fff', near ? '#e07a00' : '#c93a78', 6); c.restore(); c.globalAlpha = 1;
+  }
+}
+// おさんぽ：にじと ちょうちょ。あぶないものは なにも 出ない
+function drawCalmSky() {
+  if (calmK < 0.03) return; const x = W / 2, y = HOR + 24;
+  c.globalAlpha = 0.34 * calmK; c.lineWidth = 7; const cols = ['#ff8fa8', '#ffc07a', '#fff09a', '#9be8a8', '#8fd4ff', '#c9a8ff']; for (let i = 0; i < 6; i++) { c.strokeStyle = cols[i]; c.beginPath(); c.ellipse(x, y, 214 - i * 7, 150 - i * 7, 0, Math.PI, 0); c.stroke(); }
+  c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.4 * calmK; const s = 420 + Math.sin(realT * 1.3) * 20; c.drawImage(GLOW_G, x - s / 2, y - s / 2, s, s); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+}
+const FLY_COLS = [['#ffb3d6', '#ff7fb5'], ['#fff0a0', '#ffc93e'], ['#bfe6ff', '#6bb8f5'], ['#dcc6ff', '#a884f0']];
+function drawCalm() {
+  if (calmK < 0.03) return;
+  for (let i = 0; i < 6; i++) {
+    const t = realT * (0.35 + hash(i) * 0.2) + i * 1.7, x = W / 2 + Math.sin(t * 1.3 + i) * (150 + hash(i + 4) * 60), y = 330 + hash(i + 8) * 230 + Math.sin(t * 2.7 + i * 2) * 34, f = Math.abs(Math.sin(realT * 13 + i * 2)) * 0.75 + 0.25, col = FLY_COLS[i % 4], z = 0.8 + hash(i + 12) * 0.5;
+    c.save(); c.translate(x, y); c.rotate(Math.sin(t * 2) * 0.4); c.scale(z, z); c.globalAlpha = calmK;
+    for (let s = -1; s <= 1; s += 2) { c.fillStyle = col[0]; ell(c, s * 7 * f, -4, 7 * f + 0.6, 8, s * 0.5); c.fill(); c.fillStyle = col[1]; ell(c, s * 5.4 * f, 5, 4.8 * f + 0.5, 5.6, -s * 0.4); c.fill(); }
+    c.fillStyle = '#7a4a5c'; ell(c, 0, 0, 1.5, 7); c.fill(); c.restore();
+  }
+  c.globalAlpha = 1;
+}
+// もぐりちゅう：地面の もこもこ
+function drawBurrow() {
+  const k = Math.min(1, burrow.t / 0.12);
+  for (let i = 0; i < 5; i++) {
+    proj(packX + Math.sin(T * 9 + i * 2) * 5, -i * 26); const r = (46 - i * 6) * k * ps, h = (26 - i * 4) * k * ps + Math.sin(T * 40 + i) * 2;
+    c.fillStyle = i & 1 ? '#8f5c3a' : '#a9714a'; c.beginPath(); c.moveTo(px - r, py + 4); c.quadraticCurveTo(px - r * 0.6, py - h, px, py - h); c.quadraticCurveTo(px + r * 0.6, py - h, px + r, py + 4); c.quadraticCurveTo(px, py + 12, px - r, py + 4); c.closePath(); c.fill();
+  }
 }
 
 // ───────────── ゴースト（自分のベスト）と ちかみちの トンネル ─────────────
 function drawGhostDogs() {
-  const q = gho && state === 'play' && !(boss && boss.arrived) ? ghostAt(dist) : null; if (!q) return;
-  proj(q.x, 70); const n = Math.min(9, q.n), gx = px, gy = py, s = ps;
-  for (let i = n - 1; i >= 0; i--) { const dg = DOGS[i ? dogKind[i] : 'leader'], h = (i ? 50 : 62) * s, w = h * dg.ar, hop = Math.abs(Math.sin(T * 11 + i * 2)) * 6; c.globalAlpha = 0.34; c.drawImage(dg.spr[0], gx + slots[i].x * 1.1 - w / 2, gy - slots[i].z * 0.5 - h * dg.oy - hop, w, h); }
-  c.globalAlpha = 0.75; txt(c, 'ベストのとき ' + fmt(q.n) + '匹', clamp(gx, 80, W - 80), gy - 82, 13, '#fff', '#5a7ad0', 4); c.globalAlpha = 1;
+  const q = gho && state === 'play' && !(boss && boss.arrived) ? ghostNow() : null; if (!q) return;
+  const gz = q.d - dist + 30; if (gz < -150 || gz > 1900) return;                                    // 前を 走っていれば 前に、おいこせば 後ろへ
+  proj(q.x, gz); const n = Math.min(9, q.n), gx = px, gy = py, s = ps;
+  for (let i = n - 1; i >= 0; i--) { const dg = DOGS[i ? dogKind[i] : 'leader'], h = (i ? 50 : 62) * s, w = h * dg.ar, hop = Math.abs(Math.sin(T * 11 + i * 2)) * 6 * s; c.globalAlpha = 0.36 * clamp((gz + 150) / 100, 0, 1); c.drawImage(dg.spr[0], gx + slots[i].x * 1.1 * s - w / 2, gy - slots[i].z * 0.5 * s - h * dg.oy - hop, w, h); }
+  c.globalAlpha = 0.8 * clamp((gz + 150) / 100, 0, 1); txt(c, 'ベスト', clamp(gx, 60, W - 60), gy - 84 * s, 9 + 6 * s, '#fff', '#5a7ad0', 4); c.globalAlpha = 1;
 }
 function drawWarp() {
   const t = warp.t, r = t < 0.35 ? lerp(640, 0, easeOut(t / 0.35)) : t > 0.95 ? lerp(0, 640, (t - 0.95) / 0.35) : 0;

@@ -28,24 +28,24 @@ const HANDS = HAND_COL.map((col, k) => {
 function drawHand(g, k, x, y, r) { g.drawImage(HANDS[k], x - r * 1.1, y - r * 1.1, r * 2.2, r * 2.2); }
 
 // ───────────── スキル：ひとやすみで 3つから1つ えらぶ ─────────────
-// ただ数字が上がるだけでなく、あそびかたが変わるものを中心に。tag は「くみあわせ」の目印
+// ただ数字が上がるだけでなく、あそびかたが変わるものを中心に。tag は 札の なかま、like は「なかよし」（その札を もっていると 強くなる。くわしくは lk）
 const TAG_COL = { ひろがる: '#ff6fa8', つらぬく: '#4d9cf0', はじける: '#ff8330', なかま: '#46b36b', コイン: '#e8a412', まもり: '#8a6ae8', リズム: '#d650c4', あいしょう: '#2bb0a6' };
 const SKILLS = {
   fan: { n: 'ひろがるハート', tag: 'ひろがる', d: ['ハートが 3ぼんに わかれて', 'よこの子にも とどく'] },
   bounce: { n: 'はねるハート', tag: 'ひろがる', d: ['あたった ハートが ピョンと', 'ちかくの子へ はねる'] },
   pierce: { n: 'つらぬくハート', tag: 'つらぬく', d: ['ハートが つきぬけて', 'うしろの子にも あたる'] },
-  boom: { n: 'どっかんハート', tag: 'はじける', d: ['メロメロに すると まわりへ', 'ハートが はじける'] },
-  big: { n: 'でっかいハート', tag: 'はじける', d: ['8こに 1こ ちょうきょだい！', 'まとめて つきぬける'] },
+  boom: { n: 'どっかんハート', tag: 'はじける', like: 'ひろがる', lk: 'はじける はんいが 1.3ばい', d: ['メロメロに すると まわりへ', 'ハートが はじける'] },
+  big: { n: 'でっかいハート', tag: 'はじける', like: 'つらぬく', lk: 'でっかいハートの ききめ 1.5ばい', d: ['8こに 1こ ちょうきょだい！', 'まとめて つきぬける'] },
   black: { n: 'くろまめ しゅうごう', tag: 'なかま', d: ['ハートが ついびする', '黒豆柴が 2ひき なかまに'] },
-  share: { n: 'おすそわけ', tag: 'なかま', d: ['メロメロに するたび', 'なかまが ちょっと ふえる'] },
-  magnet: { n: 'コインじしゃく', tag: 'コイン', d: ['コインや キャンディを すいよせる', 'コインも 1.5ばい'] },
-  shot: { n: 'コインショット', tag: 'コイン', d: ['コインを ひろうと', 'ついびハートを はっしゃ！'] },
+  share: { n: 'おすそわけ', tag: 'なかま', like: 'コイン', lk: 'ふえる なかまが 1.6ばい', d: ['メロメロに するたび', 'なかまが ちょっと ふえる'] },
+  magnet: { n: 'コインじしゃく', tag: 'コイン', like: 'なかま', lk: 'コインが 2ばい', d: ['コインや キャンディを すいよせる', 'コインも 1.5ばい'] },
+  shot: { n: 'コインショット', tag: 'コイン', like: 'はじける', lk: 'ついびハートが 7こに ふえる', d: ['コインを ひろうと', 'ついびハートを はっしゃ！'] },
   guard: { n: 'まもりのリボン', tag: 'まもり', d: ['1かいだけ ダメージなし', '10人 メロメロで ふっかつ'] },
-  turn: { n: 'おかえしハート', tag: 'まもり', d: ['あぶないものを ギリギリで', 'よけると どっかん！'] },
+  turn: { n: 'おかえしハート', tag: 'まもり', like: 'リズム', lk: 'おかえしが 1.6ばい', d: ['あぶないものを ギリギリで', 'よけると どっかん！'] },
   slim: { n: 'するりんステップ', tag: 'まもり', d: ['ぶつかりにくく なって', 'かぜや こおりにも まけない'] },
-  rhythm: { n: 'ノリノリコンボ', tag: 'リズム', d: ['コンボが つづくほど', 'ハートが つよくなる'] },
+  rhythm: { n: 'ノリノリコンボ', tag: 'リズム', like: 'まもり', lk: 'コンボで 2ばいまで つよくなる', d: ['コンボが つづくほど', 'ハートが つよくなる'] },
   long: { n: 'ながーいフィーバー', tag: 'リズム', d: ['フィーバーが 3びょう のびて', 'メロメロで もっと のびる'] },
-  janken: { n: 'じゃんけんめいじん', tag: 'あいしょう', d: ['かつと 2ばい！', 'あいこでも 1.3ばい'], from: 2 },
+  janken: { n: 'じゃんけんめいじん', tag: 'あいしょう', like: 'ひろがる', lk: 'かつと 2.5ばい', d: ['かつと 2ばい！', 'あいこでも 1.3ばい'], from: 2 },
 };
 // くみあわせ：2つそろうと とくべつな力
 const MIXES = [
@@ -65,6 +65,9 @@ const MIXES = [
 const mixOf = (k, own) => MIXES.find(m => (m.a === k && own[m.b]) || (m.b === k && own[m.a]));
 let sk = {}, mixOn = {};                               // いま もっているスキル / そろった くみあわせ
 const has = k => !!sk[k], mixed = n => !!mixOn[n];
+const likes = (k, own) => { const l = SKILLS[k].like; return !!l && Object.keys(own).some(o => o !== k && SKILLS[o].tag === l); };       // なかよしの札を もっているか
+const liked = k => !!sk[k] && likes(k, sk);
+const superK = () => { const n = Object.keys(mixOn).length; return n >= 3 ? 2.2 : n === 2 ? 1.6 : 1; };                                    // ちょうコンビ：くみあわせが 2つ そろうと ハートが ぐんと 強くなる
 const skillCount = () => Object.keys(sk).length;
 // 3まいの出しかた：同じ札ばかり強くならないよう、2回目からは「くみあわせ」になる札を 必ず1まい混ぜる
 function offerSkills() {
@@ -122,15 +125,22 @@ function drawRest() {
     c.save(); rr(c, 18, 0, W - 36, CARD_H, 24); c.clip(); c.globalAlpha *= 0.16; c.fillStyle = col; c.fillRect(18, 0, 100, CARD_H); c.restore();
     c.strokeStyle = m || me || q.cur === i ? '#ffcf3e' : '#ffd0e2'; c.lineWidth = m || me || q.cur === i ? 6 : 4; rr(c, 18, 0, W - 36, CARD_H, 24); c.stroke();
     skillIcon(k, 68, CARD_H / 2, 36);
-    txt(c, S.n, 130, 29, S.n.length > 9 ? 21 : 23, '#c23a78', null, 0, 'left');
+    { const fs = S.n.length > 9 ? 21 : 23, room = S.like ? W - 30 - 18 - 12 * (S.like.length + 1.4) - 10 - 130 : 270; c.font = '800 ' + fs + 'px ' + F; const k2 = Math.min(1, room / c.measureText(S.n).width);          // 右上の札に かぶらない はば
+      c.save(); c.translate(130, 29); c.scale(k2, k2); txt(c, S.n, 0, 0, fs, '#c23a78', null, 0, 'left'); c.restore(); }
     S.d.forEach((ln, j) => txt(c, ln, 130, (m ? 55 : 60) + j * 21, 15, '#7a5a78', null, 0, 'left'));
     c.fillStyle = col; c.font = '800 12px ' + F; const tw = c.measureText(S.tag).width + 18; rr(c, W - 30 - tw, CARD_H - (m ? 0 : 26) - (m ? 25 : 0), tw, 20, 10); c.fill(); txt(c, S.tag, W - 30 - tw / 2, CARD_H - (m ? 14.5 : 15.5), 12, '#fff', null, 0);
+    if (S.like) {                                      // 右上：なかよしの札。もう もっていれば パワーアップ
+      const on = likes(k, q.own), s2 = '♥ ' + S.like, lc = TAG_COL[S.like]; c.font = '800 12px ' + F; const lw = c.measureText(s2).width + 18, lx = W - 30 - lw;
+      c.fillStyle = on ? lc : '#fff'; c.strokeStyle = lc; c.lineWidth = 2; rr(c, lx, 9, lw, 20, 10); c.fill(); c.stroke(); txt(c, s2, lx + lw / 2, 19.5, 12, on ? '#fff' : lc, null, 0);
+      if (on) txt(c, 'パワーアップ！', lx + lw / 2, 37, 11, '#ff7a1a', '#fff', 3);
+    }
     if (m) { const pl = 1 + Math.sin(realT * 6) * 0.03; c.save(); c.translate(130, CARD_H - 15); c.scale(pl, pl); c.fillStyle = rainbowGrad(c, 0, 200, (realT * 8) | 0); rr(c, -6, -10.5, 198, 21, 10.5); c.fill(); txt(c, 'くみあわせ「' + m.n + '」', 93, 0.5, m.n.length > 8 ? 11.5 : 12.5, '#fff', '#b0305f', 3.5); c.restore(); }
     c.restore();
   });
   const own = Object.keys(q.own); c.globalAlpha = a;
   if (own.length) { txt(c, 'もっているスキル', W / 2 - own.length * 23 - 12, 612, 14, '#b06a8c', '#fff', 4, 'right'); own.forEach((k, i) => skillIcon(k, W / 2 - own.length * 23 + 22 + i * 46 + 20, 612, 19)); }
-  txt(c, 'じかんは とまっているよ。ゆっくり えらんでね', W / 2, own.length ? 654 : 620, 13, '#b06a8c', '#fff', 4);
+  txt(c, 'じかんは とまっているよ。ゆっくり えらんでね', W / 2, own.length ? 654 : 616, 13, '#b06a8c', '#fff', 4);
+  txt(c, '♥の ふだと いっしょだと つよくなる ・ くみあわせ 2つで ちょうコンビ！', W / 2, own.length ? 680 : 642, 12, '#b06a8c', '#fff', 4);
   c.restore();
 }
 // 画面の下に、いまのスキルをならべる
